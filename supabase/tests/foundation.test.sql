@@ -78,7 +78,7 @@ end $$;
 -- ---------------------------------------------------------------------------
 do $$
 declare
-  today date := (now() at time zone 'utc')::date;
+  today date := private.age_reference_date();
 begin
   perform tests.login('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
   perform tests.expect_error(format($q$select public.complete_onboarding(%L, true, true, 'Max', 'male')$q$, today + 1),
@@ -113,7 +113,7 @@ end $$;
 do $$
 declare
   res text;
-  today date := (now() at time zone 'utc')::date;
+  today date := private.age_reference_date();
 begin
   perform tests.login('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
   res := public.complete_onboarding('1990-05-01', true, true, E'  Max \n  la   Menace ', 'male', 'fr');
@@ -142,7 +142,7 @@ end $$;
 do $$
 declare
   res text;
-  today date := (now() at time zone 'utc')::date;
+  today date := private.age_reference_date();
 begin
   perform tests.login('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
   res := public.complete_onboarding((today - interval '18 years' + interval '1 day')::date, true, true, 'Kiddo', 'male');

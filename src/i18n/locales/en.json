@@ -1,0 +1,239 @@
+{
+  "common": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "close": "Close",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "or": "or"
+  },
+  "app": {
+    "tagline": "Surprise dares for your crew.",
+    "adultsOnly": "18+ only"
+  },
+  "setup": {
+    "title": "Almost there",
+    "body": "The app is not connected to Supabase yet. Copy .env.example to .env, fill in EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, then restart with \"npx expo start --clear\"."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "No connection. Check your internet and try again.",
+    "invalidCredentials": "Wrong email or password.",
+    "emailNotConfirmed": "Please confirm your email first. We can send you a new code.",
+    "userExists": "An account already exists with this email. Try signing in.",
+    "weakPassword": "This password is too weak. Use at least 8 characters, mixing letters and numbers.",
+    "rateLimited": "Too many attempts. Wait a minute and try again.",
+    "codeInvalid": "This code is wrong or has expired. Ask for a new one.",
+    "samePassword": "Choose a password different from your old one.",
+    "invalidEmail": "This email address doesn't look right.",
+    "emailNotAuthorized": "Emails can't be sent to this address yet (the project needs its own email service: see the README).",
+    "signupDisabled": "New accounts are currently disabled.",
+    "providerDisabled": "This sign-in method is not switched on yet.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "permissionDenied": "Permission refused. You can allow it in your phone's settings.",
+    "uploadFailed": "The photo couldn't be uploaded. You can try again from your profile.",
+    "deleteFailed": "We couldn't delete your account. Check your connection and try again.",
+    "profileLoad": "We couldn't load your profile.",
+    "server": {
+      "NOT_AUTHENTICATED": "Your session has expired. Please sign in again.",
+      "INVALID_BIRTH_DATE": "Please enter a valid date of birth.",
+      "ADULT_CONFIRMATION_REQUIRED": "Please confirm that you are 18 or older.",
+      "TERMS_NOT_ACCEPTED": "Please accept the Terms and the Privacy Policy.",
+      "INVALID_PSEUDO": "Your pseudo must be 2 to 20 characters.",
+      "INVALID_GENDER": "Please choose an option.",
+      "INVALID_LOCALE": "This language is not available.",
+      "INVALID_AVATAR_PATH": "This photo can't be used. Try another one.",
+      "PROFILE_NOT_FOUND": "Your profile is missing. Please sign in again."
+    }
+  },
+  "welcome": {
+    "title": "Before you play",
+    "intro": "Buzzdare sends surprise dares to you and your friends. Keep it fun for everyone:",
+    "ruleAdults": "Buzzdare is for adults (18+) only.",
+    "ruleSafe": "Never do anything dangerous, illegal or that could hurt someone.",
+    "ruleRespect": "Respect everyone's limits. A \"no\" is always a no.",
+    "ruleSkip": "You can skip any dare. No points lost, no questions asked.",
+    "agree": "I agree, let's go",
+    "readTerms": "Terms of Use",
+    "readPrivacy": "Privacy Policy"
+  },
+  "start": {
+    "createAccount": "Create an account",
+    "haveAccount": "I already have an account",
+    "legal": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>."
+  },
+  "ageGate": {
+    "title": "What's your date of birth?",
+    "subtitle": "We need it to check you can play. It is not stored.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "dayPlaceholder": "DD",
+    "monthPlaceholder": "MM",
+    "yearPlaceholder": "YYYY",
+    "confirmAdult": "I confirm that I am 18 years old or older.",
+    "invalid": "This date doesn't exist.",
+    "future": "This date is in the future.",
+    "tooOld": "Please check the year."
+  },
+  "blocked": {
+    "title": "See you later!",
+    "body": "Buzzdare is only for adults (18+). Come back when you're old enough. Until then, have fun safely!",
+    "devReset": "Reset (development only)"
+  },
+  "auth": {
+    "signUpTitle": "Create your account",
+    "signUpSubtitle": "One account, endless dares.",
+    "signInTitle": "Welcome back",
+    "signInSubtitle": "Sign in to join your crew.",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signUpButton": "Create my account",
+    "signInButton": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "New here? Create an account",
+    "haveAccount": "Already have an account? Sign in",
+    "orEmail": "or with your email",
+    "continueWithGoogle": "Continue with Google",
+    "invalidEmail": "Enter a valid email address.",
+    "passwordTooShort": "Use at least 8 characters."
+  },
+  "verify": {
+    "title": "Check your inbox",
+    "body": "We sent an email to {{email}}. Enter the 6-digit code, or tap the link in the email on this phone.",
+    "codeLabel": "Code",
+    "confirm": "Confirm my email",
+    "resend": "Send a new email",
+    "resendIn": "New email possible in {{seconds}} s",
+    "resent": "Email sent again.",
+    "alreadyConfirmed": "I confirmed on another device: sign in"
+  },
+  "forgot": {
+    "title": "Reset your password",
+    "body": "Enter your email. We'll send you a code and a link to choose a new password.",
+    "send": "Send the email",
+    "sentBody": "If an account exists for {{email}}, the email is on its way. Enter the code, or tap the link on this phone.",
+    "codeLabel": "Code",
+    "verify": "Continue",
+    "backToSignIn": "Back to sign in"
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "body": "You're almost done. Pick a password you don't use anywhere else.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "mismatch": "The two passwords are different.",
+    "save": "Save my password",
+    "saved": "Password changed!",
+    "cancel": "Cancel and sign out",
+    "checking": "Opening the reset link…",
+    "invalidLink": "This link doesn't work anymore. Ask for a new one."
+  },
+  "callback": {
+    "working": "Signing you in…",
+    "failed": "This sign-in link didn't work. Please try again.",
+    "home": "Back to the app"
+  },
+  "onboarding": {
+    "ageTitle": "One quick check",
+    "ageSubtitle": "Buzzdare is for adults. Your date of birth is only used for this check and is not stored.",
+    "profileTitle": "Make it yours",
+    "profileSubtitle": "This is what your friends will see.",
+    "pseudo": "Pseudo",
+    "pseudoPlaceholder": "e.g. Max la Menace",
+    "pseudoHint": "2 to 20 characters. Emoji welcome.",
+    "gender": "Gender",
+    "genderHint": "Only used to pick dares that fit everyone. Never shown to other players.",
+    "photoOptional": "Profile photo (optional)",
+    "acceptTerms": "I accept the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.",
+    "finish": "Let's play"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female",
+    "unspecified": "Prefer not to say"
+  },
+  "pseudoErrors": {
+    "tooShort": "At least 2 characters.",
+    "tooLong": "20 characters maximum.",
+    "invalidCharacters": "Remove the invisible or special characters."
+  },
+  "avatar": {
+    "title": "Profile photo",
+    "library": "Choose from my photos",
+    "camera": "Take a photo",
+    "remove": "Remove the photo",
+    "change": "Change the photo",
+    "uploading": "Uploading…",
+    "a11yLabel": "Profile picture of {{pseudo}}"
+  },
+  "home": {
+    "greeting": "Hey {{pseudo}}!",
+    "readyTitle": "Ready to buzz?",
+    "readyBody": "Start a game and invite your friends with a 4-digit code.",
+    "createGame": "Create a game",
+    "joinGame": "Join with a code",
+    "comingSoon": "Coming in the next update",
+    "openProfile": "Open my profile",
+    "openSettings": "Open settings"
+  },
+  "profile": {
+    "title": "My profile",
+    "saved": "Profile saved.",
+    "email": "Email"
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "editProfile": "Edit my profile",
+    "signedInAs": "Signed in as {{email}}",
+    "language": "Language",
+    "languageSystem": "Phone language",
+    "safetyLegal": "Safety and legal",
+    "safetyRules": "Safety rules",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "contact": "Contact: {{email}}",
+    "signOut": "Sign out",
+    "dangerZone": "Danger zone",
+    "deleteAccount": "Delete my account",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your profile, your photo and all your data will be permanently deleted. This can't be undone.",
+    "deleteConfirm": "Delete forever",
+    "version": "Version {{version}}"
+  },
+  "safety": {
+    "title": "Safety rules"
+  },
+  "legal": {
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Use",
+    "placeholder": "Draft — to be completed and checked before publishing the app.",
+    "privacy": [
+      "Who we are: Buzzdare (publisher details to be added). Contact: {{email}}.",
+      "What we collect: your email address, your pseudo, your gender (used only to choose fitting dares, never shown to other players), your optional profile photo, your language, and the date and version of the terms you accepted. Your date of birth is checked once and is not stored.",
+      "Why: to run your account and the game. We never sell your data and never show ads based on it.",
+      "Where: data is hosted by Supabase in the European Union (region to be confirmed). Other providers will be listed here as features arrive (notifications, subscriptions).",
+      "How long: as long as your account exists. When you delete your account in Settings, your data is erased.",
+      "Your rights (GDPR): access, correction, deletion, portability and objection. Write to {{email}}. You can also complain to your data protection authority."
+    ],
+    "terms": [
+      "Buzzdare is reserved for adults (18+). By using it, you confirm you are 18 or older.",
+      "Play responsibly. Never do anything dangerous, illegal, or that could hurt you or someone else. Respect everyone's limits and consent.",
+      "Dares are suggestions. You are always free to skip one, and you remain responsible for what you choose to do.",
+      "Content you write (for example custom dares) must not be sexual, hateful, violent or illegal. We can remove content and close accounts that break these rules.",
+      "Subscriptions, prices and refunds will be described here before paid features launch.",
+      "Contact: {{email}}."
+    ]
+  },
+  "language": {
+    "en": "English",
+    "fr": "Français"
+  }
+}

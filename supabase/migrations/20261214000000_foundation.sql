@@ -35,6 +35,16 @@ immutable
 set search_path = ''
 as $$ select '2026-12-14'::text $$;
 
+-- "Today" for the 18+ check: the date in the timezone that is furthest ahead
+-- (UTC+14). The app checks the age with the phone's own date, so the server
+-- never refuses someone the app accepted just because of their timezone.
+create function private.age_reference_date()
+returns date
+language sql
+stable
+set search_path = ''
+as $$ select (now() at time zone 'Pacific/Kiritimati')::date $$;
+
 -- Trim the ends and collapse runs of whitespace into a single space.
 create function private.normalize_pseudo(p text)
 returns text
@@ -190,7 +200,7 @@ set search_path = ''
 as $$
 declare
   v_uid    uuid := auth.uid();
-  v_today  date := (now() at time zone 'utc')::date;
+  v_today  date := private.age_reference_date();
   v_pseudo text := private.normalize_pseudo(p_pseudo);
   v_locale text := case when p_locale ~ '^[a-z]{2}$' then p_locale else 'en' end;
 begin

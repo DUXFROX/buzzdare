@@ -1,0 +1,239 @@
+{
+  "common": {
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "back": "Retour",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "or": "ou"
+  },
+  "app": {
+    "tagline": "Des défis surprises pour ta bande.",
+    "adultsOnly": "Réservé aux 18 ans et plus"
+  },
+  "setup": {
+    "title": "Presque prêt",
+    "body": "L'app n'est pas encore reliée à Supabase. Copie .env.example en .env, remplis EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, puis relance avec « npx expo start --clear »."
+  },
+  "errors": {
+    "generic": "Un problème est survenu. Réessaie.",
+    "network": "Pas de connexion. Vérifie ton internet et réessaie.",
+    "invalidCredentials": "Email ou mot de passe incorrect.",
+    "emailNotConfirmed": "Confirme d'abord ton email. On peut t'envoyer un nouveau code.",
+    "userExists": "Un compte existe déjà avec cet email. Essaie de te connecter.",
+    "weakPassword": "Mot de passe trop faible. Mets au moins 8 caractères, avec des lettres et des chiffres.",
+    "rateLimited": "Trop d'essais. Attends une minute puis réessaie.",
+    "codeInvalid": "Ce code est faux ou a expiré. Demandes-en un nouveau.",
+    "samePassword": "Choisis un mot de passe différent de l'ancien.",
+    "invalidEmail": "Cette adresse email ne semble pas correcte.",
+    "emailNotAuthorized": "Impossible d'envoyer un email à cette adresse pour l'instant (le projet a besoin de son propre service d'email : voir le README).",
+    "signupDisabled": "La création de compte est désactivée pour le moment.",
+    "providerDisabled": "Ce mode de connexion n'est pas encore activé.",
+    "sessionExpired": "Ta session a expiré. Reconnecte-toi.",
+    "permissionDenied": "Autorisation refusée. Tu peux l'activer dans les réglages du téléphone.",
+    "uploadFailed": "La photo n'a pas pu être envoyée. Tu pourras réessayer depuis ton profil.",
+    "deleteFailed": "Impossible de supprimer ton compte. Vérifie ta connexion et réessaie.",
+    "profileLoad": "Impossible de charger ton profil.",
+    "server": {
+      "NOT_AUTHENTICATED": "Ta session a expiré. Reconnecte-toi.",
+      "INVALID_BIRTH_DATE": "Entre une date de naissance valide.",
+      "ADULT_CONFIRMATION_REQUIRED": "Confirme que tu as 18 ans ou plus.",
+      "TERMS_NOT_ACCEPTED": "Accepte les conditions d'utilisation et la politique de confidentialité.",
+      "INVALID_PSEUDO": "Ton pseudo doit faire entre 2 et 20 caractères.",
+      "INVALID_GENDER": "Choisis une option.",
+      "INVALID_LOCALE": "Cette langue n'est pas disponible.",
+      "INVALID_AVATAR_PATH": "Cette photo ne peut pas être utilisée. Essaie une autre.",
+      "PROFILE_NOT_FOUND": "Ton profil est introuvable. Reconnecte-toi."
+    }
+  },
+  "welcome": {
+    "title": "Avant de jouer",
+    "intro": "Buzzdare envoie des défis surprises à toi et à tes potes. Pour que ça reste fun pour tout le monde :",
+    "ruleAdults": "Buzzdare est réservé aux adultes (18 ans et plus).",
+    "ruleSafe": "Ne fais jamais rien de dangereux, d'illégal ou qui pourrait blesser quelqu'un.",
+    "ruleRespect": "Respecte les limites de chacun. Un « non » reste un non.",
+    "ruleSkip": "Tu peux passer n'importe quel défi. Aucun point perdu, aucune question.",
+    "agree": "J'accepte, c'est parti",
+    "readTerms": "Conditions d'utilisation",
+    "readPrivacy": "Politique de confidentialité"
+  },
+  "start": {
+    "createAccount": "Créer un compte",
+    "haveAccount": "J'ai déjà un compte",
+    "legal": "En continuant, tu acceptes nos <terms>Conditions</terms> et notre <privacy>Politique de confidentialité</privacy>."
+  },
+  "ageGate": {
+    "title": "Quelle est ta date de naissance ?",
+    "subtitle": "On en a besoin pour vérifier que tu peux jouer. Elle n'est pas conservée.",
+    "day": "Jour",
+    "month": "Mois",
+    "year": "Année",
+    "dayPlaceholder": "JJ",
+    "monthPlaceholder": "MM",
+    "yearPlaceholder": "AAAA",
+    "confirmAdult": "Je confirme avoir 18 ans ou plus.",
+    "invalid": "Cette date n'existe pas.",
+    "future": "Cette date est dans le futur.",
+    "tooOld": "Vérifie l'année."
+  },
+  "blocked": {
+    "title": "À plus tard !",
+    "body": "Buzzdare est réservé aux adultes (18 ans et plus). Reviens quand tu auras l'âge. D'ici là, amuse-toi prudemment !",
+    "devReset": "Réinitialiser (développement uniquement)"
+  },
+  "auth": {
+    "signUpTitle": "Crée ton compte",
+    "signUpSubtitle": "Un compte, des défis à l'infini.",
+    "signInTitle": "Content de te revoir",
+    "signInSubtitle": "Connecte-toi pour rejoindre ta bande.",
+    "email": "Email",
+    "emailPlaceholder": "toi@exemple.com",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "signUpButton": "Créer mon compte",
+    "signInButton": "Se connecter",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Nouveau ? Crée un compte",
+    "haveAccount": "Déjà un compte ? Connecte-toi",
+    "orEmail": "ou avec ton email",
+    "continueWithGoogle": "Continuer avec Google",
+    "invalidEmail": "Entre une adresse email valide.",
+    "passwordTooShort": "Mets au moins 8 caractères."
+  },
+  "verify": {
+    "title": "Regarde tes emails",
+    "body": "On a envoyé un email à {{email}}. Entre le code à 6 chiffres, ou touche le lien de l'email sur ce téléphone.",
+    "codeLabel": "Code",
+    "confirm": "Confirmer mon email",
+    "resend": "Renvoyer un email",
+    "resendIn": "Nouvel email possible dans {{seconds}} s",
+    "resent": "Email renvoyé.",
+    "alreadyConfirmed": "J'ai confirmé sur un autre appareil : me connecter"
+  },
+  "forgot": {
+    "title": "Réinitialiser ton mot de passe",
+    "body": "Entre ton email. On t'envoie un code et un lien pour choisir un nouveau mot de passe.",
+    "send": "Envoyer l'email",
+    "sentBody": "Si un compte existe pour {{email}}, l'email arrive. Entre le code, ou touche le lien sur ce téléphone.",
+    "codeLabel": "Code",
+    "verify": "Continuer",
+    "backToSignIn": "Retour à la connexion"
+  },
+  "reset": {
+    "title": "Choisis un nouveau mot de passe",
+    "body": "Presque fini. Prends un mot de passe que tu n'utilises nulle part ailleurs.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Répète le nouveau mot de passe",
+    "mismatch": "Les deux mots de passe sont différents.",
+    "save": "Enregistrer mon mot de passe",
+    "saved": "Mot de passe changé !",
+    "cancel": "Annuler et me déconnecter",
+    "checking": "Ouverture du lien de réinitialisation…",
+    "invalidLink": "Ce lien ne fonctionne plus. Demandes-en un nouveau."
+  },
+  "callback": {
+    "working": "Connexion en cours…",
+    "failed": "Ce lien de connexion n'a pas fonctionné. Réessaie.",
+    "home": "Retour à l'app"
+  },
+  "onboarding": {
+    "ageTitle": "Une petite vérification",
+    "ageSubtitle": "Buzzdare est réservé aux adultes. Ta date de naissance sert uniquement à cette vérification et n'est pas conservée.",
+    "profileTitle": "Ton profil",
+    "profileSubtitle": "C'est ce que tes potes verront.",
+    "pseudo": "Pseudo",
+    "pseudoPlaceholder": "ex. Max la Menace",
+    "pseudoHint": "De 2 à 20 caractères. Les emoji sont permis.",
+    "gender": "Genre",
+    "genderHint": "Sert uniquement à choisir des défis adaptés à tous. Jamais montré aux autres joueurs.",
+    "photoOptional": "Photo de profil (facultative)",
+    "acceptTerms": "J'accepte les <terms>Conditions d'utilisation</terms> et la <privacy>Politique de confidentialité</privacy>.",
+    "finish": "C'est parti"
+  },
+  "gender": {
+    "male": "Homme",
+    "female": "Femme",
+    "unspecified": "Je préfère ne pas le dire"
+  },
+  "pseudoErrors": {
+    "tooShort": "Au moins 2 caractères.",
+    "tooLong": "20 caractères maximum.",
+    "invalidCharacters": "Retire les caractères invisibles ou spéciaux."
+  },
+  "avatar": {
+    "title": "Photo de profil",
+    "library": "Choisir dans mes photos",
+    "camera": "Prendre une photo",
+    "remove": "Supprimer la photo",
+    "change": "Changer la photo",
+    "uploading": "Envoi…",
+    "a11yLabel": "Photo de profil de {{pseudo}}"
+  },
+  "home": {
+    "greeting": "Salut {{pseudo}} !",
+    "readyTitle": "Prêt à buzzer ?",
+    "readyBody": "Lance une partie et invite tes potes avec un code à 4 chiffres.",
+    "createGame": "Créer une partie",
+    "joinGame": "Rejoindre avec un code",
+    "comingSoon": "Arrive dans la prochaine mise à jour",
+    "openProfile": "Ouvrir mon profil",
+    "openSettings": "Ouvrir les réglages"
+  },
+  "profile": {
+    "title": "Mon profil",
+    "saved": "Profil enregistré.",
+    "email": "Email"
+  },
+  "settings": {
+    "title": "Réglages",
+    "account": "Compte",
+    "editProfile": "Modifier mon profil",
+    "signedInAs": "Connecté avec {{email}}",
+    "language": "Langue",
+    "languageSystem": "Langue du téléphone",
+    "safetyLegal": "Sécurité et mentions légales",
+    "safetyRules": "Règles de sécurité",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "contact": "Contact : {{email}}",
+    "signOut": "Se déconnecter",
+    "dangerZone": "Zone sensible",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteTitle": "Supprimer ton compte ?",
+    "deleteBody": "Ton profil, ta photo et toutes tes données seront définitivement supprimés. C'est irréversible.",
+    "deleteConfirm": "Supprimer définitivement",
+    "version": "Version {{version}}"
+  },
+  "safety": {
+    "title": "Règles de sécurité"
+  },
+  "legal": {
+    "privacyTitle": "Politique de confidentialité",
+    "termsTitle": "Conditions d'utilisation",
+    "placeholder": "Brouillon — à compléter et à faire vérifier avant la publication de l'app.",
+    "privacy": [
+      "Qui sommes-nous : Buzzdare (coordonnées de l'éditeur à compléter). Contact : {{email}}.",
+      "Ce que nous collectons : ton adresse email, ton pseudo, ton genre (servant uniquement à choisir des défis adaptés, jamais montré aux autres joueurs), ta photo de profil facultative, ta langue, ainsi que la date et la version des conditions acceptées. Ta date de naissance est vérifiée une fois et n'est pas conservée.",
+      "Pourquoi : faire fonctionner ton compte et le jeu. Nous ne vendons jamais tes données et n'affichons pas de publicité basée sur elles.",
+      "Où : les données sont hébergées par Supabase dans l'Union européenne (région à confirmer). Les autres prestataires seront listés ici au fil des fonctionnalités (notifications, abonnements).",
+      "Combien de temps : tant que ton compte existe. Quand tu supprimes ton compte dans les Réglages, tes données sont effacées.",
+      "Tes droits (RGPD) : accès, rectification, effacement, portabilité et opposition. Écris à {{email}}. Tu peux aussi saisir l'autorité de protection des données de ton pays."
+    ],
+    "terms": [
+      "Buzzdare est réservé aux adultes (18 ans et plus). En l'utilisant, tu confirmes avoir 18 ans ou plus.",
+      "Joue de façon responsable. Ne fais jamais rien de dangereux, d'illégal, ou qui pourrait te blesser ou blesser quelqu'un. Respecte les limites et le consentement de chacun.",
+      "Les défis sont des suggestions. Tu es toujours libre d'en passer un, et tu restes responsable de ce que tu choisis de faire.",
+      "Le contenu que tu écris (par exemple des défis personnalisés) ne doit pas être sexuel, haineux, violent ou illégal. Nous pouvons retirer un contenu et fermer un compte qui ne respecte pas ces règles.",
+      "Les abonnements, prix et remboursements seront décrits ici avant le lancement des fonctions payantes.",
+      "Contact : {{email}}."
+    ]
+  },
+  "language": {
+    "en": "English",
+    "fr": "Français"
+  }
+}

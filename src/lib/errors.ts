@@ -1,0 +1,79 @@
+/**
+ * Turns any error (Supabase Auth, database RPC, Edge Function, network) into
+ * a translation key, so the user always sees a clear, translated message.
+ */
+
+/** Stable codes raised by our SQL functions (see supabase/migrations). */
+const SERVER_CODES = [
+  'NOT_AUTHENTICATED',
+  'INVALID_BIRTH_DATE',
+  'ADULT_CONFIRMATION_REQUIRED',
+  'TERMS_NOT_ACCEPTED',
+  'INVALID_PSEUDO',
+  'INVALID_GENDER',
+  'INVALID_LOCALE',
+  'INVALID_AVATAR_PATH',
+  'PROFILE_NOT_FOUND',
+] as const;
+
+/** Supabase Auth error codes we explain to the user. */
+const AUTH_CODES: Record<string, string> = {
+  invalid_credentials: 'errors.invalidCredentials',
+  email_not_confirmed: 'errors.emailNotConfirmed',
+  user_already_exists: 'errors.userExists',
+  email_exists: 'errors.userExists',
+  weak_password: 'errors.weakPassword',
+  over_email_send_rate_limit: 'errors.rateLimited',
+  over_request_rate_limit: 'errors.rateLimited',
+  otp_expired: 'errors.codeInvalid',
+  same_password: 'errors.samePassword',
+  email_address_invalid: 'errors.invalidEmail',
+  email_address_not_authorized: 'errors.emailNotAuthorized',
+  signup_disabled: 'errors.signupDisabled',
+  provider_disabled: 'errors.providerDisabled',
+  session_not_found: 'errors.sessionExpired',
+  refresh_token_not_found: 'errors.sessionExpired',
+  user_not_found: 'errors.sessionExpired',
+};
+
+type ErrorLike = { code?: unknown; message?: unknown; name?: unknown; status?: unknown };
+
+function asErrorLike(error: unknown): ErrorLike {
+  return typeof error === 'object' && error !== null ? (error as ErrorLike) : {};
+}
+
+export function isNetworkError(error: unknown): boolean {
+  const { name, message } = asErrorLike(error);
+  const text = `${String(name ?? '')} ${String(message ?? '')}`;
+  return /network request failed|failed to fetch|networkerror|fetch failed|AuthRetryableFetchError|FunctionsFetchError|timeout/i.test(
+    text,
+  );
+}
+
+export function errorKey(error: unknown): string {
+  if (!error) return 'errors.generic';
+  if (isNetworkError(error)) return 'errors.network';
+
+  const { code, message } = asErrorLike(error);
+  const text = typeof message === 'string' ? message : '';
+
+  const serverCode = SERVER_CODES.find((c) => text === c || text.startsWith(`${c}:`) || text.includes(c));
+  if (serverCode) return `errors.server.${serverCode}`;
+
+  if (typeof code === 'string' && AUTH_CODES[code]) return AUTH_CODES[code];
+
+  // Older Supabase versions only send a message.
+  if (/invalid login credentials/i.test(text)) return 'errors.invalidCredentials';
+  if (/email not confirmed/i.test(text)) return 'errors.emailNotConfirmed';
+  if (/already registered/i.test(text)) return 'errors.userExists';
+  if (/token has expired or is invalid/i.test(text)) return 'errors.codeInvalid';
+  if (/not authorized/i.test(text) && /email/i.test(text)) return 'errors.emailNotAuthorized';
+
+  return 'errors.generic';
+}
+
+/** True when the user closed the Apple/Google sheet themselves: not an error to show. */
+export function isUserCancellation(error: unknown): boolean {
+  const { code, message } = asErrorLike(error);
+  return code === 'ERR_REQUEST_CANCELED' || code === 'ERR_CANCELED' || /cancel/i.test(String(message ?? ''));
+}

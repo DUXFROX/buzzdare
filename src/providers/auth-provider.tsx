@@ -1,0 +1,234 @@
+import type { Session } from '@supabase/supabase-js';
+import { createContext, type ReactNode, use, useCallback, useEffect, useRef, useState } from 'react';
+
+import i18n, { resolveLanguage } from '@/i18n';
+import { deleteMyAccountOnServer } from '@/lib/auth-actions';
+import { forgetAvatarUrl } from '@/lib/avatar';
+import {
+  type LanguagePreference,
+  readLocalFlags,
+  saveAgeBlocked,
+  saveDisclaimerAccepted,
+  saveLanguagePreference,
+} from '@/lib/local-flags';
+import { supabase } from '@/lib/supabase';
+import type { Gender } from '@/types/database';
+
+/**
+ * Everything the app needs to know about "who is using the phone":
+ *  - local flags (safety rules accepted, age block, language),
+ *  - the Supabase session,
+ *  - the player's profile (or the fact that onboarding is not done yet).
+ * The root layout uses this to decide which screens are reachable.
+ */
+
+export type MyProfile = {
+  id: string;
+  pseudo: string;
+  avatarPath: string | null;
+  gender: Gender;
+  locale: string;
+};
+
+export type ProfileState =
+  | { status: 'none' } // signed out
+  | { status: 'loading' }
+  | { status: 'missing' } // signed in, onboarding not finished
+  | { status: 'ready'; profile: MyProfile }
+  | { status: 'error' };
+
+/** Collected by the age gate before the account exists. Kept in memory only, never stored. */
+export type SignupDraft = { birthDate: string; adultConfirmed: true };
+
+type AuthContextValue = {
+  initialized: boolean;
+  session: Session | null;
+  profileState: ProfileState;
+  profile: MyProfile | null;
+  disclaimerAccepted: boolean;
+  ageBlocked: boolean;
+  passwordRecovery: boolean;
+  language: LanguagePreference;
+  signupDraft: SignupDraft | null;
+  setSignupDraft: (draft: SignupDraft | null) => void;
+  acceptDisclaimer: () => Promise<void>;
+  blockForAge: () => Promise<void>;
+  unblockForDevelopment: () => Promise<void>;
+  setPasswordRecovery: (value: boolean) => void;
+  setLanguage: (language: LanguagePreference) => Promise<void>;
+  refreshProfile: () => Promise<void>;
+  signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+async function fetchMyProfile(userId: string): Promise<MyProfile | null> {
+  const [publicPart, privatePart] = await Promise.all([
+    supabase.from('profiles').select('id, pseudo, avatar_path').eq('id', userId).maybeSingle(),
+    supabase.from('profile_private').select('gender, locale').eq('user_id', userId).maybeSingle(),
+  ]);
+  if (publicPart.error) throw publicPart.error;
+  if (privatePart.error) throw privatePart.error;
+  if (!publicPart.data || !privatePart.data) return null;
+  return {
+    id: publicPart.data.id,
+    pseudo: publicPart.data.pseudo,
+    avatarPath: publicPart.data.avatar_path,
+    gender: privatePart.data.gender,
+    locale: privatePart.data.locale,
+  };
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [initialized, setInitialized] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [profileState, setProfileState] = useState<ProfileState>({ status: 'none' });
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
+  const [ageBlocked, setAgeBlocked] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const [language, setLanguageState] = useState<LanguagePreference>('system');
+  const [signupDraft, setSignupDraft] = useState<SignupDraft | null>(null);
+  const loadId = useRef(0);
+
+  const userId = session?.user.id ?? null;
+
+  // 1. Restore local flags and the saved session.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [flags, sessionResult] = await Promise.all([readLocalFlags(), supabase.auth.getSession()]);
+      if (cancelled) return;
+      setDisclaimerAccepted(flags.disclaimerAccepted);
+      setAgeBlocked(flags.ageBlocked);
+      setLanguageState(flags.language);
+      await i18n.changeLanguage(resolveLanguage(flags.language));
+      setSession(sessionResult.data.session);
+      setInitialized(true);
+    })();
+
+    // 2. Follow sign-in / sign-out / token refresh. Keep this callback synchronous:
+    //    calling Supabase from inside it can deadlock, so loading happens in an effect.
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      if (event === 'SIGNED_OUT') setPasswordRecovery(false);
+      setSession(nextSession);
+    });
+
+    return () => {
+      cancelled = true;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  const loadProfile = useCallback(async (id: string | null) => {
+    const requestId = ++loadId.current;
+    if (!id) {
+      setProfileState({ status: 'none' });
+      return;
+    }
+    setProfileState((previous) => (previous.status === 'ready' && previous.profile.id === id ? previous : { status: 'loading' }));
+    try {
+      const profile = await fetchMyProfile(id);
+      if (requestId !== loadId.current) return; // a newer request won
+      setProfileState(profile ? { status: 'ready', profile } : { status: 'missing' });
+    } catch {
+      if (requestId !== loadId.current) return;
+      setProfileState({ status: 'error' });
+    }
+  }, []);
+
+  // 3. Load the profile whenever the signed-in user changes.
+  useEffect(() => {
+    if (!initialized) return;
+    void loadProfile(userId);
+  }, [initialized, userId, loadProfile]);
+
+  const refreshProfile = useCallback(() => loadProfile(userId), [loadProfile, userId]);
+
+  const acceptDisclaimer = useCallback(async () => {
+    await saveDisclaimerAccepted();
+    setDisclaimerAccepted(true);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    setSignupDraft(null);
+    setPasswordRecovery(false);
+    forgetAvatarUrl();
+    const { error } = await supabase.auth.signOut();
+    // If the server can't be reached, still forget the session on this phone.
+    if (error) await supabase.auth.signOut({ scope: 'local' });
+  }, []);
+
+  /** Under 18: block this phone and remove any account that was just created. */
+  const blockForAge = useCallback(async () => {
+    await saveAgeBlocked(true);
+    setSignupDraft(null);
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      // The server usually deleted the account already; this is the fallback.
+      await deleteMyAccountOnServer().catch(() => undefined);
+      await supabase.auth.signOut({ scope: 'local' });
+    }
+    setAgeBlocked(true);
+  }, []);
+
+  const unblockForDevelopment = useCallback(async () => {
+    await saveAgeBlocked(false);
+    setAgeBlocked(false);
+  }, []);
+
+  const setLanguage = useCallback(
+    async (next: LanguagePreference) => {
+      await saveLanguagePreference(next);
+      setLanguageState(next);
+      const resolved = resolveLanguage(next);
+      await i18n.changeLanguage(resolved);
+      // The server needs the language for notifications (milestone 3).
+      if (profileState.status === 'ready' && profileState.profile.locale !== resolved) {
+        const { error } = await supabase.rpc('update_my_profile', { p_locale: resolved });
+        if (!error) {
+          setProfileState({ status: 'ready', profile: { ...profileState.profile, locale: resolved } });
+        }
+      }
+    },
+    [profileState],
+  );
+
+  const deleteAccount = useCallback(async () => {
+    await deleteMyAccountOnServer();
+    forgetAvatarUrl();
+    setSignupDraft(null);
+    // The account no longer exists on the server: only clear this phone.
+    await supabase.auth.signOut({ scope: 'local' });
+  }, []);
+
+  const value: AuthContextValue = {
+    initialized,
+    session,
+    profileState,
+    profile: profileState.status === 'ready' ? profileState.profile : null,
+    disclaimerAccepted,
+    ageBlocked,
+    passwordRecovery,
+    language,
+    signupDraft,
+    setSignupDraft,
+    acceptDisclaimer,
+    blockForAge,
+    unblockForDevelopment,
+    setPasswordRecovery,
+    setLanguage,
+    refreshProfile,
+    signOut,
+    deleteAccount,
+  };
+
+  return <AuthContext value={value}>{children}</AuthContext>;
+}
+
+export function useAuth(): AuthContextValue {
+  const value = use(AuthContext);
+  if (!value) throw new Error('useAuth must be used inside <AuthProvider>');
+  return value;
+}
