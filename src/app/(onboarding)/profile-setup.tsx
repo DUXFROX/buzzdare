@@ -121,13 +121,23 @@ export default function ProfileSetup() {
     <Screen
       topBar={<TopBar kind="close" onLeftPress={() => void signOut()} />}
       footer={
-        <Button
-          testID="onboarding-finish"
-          title={t('onboarding.finish')}
-          loading={saving}
-          disabled={!canFinish}
-          onPress={() => void finish()}
-        />
+        <>
+          <Checkbox
+            testID="terms-accept"
+            checked={termsAccepted}
+            onChange={setTermsAccepted}
+            accessibilityLabel={t('settings.terms')}
+          >
+            <LegalLinksText i18nKey="onboarding.acceptTerms" variant="small" />
+          </Checkbox>
+          <Button
+            testID="onboarding-finish"
+            title={t('onboarding.finish')}
+            loading={saving}
+            disabled={!canFinish}
+            onPress={() => void finish()}
+          />
+        </>
       }
     >
       <AppText variant="title" accessibilityRole="header">
@@ -155,14 +165,6 @@ export default function ProfileSetup() {
         showErrors={showErrors}
       />
 
-      <Checkbox
-        testID="terms-accept"
-        checked={termsAccepted}
-        onChange={setTermsAccepted}
-        accessibilityLabel={t('settings.terms')}
-      >
-        <LegalLinksText i18nKey="onboarding.acceptTerms" variant="body" />
-      </Checkbox>
     </Screen>
   );
 }

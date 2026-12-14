@@ -88,6 +88,7 @@ export default function Settings() {
         <View style={styles.cardPadding}>
           <ChoiceGroup<LanguagePreference>
             label={t('settings.language')}
+            hideLabel
             value={language}
             onChange={(value) => void setLanguage(value)}
             testIDPrefix="language"

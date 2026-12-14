@@ -13,6 +13,8 @@ type ChoiceGroupProps<T extends string> = {
   onChange: (value: T) => void;
   hint?: string;
   testIDPrefix?: string;
+  /** The label is still read by screen readers, but not shown (when a section title already says it). */
+  hideLabel?: boolean;
 };
 
 /** Big tappable options (radio buttons), e.g. the gender choice. */
@@ -23,10 +25,11 @@ export function ChoiceGroup<T extends string>({
   onChange,
   hint,
   testIDPrefix,
+  hideLabel,
 }: ChoiceGroupProps<T>) {
   return (
     <View style={styles.wrapper} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <AppText variant="label">{label}</AppText>
+      {hideLabel ? null : <AppText variant="label">{label}</AppText>}
       <View style={styles.options}>
         {choices.map((choice) => {
           const selected = choice.value === value;

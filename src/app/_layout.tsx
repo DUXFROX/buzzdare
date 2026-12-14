@@ -1,10 +1,10 @@
 import '@/i18n';
 
 import { Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold, useFonts } from '@expo-google-fonts/fredoka';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, type Href, router, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme/tokens';
@@ -57,6 +57,7 @@ function SplashController({ fontsReady }: { fontsReady: boolean }) {
  */
 function RootNavigator() {
   const { session, profileState, disclaimerAccepted, ageBlocked, passwordRecovery } = useAuth();
+  const pathname = usePathname();
 
   const blocked = ageBlocked;
   const needsDisclaimer = !blocked && !disclaimerAccepted;
@@ -64,6 +65,24 @@ function RootNavigator() {
   const signedIn = !blocked && disclaimerAccepted && Boolean(session) && !passwordRecovery;
   const needsProfile = signedIn && profileState.status === 'missing';
   const ready = signedIn && profileState.status === 'ready';
+
+  // Where the user should be for their current situation ("/" = waiting or error screen).
+  let target: Href = '/';
+  if (blocked) target = '/blocked';
+  else if (needsDisclaimer) target = '/welcome';
+  else if (signedOut) target = '/start';
+  else if (session && passwordRecovery) target = '/reset-password';
+  else if (needsProfile) target = '/profile-setup';
+  else if (ready) target = '/home';
+
+  // When the situation changes (rules accepted, signed in/out, profile created...),
+  // move to the matching screen. The guards below make sure no other screen is reachable.
+  const lastTarget = useRef(target);
+  useEffect(() => {
+    if (lastTarget.current === target) return;
+    lastTarget.current = target;
+    if (pathname !== target) router.replace(target);
+  }, [target, pathname]);
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
