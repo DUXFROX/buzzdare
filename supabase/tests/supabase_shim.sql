@@ -136,3 +136,17 @@ grant usage on schema realtime to anon, authenticated, service_role, app_owner;
 grant select, insert on realtime.messages to anon, authenticated, service_role;
 grant usage on sequence realtime.messages_id_seq to anon, authenticated, service_role;
 grant execute on all functions in schema realtime to anon, authenticated, service_role, app_owner;
+
+-- ---------------------------------------------------------------------------
+-- pg_net (HTTP calls from the database): requests are only recorded here.
+-- ---------------------------------------------------------------------------
+create schema net;
+create table net.requests (id bigserial primary key, url text, body jsonb, headers jsonb, created_at timestamptz default now());
+create function net.http_post(
+  url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds integer default 2000
+) returns bigint language sql security definer as $$
+  insert into net.requests (url, body, headers) values (url, body, headers) returning id
+$$;
+grant usage on schema net to app_owner;
+grant execute on function net.http_post(text, jsonb, jsonb, jsonb, integer) to app_owner;

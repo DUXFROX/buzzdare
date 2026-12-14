@@ -57,11 +57,23 @@
           "cameraPermission": "Buzzdare uses the camera so you can take a profile picture.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#FFD60A"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "duxfrot",
+    "extra": {
+      "eas": {
+        "projectId": "af215ba1-c8b6-47d9-a7af-75387c27a7ed"
+      }
     }
   }
 }

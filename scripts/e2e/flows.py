@@ -1,5 +1,6 @@
 """End-to-end checks of the navigation logic with a mocked Supabase backend."""
 import json, os, sys
+from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shots import fake_session, REF, UID, BASE  # noqa: reuse helpers (shots.py guards its main block below)
 from playwright.sync_api import sync_playwright
@@ -44,24 +45,62 @@ def make(browser, state):
     page.evaluate("() => localStorage.setItem('buzzdare.disclaimerAccepted.v1', '1')")
     return ctx, page, errors
 
+def iso(seconds_from_now=0):
+    return (datetime.now(timezone.utc) + timedelta(seconds=seconds_from_now)).isoformat()
+
 def lobby_json(g):
-    return {'me': g['me'], 'game': {'id': g['id'], 'code': g['code'], 'admin_id': g['admin_id'], 'status': g['status'],
+    """What get_game_state answers (lobby, dares, scores). Dare texts only once opened, like the server."""
+    dare = g.get('dare')
+    mine = None
+    if dare:
+        mine = {'id': dare['id'], 'status': dare['status'], 'type': 'self', 'requires_validation': False,
+                'sent_at': iso(-30), 'open_deadline': dare.get('open_deadline', iso(600)), 'opened_at': None,
+                'answer_deadline': dare.get('answer_deadline'), 'target': None,
+                'text': None if dare['status'] == 'sent' else dare['text']}
+    scores = g.setdefault('scores', {})
+    return {'me': g['me'], 'server_time': iso(),
+            'game': {'id': g['id'], 'code': g['code'], 'admin_id': g['admin_id'], 'status': g['status'],
             'mode': 'chill', 'intensity': 1, 'duration': '1h', 'frequency': '0_30', 'admin_role': 'plays',
             'max_players': 4, 'created_at': '2026-12-14T15:00:00Z', 'started_at': None,
-            'ends_at': '2026-12-14T16:00:00Z' if g['status'] == 'running' else None},
+            'ends_at': '2026-12-14T16:00:00Z' if g['status'] == 'running' else None,
+            'last_call_until': g.get('last_call_until')},
             'players': [{'user_id': uid, 'pseudo': name, 'avatar_path': None, 'is_admin': uid == g['admin_id'],
-                         'is_playing': True, 'joined_at': '2026-12-14T15:00:00Z'} for uid, name in g['players']]}
+                         'is_playing': True, 'joined_at': '2026-12-14T15:00:00Z', 'score': scores.get(uid, 0),
+                         'joker_used': uid == g['me'] and g.get('joker_used', False)} for uid, name in g['players']],
+            'my_challenge': mine, 'to_validate': g.get('to_validate', [])}
 
 def game_rpc(route, url, state):
-    """Fake game RPCs (milestone 2). state['game'] holds the one game of the test."""
+    """Fake game RPCs (milestones 2-3). state['game'] holds the one game of the test."""
     g = state['game']; name = url.split('/rpc/')[1].split('?')[0]
     body = json.loads(route.request.post_data or '{}'); state['calls'].append((name, body))
     def ok(value): route.fulfill(status=200, content_type='application/json', body=json.dumps(value))
+    def fail(code): route.fulfill(status=400, content_type='application/json', body=json.dumps({'code': 'P0001', 'message': code, 'details': None, 'hint': None}))
+    dare = g.get('dare'); scores = g.setdefault('scores', {})
     if name == 'get_my_plan': ok({'tier': 'free', 'max_players': 4})
     elif name == 'get_my_active_game': ok({'game_id': g['id'], 'status': g['status'], 'is_admin': g['admin_id'] == g['me']} if g['active'] else None)
     elif name == 'create_game': g['active'] = True; ok(g['id'])
-    elif name == 'get_lobby': ok(lobby_json(g))
+    elif name == 'get_game_state': ok(lobby_json(g))
     elif name == 'start_game': g['status'] = 'running'; ok('2026-12-14T16:00:00Z')
+    elif name == 'open_challenge':
+        dare['status'] = 'opened'; dare['answer_deadline'] = iso(60); ok('opened')
+    elif name == 'use_joker':
+        if g.get('joker_used'): fail('JOKER_ALREADY_USED'); return
+        g['joker_used'] = True
+        g['dare'] = {'id': 'c2', 'status': 'opened', 'text': g['joker_text'], 'answer_deadline': iso(60)}; ok('c2')
+    elif name == 'answer_challenge':
+        if body.get('p_accept'): dare['status'] = 'accepted'
+        else: g['dare'] = None
+        ok(dare['status'] if body.get('p_accept') else 'declined')
+    elif name == 'report_challenge':
+        scores[g['me']] = scores.get(g['me'], 0) + (1 if body.get('p_done') else 0.5)
+        g['dare'] = None
+        g.setdefault('after_report', lambda: None)()
+        ok('success' if body.get('p_done') else 'failed')
+    elif name == 'validate_challenge':
+        item = next(v for v in g['to_validate'] if v['id'] == body.get('p_challenge_id'))
+        g['to_validate'].remove(item)
+        scores[item['performer_id']] = scores.get(item['performer_id'], 0) + (1 if body.get('p_success') else 0.5)
+        ok('success')
     elif name == 'join_game':
         if body.get('p_code') == g['code']: g['active'] = True; g['players'].append((g['me'], 'Max')); ok({'status': 'joined', 'game_id': g['id']})
         else: ok({'status': 'not_found'})
@@ -176,6 +215,68 @@ with sync_playwright() as p:
     tid(page, 'confirm-dialog-confirm').click(); page.wait_for_timeout(1500)
     check('leaving goes back home', page.url.endswith('/home') and ('leave_game', {'p_game_id': 'g2'}) in state['calls'], page.url)
     check('no page errors (F)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # G. The core loop for a player: buzzed -> reveal -> joker -> accept -> done -> score;
+    #    confirm a friend's dare; the game ends -> last call -> results.
+    game = {'id': 'g3', 'code': '5678', 'admin_id': 'u-alice', 'me': UID, 'status': 'running', 'active': True,
+            'players': [('u-alice', 'Alice'), (UID, 'Max')],
+            'dare': {'id': 'c1', 'status': 'sent', 'text': 'Do your best robot dance for 10 seconds.'},
+            'joker_text': 'Tell everyone your most useless talent.', 'to_validate': []}
+    def alice_reports():
+        game['to_validate'] = [{'id': 'c9', 'performer': 'Alice', 'performer_id': 'u-alice',
+                                'text': 'Give Max a sincere compliment.', 'is_target': True}]
+    game['after_report'] = alice_reports
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+    ctx, page, errors = make(browser, state)
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/game/g3'); page.wait_for_timeout(2500)
+    check('buzzed: the dare waits, its text is not on screen yet',
+          tid(page, 'dare-buzzed').count() == 1 and 'robot dance' not in page.content())
+    page.screenshot(path='/tmp/e2e-buzzed.png')
+    tid(page, 'dare-open').click(); page.wait_for_timeout(1500)
+    check('reveal: the dare and the 60 s timer show',
+          'robot dance' in tid(page, 'dare-text').inner_text() and tid(page, 'dare-timer').count() == 1,
+          tid(page, 'dare-timer').inner_text() if tid(page, 'dare-timer').count() else '')
+    page.screenshot(path='/tmp/e2e-dare.png')
+    tid(page, 'dare-joker').click(); page.wait_for_timeout(1500)
+    check('joker: another dare, and the joker is gone',
+          'useless talent' in tid(page, 'dare-text').inner_text() and tid(page, 'dare-joker').count() == 0)
+    tid(page, 'dare-accept').click(); page.wait_for_timeout(1500)
+    check('accepted: "Did you do it?"', tid(page, 'dare-accepted').count() == 1)
+    tid(page, 'dare-done').click(); page.wait_for_timeout(1500)
+    check('done: 1 point and waiting for the next buzz',
+          tid(page, 'dare-waiting').count() == 1 and '1' in tid(page, 'score-Max').inner_text(), tid(page, 'score-Max').inner_text())
+    check('the server got every action in order',
+          [n for n, _ in state['calls'] if n in ('open_challenge', 'use_joker', 'answer_challenge', 'report_challenge')]
+          == ['open_challenge', 'use_joker', 'answer_challenge', 'report_challenge']
+          and ('answer_challenge', {'p_challenge_id': 'c2', 'p_accept': True}) in state['calls'])
+    page.reload(); page.wait_for_timeout(2500)
+    check('a friend\'s dare to confirm shows up', tid(page, 'validation-card').count() == 1)
+    page.screenshot(path='/tmp/e2e-validate.png')
+    tid(page, 'validate-yes').click(); page.wait_for_timeout(1500)
+    check('confirmed: the card goes, the friend gets the point',
+          tid(page, 'validation-card').count() == 0 and '1' in tid(page, 'score-Alice').inner_text()
+          and ('validate_challenge', {'p_challenge_id': 'c9', 'p_success': True}) in state['calls'])
+    # Time is up while Max has an accepted dare: last call on the results screen.
+    game['status'] = 'finished'; game['last_call_until'] = iso(300)
+    game['dare'] = {'id': 'c3', 'status': 'accepted', 'text': 'Speak like a news anchor for one minute.'}
+    game['after_report'] = lambda: None
+    page.reload(); page.wait_for_timeout(2500)
+    check('game over: results with a last call for the accepted dare',
+          tid(page, 'game-results').count() == 1 and tid(page, 'last-call').count() == 1 and tid(page, 'dare-done').count() == 1)
+    page.screenshot(path='/tmp/e2e-lastcall.png')
+    tid(page, 'dare-done').click(); page.wait_for_timeout(1500)
+    check('last call done: final ranking, Max wins with 2 points',
+          tid(page, 'last-call').count() == 0 and 'Max' in tid(page, 'game-results').inner_text()
+          and '2' in tid(page, 'score-Max').inner_text(), tid(page, 'game-results').inner_text())
+    page.screenshot(path='/tmp/e2e-results.png')
+    tid(page, 'game-home').click(); page.wait_for_timeout(2000)
+    check('home: create / join again, plus the results of the last game',
+          tid(page, 'home-create').count() == 1 and tid(page, 'home-last-results').count() == 1,
+          f"{page.url} create={tid(page, 'home-create').count()} results={tid(page, 'home-last-results').count()} home-btn={tid(page, 'game-home').count()}")
+    page.screenshot(path='/tmp/e2e-home-after.png')
+    check('no page errors (G)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
     browser.close()

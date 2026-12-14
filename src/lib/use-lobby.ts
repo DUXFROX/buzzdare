@@ -2,7 +2,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { getLobby, type Lobby } from '@/lib/games';
+import { getGameState, type Lobby } from '@/lib/games';
 import { supabase } from '@/lib/supabase';
 
 /** Safety net if Realtime is off or the connection drops. */
@@ -11,9 +11,10 @@ const POLL_MS = 30_000;
 type LobbyState = { lobby: Lobby | null; error: unknown; loaded: boolean };
 
 /**
- * The lobby of a game, kept up to date:
+ * A game (lobby, dares, scores), kept up to date:
  *  - private Realtime channel "game:<id>": the server sends "lobby_changed" on every
- *    change (it carries no data, the lobby is then reloaded through get_lobby);
+ *    change of the game, its players or its dares (the message carries no data:
+ *    never a dare text); the state is then reloaded through get_game_state;
  *  - a reload when the app comes back to the foreground, and every 30 s.
  */
 export function useLobby(gameId: string | undefined) {
@@ -32,7 +33,7 @@ export function useLobby(gameId: string | undefined) {
       do {
         again.current = false;
         try {
-          const lobby = await getLobby(gameId);
+          const lobby = await getGameState(gameId);
           setState({ lobby, error: null, loaded: true });
         } catch (error) {
           setState((previous) => ({ lobby: previous.lobby, error, loaded: true }));

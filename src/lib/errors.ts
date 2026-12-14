@@ -31,6 +31,16 @@ const SERVER_CODES = [
   'REMOVED_FROM_GAME',
   'ADMIN_MUST_CANCEL',
   'CANNOT_REMOVE_SELF',
+  // Milestone 3: dares
+  'CHALLENGE_NOT_FOUND',
+  'GAME_NOT_RUNNING',
+  'CHALLENGE_NOT_AVAILABLE',
+  'CHALLENGE_EXPIRED',
+  'INVALID_ANSWER',
+  'JOKER_ALREADY_USED',
+  'NO_OTHER_CHALLENGE',
+  'CANNOT_VALIDATE_OWN',
+  'INVALID_PUSH_TOKEN',
 ] as const;
 
 /** Supabase Auth error codes we explain to the user. */

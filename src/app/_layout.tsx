@@ -5,8 +5,10 @@ import { DarkTheme, type Href, router, Stack, ThemeProvider, usePathname } from 
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
+import { NotificationOpener } from '@/components/notification-opener';
 import { AuthProvider, type ProfileState, useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme/tokens';
 
@@ -63,13 +65,16 @@ function RootNavigator() {
   // Nothing is shown (the splash screen stays) until the saved state is known.
   if (!initialized) return null;
   return (
-    <Navigator
-      session={Boolean(session)}
-      profileStatus={profileState.status}
-      disclaimerAccepted={disclaimerAccepted}
-      ageBlocked={ageBlocked}
-      passwordRecovery={passwordRecovery}
-    />
+    <>
+      <Navigator
+        session={Boolean(session)}
+        profileStatus={profileState.status}
+        disclaimerAccepted={disclaimerAccepted}
+        ageBlocked={ageBlocked}
+        passwordRecovery={passwordRecovery}
+      />
+      {Platform.OS !== 'web' && session && profileState.status === 'ready' ? <NotificationOpener /> : null}
+    </>
   );
 }
 

@@ -10,6 +10,18 @@ export type GameDuration = '1h' | '2h' | '3h' | 'full_day' | 'weekend';
 export type ChallengeFrequency = '5_10' | '0_30' | '30_60' | 'admin';
 export type AdminRole = 'plays' | 'plays_and_sends' | 'controls';
 export type PlanTier = 'free' | 'standard' | 'premium';
+export type ChallengeType = 'self' | 'other_player';
+export type ChallengeStatus =
+  | 'sent'
+  | 'opened'
+  | 'accepted'
+  | 'declined'
+  | 'awaiting_validation'
+  | 'success'
+  | 'failed'
+  | 'zapped'
+  | 'swapped'
+  | 'cancelled';
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -132,6 +144,14 @@ export type Database = {
       cancel_game: { Args: { p_game_id: string }; Returns: string };
       leave_game: { Args: { p_game_id: string }; Returns: string };
       remove_player: { Args: { p_game_id: string; p_user_id: string }; Returns: string };
+      get_game_state: { Args: { p_game_id: string }; Returns: Json };
+      open_challenge: { Args: { p_challenge_id: string }; Returns: string };
+      answer_challenge: { Args: { p_challenge_id: string; p_accept: boolean }; Returns: string };
+      use_joker: { Args: { p_challenge_id: string }; Returns: string };
+      report_challenge: { Args: { p_challenge_id: string; p_done: boolean }; Returns: string };
+      validate_challenge: { Args: { p_challenge_id: string; p_success: boolean }; Returns: string };
+      register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined };
     };
     Enums: {
       gender: Gender;
@@ -141,6 +161,8 @@ export type Database = {
       challenge_frequency: ChallengeFrequency;
       admin_role: AdminRole;
       plan_tier: PlanTier;
+      challenge_type: ChallengeType;
+      challenge_status: ChallengeStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

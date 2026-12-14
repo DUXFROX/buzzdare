@@ -11,6 +11,7 @@ import {
   saveDisclaimerAccepted,
   saveLanguagePreference,
 } from '@/lib/local-flags';
+import { disablePushNotifications } from '@/lib/push';
 import { supabase } from '@/lib/supabase';
 import type { Gender } from '@/types/database';
 
@@ -226,6 +227,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSignupDraft(null);
     setPasswordRecovery(false);
     forgetAvatarUrl();
+    await disablePushNotifications(); // before the session ends: the server needs to know who asks
     const { error } = await supabase.auth.signOut();
     // If the server can't be reached, still forget the session on this phone.
     if (error) await supabase.auth.signOut({ scope: 'local' });

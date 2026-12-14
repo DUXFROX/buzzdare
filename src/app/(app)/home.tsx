@@ -19,7 +19,8 @@ export default function Home() {
   const { profile } = useAuth();
   const [active, setActive] = useState<ActiveGame | null>(null);
 
-  // Each time the screen shows: is the player still in a game (lobby or running)?
+  // Each time the screen shows: is the player still in a game (lobby or running),
+  // or did their last game end a few hours ago (results)?
   useFocusEffect(
     useCallback(() => {
       let live = true;
@@ -39,24 +40,35 @@ export default function Home() {
   if (!profile) return null;
 
   const openGame = (gameId: string) => router.push({ pathname: '/game/[id]', params: { id: gameId } });
+  const current = active && active.status !== 'finished' ? active : null;
+  const lastGame = active && active.status === 'finished' ? active : null;
 
   return (
     <Screen
       footer={
-        active ? (
+        current ? (
           <>
             <AppText variant="label" center>
               {t('home.activeTitle')}
             </AppText>
             <Button
               testID="home-back-to-game"
-              title={active.status === 'running' ? t('home.backToGame') : t('home.backToLobby')}
+              title={current.status === 'running' ? t('home.backToGame') : t('home.backToLobby')}
               icon="arrow-forward-circle"
-              onPress={() => openGame(active.gameId)}
+              onPress={() => openGame(current.gameId)}
             />
           </>
         ) : (
           <>
+            {lastGame ? (
+              <Button
+                testID="home-last-results"
+                title={t('home.lastResults')}
+                icon="trophy"
+                variant="ghost"
+                onPress={() => openGame(lastGame.gameId)}
+              />
+            ) : null}
             <Button
               testID="home-create"
               title={t('home.createGame')}
