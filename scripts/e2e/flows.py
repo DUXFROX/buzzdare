@@ -35,12 +35,39 @@ def make(browser, state):
         elif '/rest/v1/profile_private' in url:
             body = [] if state['profile'] == 'missing' else [{'gender': 'male', 'locale': 'en'}]
             route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
+        elif '/rest/v1/rpc/' in url and 'game' in state:
+            game_rpc(route, url, state)
         else:
             route.fulfill(status=404, body='{}')
     page.route(f'https://{REF}.supabase.co/**', handle)
     page.goto(BASE + '/legal/terms')
     page.evaluate("() => localStorage.setItem('buzzdare.disclaimerAccepted.v1', '1')")
     return ctx, page, errors
+
+def lobby_json(g):
+    return {'me': g['me'], 'game': {'id': g['id'], 'code': g['code'], 'admin_id': g['admin_id'], 'status': g['status'],
+            'mode': 'chill', 'intensity': 1, 'duration': '1h', 'frequency': '0_30', 'admin_role': 'plays',
+            'max_players': 4, 'created_at': '2026-12-14T15:00:00Z', 'started_at': None,
+            'ends_at': '2026-12-14T16:00:00Z' if g['status'] == 'running' else None},
+            'players': [{'user_id': uid, 'pseudo': name, 'avatar_path': None, 'is_admin': uid == g['admin_id'],
+                         'is_playing': True, 'joined_at': '2026-12-14T15:00:00Z'} for uid, name in g['players']]}
+
+def game_rpc(route, url, state):
+    """Fake game RPCs (milestone 2). state['game'] holds the one game of the test."""
+    g = state['game']; name = url.split('/rpc/')[1].split('?')[0]
+    body = json.loads(route.request.post_data or '{}'); state['calls'].append((name, body))
+    def ok(value): route.fulfill(status=200, content_type='application/json', body=json.dumps(value))
+    if name == 'get_my_plan': ok({'tier': 'free', 'max_players': 4})
+    elif name == 'get_my_active_game': ok({'game_id': g['id'], 'status': g['status'], 'is_admin': g['admin_id'] == g['me']} if g['active'] else None)
+    elif name == 'create_game': g['active'] = True; ok(g['id'])
+    elif name == 'get_lobby': ok(lobby_json(g))
+    elif name == 'start_game': g['status'] = 'running'; ok('2026-12-14T16:00:00Z')
+    elif name == 'join_game':
+        if body.get('p_code') == g['code']: g['active'] = True; g['players'].append((g['me'], 'Max')); ok({'status': 'joined', 'game_id': g['id']})
+        else: ok({'status': 'not_found'})
+    elif name == 'leave_game': g['active'] = False; ok('left')
+    elif name == 'cancel_game': g['active'] = False; g['status'] = 'cancelled'; ok('cancelled')
+    else: route.fulfill(status=404, body='{}')
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
@@ -102,6 +129,53 @@ with sync_playwright() as p:
     page.goto(BASE + '/home'); page.wait_for_timeout(1500)
     check('signed-out user cannot open home', not page.url.endswith('/home'), page.url)
     check('no page errors (D)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # E. Admin: create a game (free plan) -> lobby with code -> a friend joins -> start
+    game = {'id': 'g1', 'code': '0420', 'admin_id': UID, 'me': UID, 'status': 'lobby', 'active': False,
+            'players': [(UID, 'Max')]}
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+    ctx, page, errors = make(browser, state)
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/home'); page.wait_for_timeout(2000)
+    check('home offers to create or join', tid(page, 'home-create').count() == 1 and tid(page, 'home-join').count() == 1)
+    tid(page, 'home-create').click(); page.wait_for_timeout(1200)
+    tid(page, 'mode-party').click(); page.wait_for_timeout(300)
+    check('free plan: Party is locked and explained', tid(page, 'create-info').count() == 1)
+    page.screenshot(path='/tmp/e2e-create.png')
+    tid(page, 'create-submit').click(); page.wait_for_timeout(2000)
+    create = next((b for n, b in state['calls'] if n == 'create_game'), {})
+    check('create_game gets the free options', create == {'p_mode': 'chill', 'p_intensity': 1, 'p_duration': '1h', 'p_frequency': '0_30', 'p_admin_role': 'plays'}, json.dumps(create))
+    check('lobby shows the code', page.url.endswith('/game/g1') and '0420' in tid(page, 'lobby-code').inner_text(), page.url)
+    check('start is disabled alone', tid(page, 'lobby-start').get_attribute('aria-disabled') == 'true')
+    game['players'].append(('u-bob', 'Bob'))
+    page.reload(); page.wait_for_timeout(2000)
+    page.screenshot(path='/tmp/e2e-lobby.png')
+    check('the friend appears in the lobby', tid(page, 'player-Bob').count() == 1)
+    tid(page, 'lobby-start').click(); page.wait_for_timeout(1500)
+    check('after start: the game is running', tid(page, 'game-running').count() == 1)
+    page.goto(BASE + '/home'); page.wait_for_timeout(1500)
+    check('home offers to go back to the game', tid(page, 'home-back-to-game').count() == 1)
+    check('no page errors (E)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # F. Player: wrong code -> message; right code -> lobby; leave -> home
+    game = {'id': 'g2', 'code': '1234', 'admin_id': 'u-alice', 'me': UID, 'status': 'lobby', 'active': False,
+            'players': [('u-alice', 'Alice')]}
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+    ctx, page, errors = make(browser, state)
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/join'); page.wait_for_timeout(2000)
+    tid(page, 'join-code').fill('99a99'); page.wait_for_timeout(200)
+    check('the code field keeps digits only', tid(page, 'join-code').input_value() == '9999', tid(page, 'join-code').input_value())
+    tid(page, 'join-submit').click(); page.wait_for_timeout(1200)
+    check('wrong code: clear message', tid(page, 'join-message').count() == 1)
+    tid(page, 'join-code').fill('1234'); tid(page, 'join-submit').click(); page.wait_for_timeout(2000)
+    check('right code: lobby, waiting for the admin', page.url.endswith('/game/g2') and tid(page, 'lobby-waiting').count() == 1, page.url)
+    tid(page, 'lobby-leave').click(); page.wait_for_timeout(400)
+    tid(page, 'confirm-dialog-confirm').click(); page.wait_for_timeout(1500)
+    check('leaving goes back home', page.url.endswith('/home') and ('leave_game', {'p_game_id': 'g2'}) in state['calls'], page.url)
+    check('no page errors (F)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
     browser.close()

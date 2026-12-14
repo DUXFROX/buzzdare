@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,25 +9,69 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { IconButton } from '@/components/ui/top-bar';
+import { type ActiveGame, getMyActiveGame } from '@/lib/games';
 import { useAuth } from '@/providers/auth-provider';
 import { colors, radius, spacing } from '@/theme/tokens';
 
-/** Signed-in home. Creating and joining games arrive in milestone 2. */
+/** Signed-in home: create a game, join one with a code, or go back to your current game. */
 export default function Home() {
   const { t } = useTranslation();
   const { profile } = useAuth();
+  const [active, setActive] = useState<ActiveGame | null>(null);
+
+  // Each time the screen shows: is the player still in a game (lobby or running)?
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      getMyActiveGame()
+        .then((game) => {
+          if (live) setActive(game);
+        })
+        .catch(() => {
+          // Offline: keep what we knew; the buttons still work.
+        });
+      return () => {
+        live = false;
+      };
+    }, []),
+  );
+
   if (!profile) return null;
+
+  const openGame = (gameId: string) => router.push({ pathname: '/game/[id]', params: { id: gameId } });
 
   return (
     <Screen
       footer={
-        <>
-          <Button testID="home-create" title={t('home.createGame')} icon="add-circle" disabled />
-          <Button testID="home-join" title={t('home.joinGame')} icon="keypad" variant="secondary" disabled />
-          <AppText variant="caption" center>
-            {t('home.comingSoon')}
-          </AppText>
-        </>
+        active ? (
+          <>
+            <AppText variant="label" center>
+              {t('home.activeTitle')}
+            </AppText>
+            <Button
+              testID="home-back-to-game"
+              title={active.status === 'running' ? t('home.backToGame') : t('home.backToLobby')}
+              icon="arrow-forward-circle"
+              onPress={() => openGame(active.gameId)}
+            />
+          </>
+        ) : (
+          <>
+            <Button
+              testID="home-create"
+              title={t('home.createGame')}
+              icon="add-circle"
+              onPress={() => router.push('/create-game')}
+            />
+            <Button
+              testID="home-join"
+              title={t('home.joinGame')}
+              icon="keypad"
+              variant="secondary"
+              onPress={() => router.push('/join')}
+            />
+          </>
+        )
       }
     >
       <View style={styles.header}>

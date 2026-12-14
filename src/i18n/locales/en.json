@@ -46,7 +46,22 @@
       "INVALID_LOCALE": "This language is not available.",
       "INVALID_AVATAR_PATH": "This photo can't be used. Try another one.",
       "AVATAR_NOT_FOUND": "The photo was not received. Please try again.",
-      "PROFILE_NOT_FOUND": "Your profile is missing. Please sign in again."
+      "PROFILE_NOT_FOUND": "Your profile is missing. Please sign in again.",
+      "PROFILE_REQUIRED": "Finish your profile first.",
+      "INVALID_GAME_OPTIONS": "These game options don't go together.",
+      "ALREADY_IN_GAME": "You are already in a game. Leave it first.",
+      "PLAN_REQUIRED_STANDARD": "These options need the Standard plan.",
+      "PLAN_REQUIRED_PREMIUM": "These options need the Premium plan.",
+      "NO_CODE_AVAILABLE": "No free code right now. Try again in a moment.",
+      "NOT_GAME_ADMIN": "Only the game's admin can do that.",
+      "GAME_NOT_IN_LOBBY": "The game has already started.",
+      "NOT_ENOUGH_PLAYERS": "You need at least 2 participants.",
+      "COUPLE_NEEDS_TWO": "Couple mode is played by exactly 2.",
+      "TOO_MANY_PLAYERS": "Too many participants for your plan.",
+      "NOT_A_MEMBER": "You are not in this game any more.",
+      "REMOVED_FROM_GAME": "The admin removed you from this game.",
+      "ADMIN_MUST_CANCEL": "As the admin, cancel the game instead.",
+      "CANNOT_REMOVE_SELF": "You cannot remove yourself."
     }
   },
   "welcome": {
@@ -182,7 +197,10 @@
     "joinGame": "Join with a code",
     "comingSoon": "Coming in the next update",
     "openProfile": "Open my profile",
-    "openSettings": "Open settings"
+    "openSettings": "Open settings",
+    "activeTitle": "Your game is waiting",
+    "backToLobby": "Back to the lobby",
+    "backToGame": "Back to the game"
   },
   "profile": {
     "title": "My profile",
@@ -236,5 +254,130 @@
   "language": {
     "en": "English",
     "fr": "Français"
+  },
+  "game": {
+    "modes": {
+      "chill": {
+        "name": "Chill",
+        "desc": "Funny, zero pressure."
+      },
+      "party": {
+        "name": "Party",
+        "desc": "Social dares: dance, imitate, make people laugh."
+      },
+      "move": {
+        "name": "Move",
+        "desc": "Sport and physical dares."
+      },
+      "sneaky": {
+        "name": "Sneaky",
+        "desc": "Secret missions on another player."
+      },
+      "duel": {
+        "name": "Duel",
+        "desc": "Live head-to-heads between two players."
+      },
+      "extreme": {
+        "name": "Extreme",
+        "desc": "Edge of reasonable, never dangerous."
+      },
+      "couple": {
+        "name": "Couple",
+        "desc": "For two, wholesome. One shared score."
+      }
+    },
+    "intensity": {
+      "label": "Intensity",
+      "1": "1 · Easy",
+      "2": "2 · Spicy",
+      "3": "3 · All in"
+    },
+    "durations": {
+      "1h": "1 h",
+      "2h": "2 h",
+      "3h": "3 h",
+      "full_day": "Full day",
+      "weekend": "Weekend"
+    },
+    "frequencies": {
+      "5_10": "Every 5–10 min",
+      "0_30": "Every 0–30 min",
+      "30_60": "Every 30–60 min",
+      "admin": "I decide"
+    },
+    "roles": {
+      "plays": "I play",
+      "plays_and_sends": "I play and send extra dares",
+      "controls": "I run the game (I don't play)"
+    },
+    "tiers": {
+      "standard": "Standard",
+      "premium": "Premium"
+    },
+    "modeLabel": "Mode",
+    "durationLabel": "Duration",
+    "frequencyLabel": "Dare frequency",
+    "roleLabel": "Your role",
+    "intensityShort": "Intensity {{value}}"
+  },
+  "create": {
+    "title": "New game",
+    "submit": "Create the game",
+    "freePlan": "Free plan: Chill mode, intensity 1, 1 hour, up to 4 participants. Options with a lock come with the subscriptions.",
+    "paidPlan": "Your plan: {{tier}}",
+    "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon."
+  },
+  "join": {
+    "title": "Join a game",
+    "subtitle": "Enter the 4-digit code the admin gave you.",
+    "codeLabel": "Game code",
+    "submit": "Join",
+    "notFound": "No waiting game matches this code.",
+    "removed": "The admin removed you from this game.",
+    "started": "This game has already started.",
+    "full": "This game is full ({{max}} participants).",
+    "tooMany": "Too many codes tried. Try again in {{minutes}} min.",
+    "inOtherGame": "You are already in another game.",
+    "goToMyGame": "Go to my game"
+  },
+  "lobby": {
+    "title": "Lobby",
+    "codeLabel": "Code to share",
+    "share": "Share the code",
+    "shareMessage": "Join my Buzzdare game! Code: {{code}}",
+    "players": "Participants ({{count}}/{{max}})",
+    "you": "you",
+    "admin": "Admin",
+    "gameMaster": "Runs the game",
+    "start": "Start the game",
+    "needMore": "At least 2 participants are needed to start.",
+    "coupleNeedsTwo": "Couple mode is played by exactly 2.",
+    "waiting": "Waiting for {{admin}} to start…",
+    "leave": "Leave the game",
+    "leaveConfirmTitle": "Leave the game?",
+    "leaveConfirmMessage": "You can come back with the code as long as the game has not started.",
+    "cancel": "Cancel the game",
+    "cancelConfirmTitle": "Cancel the game?",
+    "cancelConfirmMessage": "Everyone will be sent back to the home screen.",
+    "remove": "Remove {{pseudo}}",
+    "removeConfirmTitle": "Remove {{pseudo}}?",
+    "removeConfirmMessage": "{{pseudo}} won't be able to join this game again.",
+    "removeConfirm": "Remove",
+    "cancelledTitle": "Game cancelled",
+    "cancelledBody": "The admin cancelled the game.",
+    "finishedTitle": "Game over",
+    "finishedBody": "The leaderboard comes with the next update.",
+    "removedTitle": "You were removed",
+    "removedBody": "The admin removed you from this game.",
+    "goneTitle": "Game not found",
+    "goneBody": "This game no longer exists, or you are not in it any more.",
+    "home": "Back to home",
+    "runningTitle": "Let's go!",
+    "runningBody": "The game has started. Dares by notification arrive with the next step.",
+    "endsAt": "Ends at {{time}}",
+    "endGame": "End the game",
+    "endConfirmTitle": "End the game?",
+    "endConfirmMessage": "The game stops for everyone.",
+    "realtimeOff": "Live updates are off: the list refreshes every 30 seconds."
   }
 }

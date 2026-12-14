@@ -60,7 +60,7 @@ npx supabase functions deploy delete-account   # account deletion (no Docker nee
 The CLI (v3) asks for confirmation before changing your online project: answer `y`.
 If `db push` prints a warning about the nightly purge, open Dashboard → **Integrations → Cron**, enable it, and run the `select cron.schedule(...)` line from the warning in the **SQL Editor**.
 
-**Plan B (no command line):** Dashboard → **SQL Editor** → New query → paste the whole content of `supabase/migrations/20261214000000_foundation.sql` → **Run**. Then **Edge Functions** → **Deploy a new function** → **Via editor** → name it exactly `delete-account` → paste `supabase/functions/delete-account/index.ts` → replace the line `import { createClient } from '@supabase/supabase-js';` with `import { createClient } from 'npm:@supabase/supabase-js@2';` → **Deploy**. Keep "Verify JWT" on.
+**Plan B (no command line):** Dashboard → **SQL Editor** → New query → paste the whole content of `supabase/migrations/20261214144831_foundation.sql` → **Run**. Then **Edge Functions** → **Deploy a new function** → **Via editor** → name it exactly `delete-account` → paste `supabase/functions/delete-account/index.ts` → replace the line `import { createClient } from '@supabase/supabase-js';` with `import { createClient } from 'npm:@supabase/supabase-js@2';` → **Deploy**. Keep "Verify JWT" on.
 
 ### 2b. Authentication settings (Dashboard → Authentication)
 
@@ -73,6 +73,13 @@ If `db push` prints a warning about the nightly purge, open Dashboard → **Inte
 ### 2c. Check the security rules
 
 Dashboard → **Advisors → Security Advisor**: there must be no error. Warnings saying that `complete_onboarding`, `update_my_profile`, `set_my_avatar`, `clear_my_avatar` are "security definer functions executable by authenticated users" are expected: they are the app's only way to write, and each one checks who is calling.
+
+### 2d. Milestone 2: games and live lobby
+- The migration `supabase/migrations/20261214150000_games_lobby.sql` adds games, 4-digit codes, the lobby and the plan rules. `npx supabase db push` applies it (or paste it in **SQL Editor** → **Run**).
+- **Realtime → Settings**: turn **off** "Allow public access". The lobby uses a *private* channel per game (`game:<id>`); only its players may listen (policy on `realtime.messages`). If Realtime is off, the lobby still refreshes every 30 seconds.
+- **Plans** (free / Standard / Premium) are enforced by the database (`private.required_tier`, `private.max_players`). Until subscriptions (milestone 4), a tester can be given a plan by hand:
+  `insert into private.user_plans (user_id, tier) select id, 'premium' from auth.users where email = 'you@example.com';`
+- Housekeeping runs every hour with Cron (`buzzdare-cleanup-games`): idle lobbies are cancelled after 12 h, finished games deleted after 30 days.
 
 ## 3. Connect the app
 

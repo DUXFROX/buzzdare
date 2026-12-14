@@ -46,7 +46,22 @@
       "INVALID_LOCALE": "Cette langue n'est pas disponible.",
       "INVALID_AVATAR_PATH": "Cette photo ne peut pas être utilisée. Essaie une autre.",
       "AVATAR_NOT_FOUND": "La photo n'a pas été reçue. Réessaie.",
-      "PROFILE_NOT_FOUND": "Ton profil est introuvable. Reconnecte-toi."
+      "PROFILE_NOT_FOUND": "Ton profil est introuvable. Reconnecte-toi.",
+      "PROFILE_REQUIRED": "Termine d'abord ton profil.",
+      "INVALID_GAME_OPTIONS": "Ces options de partie ne vont pas ensemble.",
+      "ALREADY_IN_GAME": "Tu es déjà dans une partie. Quitte-la d'abord.",
+      "PLAN_REQUIRED_STANDARD": "Ces options demandent l'abonnement Standard.",
+      "PLAN_REQUIRED_PREMIUM": "Ces options demandent l'abonnement Premium.",
+      "NO_CODE_AVAILABLE": "Aucun code libre pour le moment. Réessaie dans un instant.",
+      "NOT_GAME_ADMIN": "Seul l'admin de la partie peut faire ça.",
+      "GAME_NOT_IN_LOBBY": "La partie a déjà commencé.",
+      "NOT_ENOUGH_PLAYERS": "Il faut au moins 2 participants.",
+      "COUPLE_NEEDS_TWO": "Le mode Couple se joue à exactement 2.",
+      "TOO_MANY_PLAYERS": "Trop de participants pour ton abonnement.",
+      "NOT_A_MEMBER": "Tu ne fais plus partie de cette partie.",
+      "REMOVED_FROM_GAME": "L'admin t'a retiré de cette partie.",
+      "ADMIN_MUST_CANCEL": "En tant qu'admin, annule plutôt la partie.",
+      "CANNOT_REMOVE_SELF": "Tu ne peux pas te retirer toi-même."
     }
   },
   "welcome": {
@@ -182,7 +197,10 @@
     "joinGame": "Rejoindre avec un code",
     "comingSoon": "Arrive dans la prochaine mise à jour",
     "openProfile": "Ouvrir mon profil",
-    "openSettings": "Ouvrir les réglages"
+    "openSettings": "Ouvrir les réglages",
+    "activeTitle": "Ta partie t'attend",
+    "backToLobby": "Retourner au salon",
+    "backToGame": "Retourner à la partie"
   },
   "profile": {
     "title": "Mon profil",
@@ -236,5 +254,130 @@
   "language": {
     "en": "English",
     "fr": "Français"
+  },
+  "game": {
+    "modes": {
+      "chill": {
+        "name": "Chill",
+        "desc": "Drôle et zéro pression."
+      },
+      "party": {
+        "name": "Party",
+        "desc": "Défis sociaux : danser, imiter, faire rire."
+      },
+      "move": {
+        "name": "Move",
+        "desc": "Défis sportifs et physiques."
+      },
+      "sneaky": {
+        "name": "Sneaky",
+        "desc": "Missions secrètes sur un autre joueur."
+      },
+      "duel": {
+        "name": "Duel",
+        "desc": "Face-à-face en direct entre deux joueurs."
+      },
+      "extreme": {
+        "name": "Extreme",
+        "desc": "À la limite du raisonnable, jamais dangereux."
+      },
+      "couple": {
+        "name": "Couple",
+        "desc": "À deux, tout doux. Un score commun."
+      }
+    },
+    "intensity": {
+      "label": "Intensité",
+      "1": "1 · Tranquille",
+      "2": "2 · Corsé",
+      "3": "3 · À fond"
+    },
+    "durations": {
+      "1h": "1 h",
+      "2h": "2 h",
+      "3h": "3 h",
+      "full_day": "Journée",
+      "weekend": "Week-end"
+    },
+    "frequencies": {
+      "5_10": "Toutes les 5 à 10 min",
+      "0_30": "Toutes les 0 à 30 min",
+      "30_60": "Toutes les 30 à 60 min",
+      "admin": "C'est moi qui décide"
+    },
+    "roles": {
+      "plays": "Je joue",
+      "plays_and_sends": "Je joue et j'envoie des défis en plus",
+      "controls": "Je mène le jeu (sans jouer)"
+    },
+    "tiers": {
+      "standard": "Standard",
+      "premium": "Premium"
+    },
+    "modeLabel": "Mode",
+    "durationLabel": "Durée",
+    "frequencyLabel": "Fréquence des défis",
+    "roleLabel": "Ton rôle",
+    "intensityShort": "Intensité {{value}}"
+  },
+  "create": {
+    "title": "Nouvelle partie",
+    "submit": "Créer la partie",
+    "freePlan": "Offre gratuite : mode Chill, intensité 1, 1 h, jusqu'à 4 participants. Les options avec un cadenas arrivent avec les abonnements.",
+    "paidPlan": "Ton abonnement : {{tier}}",
+    "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt."
+  },
+  "join": {
+    "title": "Rejoindre une partie",
+    "subtitle": "Entre le code à 4 chiffres donné par l'admin.",
+    "codeLabel": "Code de la partie",
+    "submit": "Rejoindre",
+    "notFound": "Aucune partie en attente ne correspond à ce code.",
+    "removed": "L'admin t'a retiré de cette partie.",
+    "started": "Cette partie a déjà commencé.",
+    "full": "Cette partie est complète ({{max}} participants).",
+    "tooMany": "Trop de codes essayés. Réessaie dans {{minutes}} min.",
+    "inOtherGame": "Tu es déjà dans une autre partie.",
+    "goToMyGame": "Aller à ma partie"
+  },
+  "lobby": {
+    "title": "Salon",
+    "codeLabel": "Code à partager",
+    "share": "Partager le code",
+    "shareMessage": "Rejoins ma partie Buzzdare ! Code : {{code}}",
+    "players": "Participants ({{count}}/{{max}})",
+    "you": "toi",
+    "admin": "Admin",
+    "gameMaster": "Mène le jeu",
+    "start": "Lancer la partie",
+    "needMore": "Il faut au moins 2 participants pour lancer.",
+    "coupleNeedsTwo": "Le mode Couple se joue à exactement 2.",
+    "waiting": "En attente du lancement par {{admin}}…",
+    "leave": "Quitter la partie",
+    "leaveConfirmTitle": "Quitter la partie ?",
+    "leaveConfirmMessage": "Tu pourras revenir avec le code tant que la partie n'a pas commencé.",
+    "cancel": "Annuler la partie",
+    "cancelConfirmTitle": "Annuler la partie ?",
+    "cancelConfirmMessage": "Tout le monde sera renvoyé à l'accueil.",
+    "remove": "Retirer {{pseudo}}",
+    "removeConfirmTitle": "Retirer {{pseudo}} ?",
+    "removeConfirmMessage": "{{pseudo}} ne pourra plus rejoindre cette partie.",
+    "removeConfirm": "Retirer",
+    "cancelledTitle": "Partie annulée",
+    "cancelledBody": "L'admin a annulé la partie.",
+    "finishedTitle": "Partie terminée",
+    "finishedBody": "Le classement arrive avec la prochaine mise à jour.",
+    "removedTitle": "Tu as été retiré",
+    "removedBody": "L'admin t'a retiré de cette partie.",
+    "goneTitle": "Partie introuvable",
+    "goneBody": "Cette partie n'existe plus, ou tu n'en fais plus partie.",
+    "home": "Retour à l'accueil",
+    "runningTitle": "C'est parti !",
+    "runningBody": "La partie a commencé. Les défis par notification arrivent avec la prochaine étape.",
+    "endsAt": "Fin prévue à {{time}}",
+    "endGame": "Terminer la partie",
+    "endConfirmTitle": "Terminer la partie ?",
+    "endConfirmMessage": "La partie s'arrête pour tout le monde.",
+    "realtimeOff": "Mises à jour en direct coupées : la liste se rafraîchit toutes les 30 secondes."
   }
 }

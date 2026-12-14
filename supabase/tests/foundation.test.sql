@@ -1,5 +1,5 @@
 -- =============================================================================
--- Tests for migration 20261214000000_foundation.sql
+-- Tests for migration 20261214144831_foundation.sql
 -- Run by scripts/test-db.sh as a superuser, after the shim and the migrations.
 -- Everything runs in one transaction that is rolled back at the end.
 -- Any failed check stops the run with an error naming the check.

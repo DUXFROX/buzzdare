@@ -1,0 +1,187 @@
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
+import { ChipGroup } from '@/components/ui/chip-group';
+import { type Choice, ChoiceGroup } from '@/components/ui/choice-group';
+import { Banner } from '@/components/ui/feedback';
+import { Screen } from '@/components/ui/screen';
+import { TopBar } from '@/components/ui/top-bar';
+import { errorKey } from '@/lib/errors';
+import { createGame, getMyPlan } from '@/lib/games';
+import {
+  ADMIN_ROLES,
+  DEFAULT_OPTIONS,
+  DURATIONS,
+  FREQUENCIES,
+  GAME_MODES,
+  type GameOptions,
+  INTENSITIES,
+  isRoleAllowedForMode,
+  isTierEnough,
+  tierForDuration,
+  tierForFrequency,
+  tierForIntensity,
+  tierForMode,
+  tierForRole,
+} from '@/lib/plans';
+import { spacing } from '@/theme/tokens';
+import type { AdminRole, ChallengeFrequency, GameDuration, GameMode, PlanTier } from '@/types/database';
+
+type Intensity = '1' | '2' | '3';
+
+/** The admin picks the options, then gets the 4-digit code in the lobby. */
+export default function CreateGame() {
+  const { t } = useTranslation();
+  const [tier, setTier] = useState<PlanTier>('free');
+  const [options, setOptions] = useState<GameOptions>(DEFAULT_OPTIONS);
+  const [info, setInfo] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getMyPlan()
+      .then((value) => {
+        if (active) setTier(value);
+      })
+      .catch(() => {
+        // Stay on "free" for the display: the server checks the plan anyway.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isLocked = (required: PlanTier) => !isTierEnough(required, tier);
+  const badgeFor = (required: PlanTier) => (isLocked(required) ? t(`game.tiers.${required}`) : undefined);
+  const explainLock = (label: string, required: PlanTier) =>
+    setInfo(t('create.locked', { option: label, tier: t(`game.tiers.${required}`) }));
+  const update = (patch: Partial<GameOptions>) => {
+    setInfo(null);
+    setError(null);
+    setOptions((current) => {
+      const next = { ...current, ...patch };
+      // Couple mode: exactly two players, so the admin has to play.
+      if (!isRoleAllowedForMode(next.adminRole, next.mode)) next.adminRole = 'plays';
+      return next;
+    });
+  };
+
+  const modeChoices: Choice<GameMode>[] = GAME_MODES.map((mode) => ({
+    value: mode,
+    label: t(`game.modes.${mode}.name`),
+    description: t(`game.modes.${mode}.desc`),
+    badge: badgeFor(tierForMode(mode)),
+    locked: isLocked(tierForMode(mode)),
+  }));
+  const intensityChoices: Choice<Intensity>[] = INTENSITIES.map((level) => ({
+    value: String(level) as Intensity,
+    label: t(`game.intensity.${level}`),
+    badge: badgeFor(tierForIntensity(level)),
+    locked: isLocked(tierForIntensity(level)),
+  }));
+  const durationChoices: Choice<GameDuration>[] = DURATIONS.map((duration) => ({
+    value: duration,
+    label: t(`game.durations.${duration}`),
+    badge: badgeFor(tierForDuration(duration)),
+    locked: isLocked(tierForDuration(duration)),
+  }));
+  const frequencyChoices: Choice<ChallengeFrequency>[] = FREQUENCIES.map((frequency) => ({
+    value: frequency,
+    label: t(`game.frequencies.${frequency}`),
+    badge: badgeFor(tierForFrequency(frequency)),
+    locked: isLocked(tierForFrequency(frequency)),
+  }));
+  const roleChoices: Choice<AdminRole>[] = ADMIN_ROLES.map((role) => ({
+    value: role,
+    label: t(`game.roles.${role}`),
+    badge: badgeFor(tierForRole(role)),
+    locked: isLocked(tierForRole(role)),
+    disabled: !isRoleAllowedForMode(role, options.mode),
+  }));
+
+  const submit = async () => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const id = await createGame(options);
+      router.replace({ pathname: '/game/[id]', params: { id } });
+    } catch (e) {
+      setError(t(errorKey(e)));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Screen
+      topBar={<TopBar title={t('create.title')} />}
+      footer={
+        <>
+          {error ? <Banner message={error} testID="create-error" /> : null}
+          <Button testID="create-submit" title={t('create.submit')} icon="flash" loading={saving} onPress={submit} />
+          <AppText variant="caption" center>
+            {tier === 'free' ? t('create.freePlan') : t('create.paidPlan', { tier: t(`game.tiers.${tier}`) })}
+          </AppText>
+        </>
+      }
+    >
+      {info ? <Banner tone="info" message={info} testID="create-info" /> : null}
+
+      <ChoiceGroup<GameMode>
+        label={t('game.modeLabel')}
+        choices={modeChoices}
+        value={options.mode}
+        onChange={(mode) => update({ mode })}
+        onLockedPress={(mode) => explainLock(t(`game.modes.${mode}.name`), tierForMode(mode))}
+        testIDPrefix="mode"
+      />
+
+      <ChipGroup<Intensity>
+        label={t('game.intensity.label')}
+        choices={intensityChoices}
+        value={String(options.intensity) as Intensity}
+        onChange={(value) => update({ intensity: Number(value) as 1 | 2 | 3 })}
+        onLockedPress={(value) => explainLock(t(`game.intensity.${value}`), tierForIntensity(Number(value)))}
+        testIDPrefix="intensity"
+      />
+
+      <ChipGroup<GameDuration>
+        label={t('game.durationLabel')}
+        choices={durationChoices}
+        value={options.duration}
+        onChange={(duration) => update({ duration })}
+        onLockedPress={(duration) => explainLock(t(`game.durations.${duration}`), tierForDuration(duration))}
+        testIDPrefix="duration"
+      />
+
+      <ChoiceGroup<ChallengeFrequency>
+        label={t('game.frequencyLabel')}
+        choices={frequencyChoices}
+        value={options.frequency}
+        onChange={(frequency) => update({ frequency })}
+        onLockedPress={(frequency) => explainLock(t(`game.frequencies.${frequency}`), tierForFrequency(frequency))}
+        testIDPrefix="frequency"
+      />
+
+      <View style={styles.last}>
+        <ChoiceGroup<AdminRole>
+          label={t('game.roleLabel')}
+          choices={roleChoices}
+          value={options.adminRole}
+          onChange={(adminRole) => update({ adminRole })}
+          onLockedPress={(role) => explainLock(t(`game.roles.${role}`), tierForRole(role))}
+          testIDPrefix="role"
+        />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  last: { marginBottom: spacing.lg },
+});

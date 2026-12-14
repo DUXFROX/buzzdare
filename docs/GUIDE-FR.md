@@ -58,7 +58,7 @@ npx supabase functions deploy delete-account
 
 > **Raccourci :** si tu as connecté Supabase à Claude, dis-moi juste la référence du projet : je peux faire cette section (et la section 4) à ta place.
 
-> **Si une commande bloque :** dans Supabase, ouvre **SQL Editor**, colle tout le fichier `supabase/migrations/20261214000000_foundation.sql` et clique **Run**. Pour la fonction, suis le « Plan B » du README (section 2a).
+> **Si une commande bloque :** dans Supabase, ouvre **SQL Editor**, colle tout le fichier `supabase/migrations/20261214144831_foundation.sql` et clique **Run**. Pour la fonction, suis le « Plan B » du README (section 2a).
 
 ## 4. Réglages de connexion dans Supabase
 

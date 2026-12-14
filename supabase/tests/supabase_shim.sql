@@ -95,3 +95,44 @@ alter table storage.objects owner to app_owner;
 grant usage on schema storage to anon, authenticated, service_role, app_owner;
 grant select, insert, update on storage.buckets to app_owner;
 grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- realtime (Broadcast from the database + Realtime Authorization)
+--   realtime.send() stores the message in realtime.messages (Supabase then
+--   pushes it to the subscribed clients). When a client joins a private
+--   channel, Supabase checks the RLS policies of realtime.messages with
+--   realtime.topic() returning the channel's topic: the tests do the same
+--   with the setting "realtime.topic".
+-- ---------------------------------------------------------------------------
+create schema realtime;
+
+create table realtime.messages (
+  id          bigserial primary key,
+  topic       text not null,
+  extension   text not null,
+  payload     jsonb,
+  event       text,
+  private     boolean default false,
+  inserted_at timestamptz not null default now()
+);
+alter table realtime.messages enable row level security;
+-- Migrations may add policies on realtime.messages (as on Supabase).
+alter table realtime.messages owner to app_owner;
+
+create function realtime.topic() returns text language sql stable as $$
+  select nullif(current_setting('realtime.topic', true), '')
+$$;
+
+create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+returns void language plpgsql security definer as $$
+begin
+  insert into realtime.messages (topic, extension, payload, event, private)
+  values (topic, 'broadcast', payload, event, private);
+exception when others then
+  raise warning 'ErrorSendingBroadcastMessage: %', sqlerrm;
+end $$;
+
+grant usage on schema realtime to anon, authenticated, service_role, app_owner;
+grant select, insert on realtime.messages to anon, authenticated, service_role;
+grant usage on sequence realtime.messages_id_seq to anon, authenticated, service_role;
+grant execute on all functions in schema realtime to anon, authenticated, service_role, app_owner;

@@ -1,9 +1,16 @@
 /**
  * TypeScript description of the database (supabase/migrations).
- * Hand-written for milestone 1. Once your project is linked, you can regenerate it:
+ * Hand-written (milestones 1-2). Once your project is linked, you can regenerate it:
  *   npx supabase gen types typescript --remote > src/types/database.ts
  */
 export type Gender = 'male' | 'female' | 'unspecified';
+export type GameMode = 'chill' | 'party' | 'move' | 'sneaky' | 'duel' | 'extreme' | 'couple';
+export type GameStatus = 'lobby' | 'running' | 'finished' | 'cancelled';
+export type GameDuration = '1h' | '2h' | '3h' | 'full_day' | 'weekend';
+export type ChallengeFrequency = '5_10' | '0_30' | '30_60' | 'admin';
+export type AdminRole = 'plays' | 'plays_and_sends' | 'controls';
+export type PlanTier = 'free' | 'standard' | 'premium';
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   public: {
@@ -43,6 +50,40 @@ export type Database = {
           },
         ];
       };
+      games: {
+        Row: {
+          id: string;
+          code: string;
+          admin_id: string;
+          status: GameStatus;
+          mode: GameMode;
+          intensity: number;
+          duration: GameDuration;
+          frequency: ChallengeFrequency;
+          admin_role: AdminRole;
+          max_players: number;
+          created_at: string;
+          started_at: string | null;
+          ends_at: string | null;
+          closed_at: string | null;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      game_players: {
+        Row: {
+          game_id: string;
+          user_id: string;
+          is_admin: boolean;
+          is_playing: boolean;
+          joined_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -73,8 +114,34 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: string | null;
       };
+      get_my_plan: { Args: Record<PropertyKey, never>; Returns: Json };
+      create_game: {
+        Args: {
+          p_mode: GameMode;
+          p_intensity: number;
+          p_duration: GameDuration;
+          p_frequency: ChallengeFrequency;
+          p_admin_role: AdminRole;
+        };
+        Returns: string;
+      };
+      join_game: { Args: { p_code: string }; Returns: Json };
+      get_lobby: { Args: { p_game_id: string }; Returns: Json };
+      get_my_active_game: { Args: Record<PropertyKey, never>; Returns: Json };
+      start_game: { Args: { p_game_id: string }; Returns: string };
+      cancel_game: { Args: { p_game_id: string }; Returns: string };
+      leave_game: { Args: { p_game_id: string }; Returns: string };
+      remove_player: { Args: { p_game_id: string; p_user_id: string }; Returns: string };
     };
-    Enums: { gender: Gender };
+    Enums: {
+      gender: Gender;
+      game_mode: GameMode;
+      game_status: GameStatus;
+      game_duration: GameDuration;
+      challenge_frequency: ChallengeFrequency;
+      admin_role: AdminRole;
+      plan_tier: PlanTier;
+    };
     CompositeTypes: { [_ in never]: never };
   };
 };

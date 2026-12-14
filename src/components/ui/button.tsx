@@ -60,6 +60,7 @@ export function Button({
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
       onPress={handlePress}
       style={({ pressed }) => [
         styles.base,
