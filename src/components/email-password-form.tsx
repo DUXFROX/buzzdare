@@ -46,6 +46,9 @@ export function EmailPasswordFields({ form, mode, onSubmit }: FormProps) {
         autoComplete="email"
         textContentType={mode === 'signUp' ? 'username' : 'emailAddress'}
         returnKeyType="next"
+        // Keep the keyboard open while moving to the password field ("blurAndSubmit"
+        // closed it and the password field never got the focus on iOS).
+        submitBehavior="submit"
         onSubmitEditing={() => passwordRef.current?.focus()}
         error={form.touched && form.email && !form.emailOk ? t('auth.invalidEmail') : null}
       />

@@ -5,6 +5,7 @@ import { DarkTheme, type Href, router, Stack, ThemeProvider, usePathname } from 
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { AuthProvider, type ProfileState, useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme/tokens';
@@ -32,13 +33,15 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <AuthProvider>
-        <SplashController fontsReady={fontsLoaded || Boolean(fontError)} />
-        <RootNavigator />
-        <StatusBar style="light" />
-      </AuthProvider>
-    </ThemeProvider>
+    <KeyboardProvider>
+      <ThemeProvider value={navigationTheme}>
+        <AuthProvider>
+          <SplashController fontsReady={fontsLoaded || Boolean(fontError)} />
+          <RootNavigator />
+          <StatusBar style="light" />
+        </AuthProvider>
+      </ThemeProvider>
+    </KeyboardProvider>
   );
 }
 
