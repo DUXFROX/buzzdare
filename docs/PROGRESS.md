@@ -18,11 +18,17 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
 - [x] App : thème, i18n (en/fr, 175 textes), client Supabase, AuthProvider, routes protégées, tous les écrans de l'étape 1.
 - [x] `tsc` OK, `expo lint` OK, Jest : 25 tests OK (`src/lib/__tests__`).
 
+- [x] Icône, icône Android adaptative + monochrome, écran de démarrage (`scripts/make-icons.py`).
+- [x] Vérifications : export iOS/Android (Metro), `expo prebuild` (plugins OK), 14 captures web, 14 parcours de navigation avec faux serveur (`scripts/e2e`), contrôle « Mobile Release Check » (0 problème ; `allowBackup` désactivé).
+- [x] README (anglais, installation exacte), `docs/GUIDE-FR.md`, checklist `docs/milestones/01-foundation.md`.
+
 ### Étape 1 — reste à faire
-- [ ] Icône et écran de démarrage.
-- [ ] Vérifications : `tsc`, lint, Jest, export iOS/Android, prebuild, captures web, contrôle « mobile-check ».
-- [ ] README (installation exacte), checklist de test, guide pas à pas en français.
-- [ ] Fusion sur `main`.
+- [ ] Relecture sécurité indépendante → corrections.
+- [ ] Test de l'utilisateur sur ses téléphones → son feu vert → fusion sur `main`.
+
+### Étape 2 — prévu (créer/rejoindre une partie)
+- Tables `games` / `game_players`, code à 4 chiffres unique parmi les parties actives, limitation des essais, lobby en temps réel (Supabase Realtime), 2 à 10 participants.
+- Redéfinir `private.can_see_profile()` pour voir pseudo + photo des joueurs de la même partie (le genre reste privé).
 
 ## Décisions prises (et pourquoi)
 

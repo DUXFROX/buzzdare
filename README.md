@@ -2,7 +2,7 @@
 
 Multiplayer party game for adults (18+): players get surprise push notifications that reveal dares, earn points, and see a leaderboard at the end.
 
-Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). **Milestone 1 — foundations** is in this branch: accounts, age gate, profile, account deletion, database schema with Row Level Security.
+Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). 🇫🇷 Guide pas à pas en français : [docs/GUIDE-FR.md](docs/GUIDE-FR.md). **Milestone 1 — foundations** is in this branch: accounts, age gate, profile, account deletion, database schema with Row Level Security.
 
 | | |
 |---|---|
