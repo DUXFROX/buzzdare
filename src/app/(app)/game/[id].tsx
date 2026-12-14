@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share, StyleSheet, View } from 'react-native';
+import { AppState, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 
 import { DareCard } from '@/components/dare-card';
 import { PlayerList } from '@/components/player-list';
@@ -31,7 +31,7 @@ import {
   toTime,
   validateChallenge,
 } from '@/lib/games';
-import { enablePushNotifications } from '@/lib/push';
+import { enablePushNotifications, type PushStatus } from '@/lib/push';
 import { useLobby } from '@/lib/use-lobby';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
@@ -109,7 +109,8 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
   const { t, i18n } = useTranslation();
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const { busy, error: actionError, setError: setActionError, run } = useAction(refresh);
-  const askedPush = useRef(false);
+  const [push, setPush] = useState<PushStatus | null>(null);
+  const pushBusy = useRef(false);
 
   const { game, players, me, myChallenge, toValidate, clockOffsetMs } = lobby;
   const isAdmin = game.adminId === me;
@@ -119,11 +120,23 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
   const enough = players.length >= 2;
   const coupleOk = game.mode !== 'couple' || players.length === 2;
 
-  // Dares arrive by notification: ask once, when the player is in a game.
+  // Dares arrive by notification: set them up when the player is in a game, and
+  // again when they come back from the phone's settings.
+  const setUpPush = async () => {
+    if (pushBusy.current) return;
+    pushBusy.current = true;
+    try {
+      setPush(await enablePushNotifications());
+    } finally {
+      pushBusy.current = false;
+    }
+  };
   useEffect(() => {
-    if (askedPush.current) return;
-    askedPush.current = true;
-    void enablePushNotifications();
+    void setUpPush();
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void setUpPush();
+    });
+    return () => sub.remove();
   }, []);
 
   const onConfirm = async () => {
@@ -237,6 +250,10 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
             {endsAt ? <AppText variant="label">{t('lobby.endsAt', { time: endsAt })}</AppText> : null}
           </View>
 
+          {push && push.state !== 'enabled' && Platform.OS !== 'web' && mePlayer?.isPlaying ? (
+            <PushWarning status={push} onRetry={() => void setUpPush()} />
+          ) : null}
+
           {mePlayer?.isPlaying ? (
             <DareCard
               dare={myChallenge}
@@ -330,6 +347,29 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
         }}
       />
     </Screen>
+  );
+}
+
+/** Without notifications the player only sees a dare by opening the app: say so, and how to fix it. */
+function PushWarning({ status, onRetry }: { status: PushStatus; onRetry: () => void }) {
+  const { t } = useTranslation();
+  if (status.state === 'enabled') return null;
+  const denied = status.state === 'denied';
+  return (
+    <View style={styles.pushWarning} testID="push-warning">
+      <Banner tone="info" message={denied ? t('play.pushDenied') : t('play.pushUnavailable')} />
+      {!denied && __DEV__ ? <AppText variant="caption">{status.reason}</AppText> : null}
+      {denied ? (
+        <Button
+          testID="push-fix"
+          title={status.canAsk ? t('play.pushEnable') : t('play.pushSettings')}
+          icon="notifications"
+          variant="secondary"
+          size="compact"
+          onPress={() => (status.canAsk ? onRetry() : void Linking.openSettings())}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -517,4 +557,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   end: { alignItems: 'center', gap: spacing.lg },
   lastCall: { gap: spacing.md },
+  pushWarning: { gap: spacing.sm },
 });

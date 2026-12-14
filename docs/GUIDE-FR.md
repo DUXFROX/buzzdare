@@ -1,109 +1,72 @@
-# Buzzdare — guide pas à pas (étape 1)
+# Buzzdare — guide pas à pas (étapes 1 à 3)
 
-Ce guide t'explique, sans jargon, ce que **toi** tu dois faire pour faire tourner l'étape 1 sur ton téléphone. Compte environ **1 h** la première fois. La version technique (en anglais) est dans le [README](../README.md).
+Ce guide t'explique, sans jargon, ce que **toi** tu dois faire pour faire tourner l'app sur ton téléphone. La version technique (en anglais) est dans le [README](../README.md).
 
-> **En bref :** tu installes 3 outils sur ton ordinateur, tu crées la base de données Supabase, tu y installes le schéma avec 4 commandes, tu colles 2 clés dans un fichier `.env`, puis tu scannes un QR code avec ton téléphone.
+> **En bref :** sur ton PC, une fenêtre noire fait tourner l'app ; sur ton iPhone, Expo Go l'ouvre. Ta base Supabase est déjà prête (étapes 1 à 3 installées le 14 décembre 2026).
 
 ---
 
-## 1. Installer les outils (une seule fois)
+## 1. Installer les outils (une seule fois) — ✅ fait
 
 | Outil | Où | À quoi ça sert |
 |---|---|---|
-| **Node.js** (version « LTS », 22 ou plus) | https://nodejs.org | Fait tourner les outils de développement. |
-| **Git** | https://git-scm.com | Télécharge le code depuis ton GitHub et garde l'historique. |
+| **Node.js** (version « LTS ») | https://nodejs.org | Fait tourner les outils de développement. |
+| **Git** | https://git-scm.com | Télécharge le code depuis ton GitHub. |
 | **Expo Go** | App Store / Google Play, sur ton téléphone | Ouvre l'app pendant le développement, sans passer par les stores. |
-| **Un éditeur de code** (conseillé : VS Code) | https://code.visualstudio.com | Pour ouvrir et lire les fichiers. |
 
-Vérifie dans un terminal (Mac : app « Terminal » ; Windows : « PowerShell ») :
+Sur Windows, utilise toujours l'**Invite de commandes** (touche Windows → tape `cmd` → Entrée). PowerShell refuse souvent `npx`.
 
-```bash
-node -v    # doit afficher v22.13 ou plus
-git --version
-```
-
-## 2. Récupérer le code
-
-```bash
-git clone -b step-1-foundation https://github.com/DUXFROX/buzzdare.git
-cd buzzdare
-npm install
-```
-
-`npm install` télécharge les bibliothèques (2 à 5 minutes). Les fois suivantes, tu fais juste `cd buzzdare`.
-
-## 3. Créer la base de données (Supabase)
-
-Supabase, c'est le « serveur » de l'app : les comptes, les profils, les photos et, plus tard, toute la logique du jeu.
-
-1. Crée un compte sur https://supabase.com puis **New project**.
-   - Nom : `buzzdare`.
-   - **Mot de passe de la base** : choisis-en un solide et **note-le** (gestionnaire de mots de passe). Tu en as besoin juste après.
-   - Région : une région européenne (Francfort ou Paris). C'est mieux pour le RGPD et plus rapide depuis la Belgique.
-2. Quand le projet est prêt, regarde l'adresse dans ton navigateur : `supabase.com/dashboard/project/`**`abcdefghijklmnopqrst`**. Ces 20 lettres sont la **référence du projet** (« project ref »).
-3. Dans le terminal, depuis le dossier `buzzdare` :
-
-```bash
-npx supabase login
-npx supabase link --project-ref TA_REFERENCE
-npx supabase db push --remote
-npx supabase functions deploy delete-account
-```
-
-- `login` ouvre ton navigateur pour autoriser l'outil.
-- `link` te demande le mot de passe de la base.
-- `db push` crée les tables, les règles de sécurité et le dossier des photos. Il te demande une confirmation : réponds `y`.
-- `functions deploy` installe la fonction qui supprime un compte. Elle aussi demande une confirmation.
-- Si `db push` affiche un avertissement sur le « nettoyage de nuit » : dans Supabase, **Integrations → Cron** → active-le, puis colle dans **SQL Editor** la ligne `select cron.schedule(...)` donnée dans l'avertissement.
-
-> **Raccourci :** si tu as connecté Supabase à Claude, dis-moi juste la référence du projet : je peux faire cette section (et la section 4) à ta place.
-
-> **Si une commande bloque :** dans Supabase, ouvre **SQL Editor**, colle tout le fichier `supabase/migrations/20261214144831_foundation.sql` et clique **Run**. Pour la fonction, suis le « Plan B » du README (section 2a).
-
-## 4. Réglages de connexion dans Supabase
-
-Dans le menu **Authentication** :
-
-1. **Sign In / Providers → Email** : laisse activé, mets la longueur minimale du mot de passe à **8**.
-2. **Confirm email** : **désactive-le pour l'instant.** Le service d'email gratuit de Supabase n'écrit qu'aux membres de ton équipe Supabase (environ 2 emails par heure). On le réactivera avec un vrai service d'email avant d'inviter tes potes (voir section 8).
-3. **URL Configuration** :
-   - Site URL : `buzzdare://`
-   - Redirect URLs : ajoute `buzzdare://**`, et `exp://**` **seulement tant que tu testes seul dans Expo Go**.
-
-> ⚠️ **Ce projet Supabase est ton projet de développement.** `exp://**` (et l'identifiant Apple d'Expo Go, section 8) servent à tester dans Expo Go, mais ils permettraient à une app Expo Go malveillante de récupérer une connexion. Retire-les avant que d'autres personnes utilisent l'app. Pour la sortie publique (étape 7), on créera un projet Supabase séparé « production » avec des réglages stricts.
-
-Puis **Advisors → Security Advisor** : il ne doit y avoir **aucune erreur**. Quatre avertissements sur des fonctions « security definer » sont normaux : ce sont les seules portes d'entrée de l'app pour écrire en base, et chacune vérifie qui l'appelle.
-
-## 5. Relier l'app à ta base
-
-1. Copie le fichier modèle :
-   - Mac : `cp .env.example .env`
-   - Windows : `copy .env.example .env`
-2. Ouvre `.env` dans ton éditeur et remplis deux lignes. Les valeurs sont dans Supabase, bouton **Connect** en haut (ou Project Settings → API Keys) :
+## 2. Récupérer le code (une seule fois) — ✅ fait
 
 ```
-EXPO_PUBLIC_SUPABASE_URL=https://TA_REFERENCE.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+cd /d %USERPROFILE% && git clone https://github.com/DUXFROX/buzzdare.git && cd buzzdare && npm install
 ```
 
-La clé « publishable » peut être dans l'app : ce sont les règles de la base qui protègent les données. **Ne mets jamais** la clé « secret » (`sb_secret_...`) ni le mot de passe de la base dans l'app ou sur GitHub. Le fichier `.env` n'est jamais envoyé sur GitHub.
+Le code est dans `C:\Users\Edouard\buzzdare`. Pour récupérer une nouvelle version que Claude a préparée :
 
-## 6. Lancer l'app sur ton téléphone
-
-```bash
-npx expo start
+```
+cd /d %USERPROFILE%\buzzdare && git pull
 ```
 
-- Ton téléphone et ton ordinateur doivent être sur **le même Wi-Fi**.
-- iPhone : scanne le QR code avec l'appareil photo. Android : scanne-le depuis l'app Expo Go.
-- Wi-Fi d'école ou réseaux différents : `npx expo start --tunnel`.
-- Si tu modifies `.env` : arrête avec Ctrl+C, puis `npx expo start --clear`.
+Si Claude te dit de changer de branche (nouvelle étape) : `git fetch` puis `git checkout NOM-DE-LA-BRANCHE`, puis `npm install`.
 
-Si l'app affiche **« Presque prêt »**, c'est que `.env` est vide ou mal rempli.
+## 3. La base de données (Supabase) — ✅ faite
+
+Supabase, c'est le « serveur » de l'app : les comptes, les parties, les défis, les scores. Les étapes 1 à 3 sont installées sur ton projet `snozserzutyswufdbyyo`.
+
+Quand une nouvelle étape modifie la base, Claude te donne un fichier `.sql` : Supabase → **SQL Editor** → **New query** → colle tout le fichier → **Run** (si Supabase demande une confirmation, confirme). **Une seule fois par fichier.**
+
+## 4. Réglages de connexion dans Supabase — ✅ faits
+
+- **Authentication → Sign In / Providers → User Signups → Confirm email : désactivé** pendant les tests (le service d'email gratuit de Supabase n'écrit qu'à ton équipe, environ 2 emails par heure). On le réactivera avec un vrai service d'email avant d'inviter des gens (section 8).
+- Pour plus tard (connexion Apple/Google, liens par email) : **URL Configuration** → Site URL `buzzdare://`, Redirect URLs `buzzdare://**` (et `exp://**` seulement tant que tu testes seul dans Expo Go).
+
+> ⚠️ **Ce projet Supabase est ton projet de développement.** Pour la sortie publique (étape 7), on créera un projet séparé « production » avec des réglages stricts.
+
+## 5. Relier l'app à ta base — rien à faire
+
+Les deux réglages publics du projet de développement sont déjà dans le fichier `.env.development`. (Pour un autre projet Supabase : copie `.env.example` en `.env.local` et remplis-le.) **Ne mets jamais** la clé « secret » (`sb_secret_...`) ni le mot de passe de la base dans l'app ou sur GitHub.
+
+## 6. Lancer l'app (à chaque fois)
+
+1. Ouvre l'Invite de commandes (`cmd`) et colle :
+```
+cd /d %USERPROFILE%\buzzdare && npx expo start
+```
+2. **Laisse cette fenêtre ouverte** tant que tu testes : c'est elle qui fait tourner l'app. Tu peux la réduire, pas la fermer.
+3. iPhone (même Wi-Fi que le PC) : ouvre Expo Go et touche ton PC sous « Development servers », ou scanne le QR code avec l'appareil photo.
+4. **2ᵉ joueur** : dans le navigateur du PC, va sur `localhost:8081` (ou un 2ᵉ téléphone avec Expo Go).
+
+Si ça bloque :
+- Expo Go reste sur « Opening project… » et la fenêtre demande de te connecter (« log in with your Expo account ») : Ctrl+C, puis `npx expo login` (une seule fois, le même compte qu'Expo Go), puis relance.
+- Wi-Fi d'école, réseaux différents : `npx expo start --tunnel`.
+- Après un changement de réglages : Ctrl+C puis `npx expo start --clear`.
 
 ## 7. Tester
 
-Suis la liste à cocher : [docs/milestones/01-foundation.md](milestones/01-foundation.md). Elle couvre les règles de sécurité, l'âge, l'inscription, le profil, la langue, la suppression de compte et les vérifications dans Supabase.
+Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats).
+
+Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « Terminer la partie » pour voir les résultats.
 
 > **Astuce test :** si tu entres une date de moins de 18 ans, le téléphone est bloqué (c'est voulu). En développement, un bouton « Réinitialiser (développement uniquement) » permet de le débloquer.
 
@@ -113,6 +76,7 @@ Suis la liste à cocher : [docs/milestones/01-foundation.md](milestones/01-found
 |---|---|
 | Brancher un service d'email (Resend, Brevo, Postmark…) dans Authentication → Emails → SMTP Settings | Sinon personne d'autre que toi ne reçoit les emails (confirmation, mot de passe oublié). |
 | Réactiver **Confirm email** et ajouter `{{ .Token }}` dans les modèles d'email « Confirm signup » et « Reset password » | L'app accepte alors le code à 6 chiffres et le lien. |
+| Faire un « development build » (une vraie version de test de l'app, installée sur ton téléphone) | **Indispensable pour les notifications** (Expo Go n'en a plus) et pour les abonnements (étape 4). Sur iPhone, il faut le compte **Apple Developer** (99 $/an, obligatoire aussi pour publier sur l'App Store). Voir [étape 3](milestones/03-core-loop.md). |
 | Activer Apple et Google (README, section 5) | Connexion en un geste. Apple est obligatoire sur iPhone dès que Google est proposé. Pour Apple dans Expo Go, ajoute `host.exp.Exponent` aux Client IDs seulement le temps de tes tests en solo. |
 
 ## 9. Ce qu'il faut savoir (risques et limites, en toute honnêteté)
@@ -123,4 +87,6 @@ Suis la liste à cocher : [docs/milestones/01-foundation.md](milestones/01-found
 - **Textes légaux** : ce sont des brouillons. Il faudra les compléter (coordonnées de l'éditeur…), les faire relire, et les mettre en ligne sur une page web (les stores demandent une URL).
 - **Supabase gratuit** : un projet inactif pendant une semaine est mis en pause (un clic pour le relancer).
 - **Comptes inachevés** : un compte qui n'a jamais créé son profil est supprimé automatiquement après 48 h (nettoyage de nuit). Normal si tu abandonnes une inscription en test.
-- **Tests** : la base a été testée sur un PostgreSQL local qui imite Supabase, et les écrans dans un navigateur avec un faux serveur. Rien ne remplace ton test sur de vrais téléphones (iPhone et Android).
+- **Notifications** : Expo Go ne reçoit plus de notifications (depuis Expo SDK 53). Pendant tes tests dans Expo Go, le défi s'affiche dès que tu ouvres l'app, et un bandeau te le rappelle. Les vraies notifications se testent avec un « development build » (section 8).
+- **Fin de partie** : après la fin, il reste 10 minutes pour dire si on a réussi un défi accepté juste avant, et pour confirmer ceux des autres. Un défi avec un autre joueur que personne ne confirme ne rapporte rien (c'est la règle de la spec).
+- **Tests** : la base a été testée sur un PostgreSQL local qui imite Supabase, et les écrans dans un navigateur avec un faux serveur. Ton test du 14 décembre 2026 (iPhone + navigateur) a confirmé le salon, un défi avec confirmation et les scores. Rien ne remplace d'autres tests sur de vrais téléphones (iPhone et Android).

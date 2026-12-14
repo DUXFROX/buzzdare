@@ -420,6 +420,10 @@
     "tie": "It's a tie!",
     "rules": "Done 1 pt · Failed 0.5 · Passed or missed 0",
     "validateQuestionTarget": "You were part of it: is it true?",
-    "lastCall": "Last call: {{minutes}} min left to finish the dares accepted before the end. Then the scores are final."
+    "lastCall": "Last call: {{minutes}} min left to finish the dares accepted before the end. Then the scores are final.",
+    "pushDenied": "Notifications are off: you won't be warned when you get a dare. Turn them on so you don't miss any.",
+    "pushUnavailable": "Notifications are not available on this phone for now: open the app now and then to see your dares.",
+    "pushEnable": "Turn on notifications",
+    "pushSettings": "Open settings"
   }
 }

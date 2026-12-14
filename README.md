@@ -2,7 +2,7 @@
 
 Multiplayer party game for adults (18+): players get surprise push notifications that reveal dares, earn points, and see a leaderboard at the end.
 
-Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). 🇫🇷 Guide pas à pas en français : [docs/GUIDE-FR.md](docs/GUIDE-FR.md). **Milestone 1 — foundations** is in this branch: accounts, age gate, profile, account deletion, database schema with Row Level Security.
+Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). 🇫🇷 Guide pas à pas en français : [docs/GUIDE-FR.md](docs/GUIDE-FR.md). Done so far: **milestone 1** (accounts, age gate, profile, account deletion, Row Level Security), **milestone 2** (games, 4-digit codes, live lobby) and **milestone 3** (dares, timer, joker, zap, scores, results).
 
 | | |
 |---|---|
@@ -81,13 +81,19 @@ Dashboard → **Advisors → Security Advisor**: there must be no error. Warning
   `insert into private.user_plans (user_id, tier) select id, 'premium' from auth.users where email = 'you@example.com';`
 - Housekeeping runs every hour with Cron (`buzzdare-cleanup-games`): idle lobbies are cancelled after 12 h, finished games deleted after 30 days.
 
+### 2e. Milestone 3: dares, timer and scores
+- The migration `supabase/migrations/20261214153633_games_core_loop.sql` adds the dare catalog (15 Chill dares to start), the game clock (Cron `buzzdare-game-tick`, every minute) and the generic push sent through `pg_net` (enabled by the migration).
+- Push notifications need a **development build** (Expo Go has none since SDK 53): see [docs/milestones/03-core-loop.md](docs/milestones/03-core-loop.md).
+
 ## 3. Connect the app
 
+Nothing to do for the development project: its two public values are in `.env.development` (committed on purpose). For **another** Supabase project:
+
 ```bash
-cp .env.example .env       # Windows: copy .env.example .env
+cp .env.example .env.local       # Windows: copy .env.example .env.local
 ```
 
-Fill in `.env` with Dashboard → **Connect** (or Project Settings → API Keys):
+Fill in `.env.local` with Dashboard → **Connect** (or Project Settings → API Keys). It takes priority over `.env.development` and is never committed:
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
@@ -99,14 +105,17 @@ The publishable key is meant to be inside the app: the data is protected by the 
 ## 4. Run it on your phone
 
 ```bash
+npx expo login     # once: the same Expo account as in Expo Go (the project belongs to it)
 npx expo start
 ```
 
-- Phone and computer on the **same Wi-Fi**. Scan the QR code: iPhone → Camera app; Android → Expo Go.
+- Phone and computer on the **same Wi-Fi**. In Expo Go, tap the computer under "Development servers", or scan the QR code (iPhone → Camera app; Android → Expo Go).
+- Keep that terminal open while testing. A second player can use the browser on the computer: `http://localhost:8081`.
+- Windows: use the **Command Prompt** (`cmd`); PowerShell often refuses to run `npx`.
 - Different networks / school Wi-Fi: `npx expo start --tunnel`.
-- After changing `.env`: stop (Ctrl+C) and run `npx expo start --clear`.
+- After changing an env file: stop (Ctrl+C) and run `npx expo start --clear`.
 
-Test plan: [docs/milestones/01-foundation.md](docs/milestones/01-foundation.md).
+Test plans: [01-foundation](docs/milestones/01-foundation.md), [02-lobby](docs/milestones/02-lobby.md), [03-core-loop](docs/milestones/03-core-loop.md).
 
 ## 5. Optional: Sign in with Apple and Google
 
@@ -150,7 +159,9 @@ Web end-to-end checks with a fake backend (maintainers): [scripts/e2e/README.md]
 
 | Problem | Fix |
 |---|---|
-| "Almost there" screen in the app | `.env` missing or still has placeholders → fill it, then `npx expo start --clear`. |
+| "Almost there" screen in the app | Supabase values missing: `.env.development` deleted, or `.env.local` with placeholders → fix it, then `npx expo start --clear`. |
+| Expo Go stays on "Opening project…" and the terminal asks to "log in with your Expo account" | Ctrl+C, `npx expo login` (same account as Expo Go), `npx expo start` again. |
+| No "You've been Buzzed!" notification in Expo Go | Normal: Expo Go has no push since SDK 53 → development build (milestone 3 doc). The dare still shows in the app. |
 | "Project is incompatible with this version of Expo Go" | Update Expo Go from the store (needs SDK 58). |
 | QR code opens nothing / timeout | Same Wi-Fi for phone and computer, or `npx expo start --tunnel`. |
 | "Email address not authorized" | Built-in email service → section 6. |

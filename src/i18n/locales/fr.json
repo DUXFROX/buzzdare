@@ -420,6 +420,10 @@
     "tie": "Égalité !",
     "rules": "Réussi 1 pt · Raté 0,5 · Passé ou manqué 0",
     "validateQuestionTarget": "Tu étais dans le coup : c'est vrai ?",
-    "lastCall": "Dernier appel : encore {{minutes}} min pour finir les défis acceptés avant la fin. Ensuite, les scores sont définitifs."
+    "lastCall": "Dernier appel : encore {{minutes}} min pour finir les défis acceptés avant la fin. Ensuite, les scores sont définitifs.",
+    "pushDenied": "Les notifications sont coupées : tu ne seras pas prévenu quand tu reçois un défi. Active-les pour n'en rater aucun.",
+    "pushUnavailable": "Les notifications ne sont pas disponibles sur ce téléphone pour l'instant : ouvre l'app de temps en temps pour voir tes défis.",
+    "pushEnable": "Activer les notifications",
+    "pushSettings": "Ouvrir les réglages"
   }
 }

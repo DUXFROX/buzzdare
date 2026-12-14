@@ -5,15 +5,20 @@
 
 ## Où on en est
 
-**Étape 2 — parties, code à 4 chiffres, salon en direct** : en cours sur la branche `step-2-lobby` (partie de `step-1-foundation`).
-La branche `main` ne contient que le modèle Expo de départ ; elle recevra les étapes 1 et 2 une fois vérifiées par l'utilisateur.
+**Étapes 1 à 3 : faites, testées par l'utilisateur le 14/12/2026 (iPhone + navigateur du PC) et fusionnées sur `main`.**
+**Étape 4 — abonnements (RevenueCat)** : prochaine, sur la branche `step-4-subscriptions` (partie de `main`).
+
+Comment l'utilisateur lance l'app (Windows) : `docs/GUIDE-FR.md` section 6 — Invite de commandes, `cd /d %USERPROFILE%\buzzdare && npx expo start`,
+Expo Go connecté au compte `duxfrot` (le PC aussi : `npx expo login`, fait), 2ᵉ joueur dans le navigateur sur `localhost:8081`.
+Son clone local est sur la branche `step-3-core-loop`.
 
 **Supabase (en ligne)** : organisation « Buzzdare », projet « Buzzdare » (réf. `snozserzutyswufdbyyo`, Irlande eu-west-1, offre gratuite),
 connecté à Claude par le connecteur Supabase.
 - Appliqué : migration `20261214144831_foundation` (via le connecteur), fonction `delete-account` (v1, JWT vérifié), Cron `buzzdare-purge-abandoned-signups`.
-- La migration `20261214150000_games_lobby` doit être collée par l'utilisateur dans le SQL Editor (le connecteur demande une confirmation humaine que ce client annule automatiquement).
-- Réglages à faire par l'utilisateur dans le tableau de bord : Authentication (Confirm email désactivé pour les tests, Site URL `buzzdare://`, Redirect URLs `buzzdare://**` + `exp://**`), Realtime → « Allow public access » désactivé.
-- Clés publiques de l'app (à mettre dans `.env`, jamais de clé secrète) : `EXPO_PUBLIC_SUPABASE_URL=https://snozserzutyswufdbyyo.supabase.co`, clé publishable `sb_publishable_…` (Dashboard → Settings → API Keys).
+- Appliqué le 14/12/2026 par l'utilisateur (SQL Editor, fichier unique `buzzdare-etapes-2-et-3.sql` en une transaction) : migrations `20261214150000_games_lobby` et `20261214153633_games_core_loop` (historique enregistré). Vérifié : tables, 15 défis, `pg_net`, Cron `buzzdare-game-tick` + `buzzdare-cleanup-games`.
+  Le connecteur ne peut pas appliquer ces migrations lui-même (il demande une confirmation humaine que ce client annule automatiquement) : pour les étapes suivantes, donner un fichier `.sql` à coller.
+- Réglage fait : Authentication → Sign In / Providers → User Signups → **Confirm email désactivé** (tests). Pas encore fait (non bloquant) : Site URL / Redirect URLs, Realtime → « Allow public access » désactivé.
+- Valeurs publiques de l'app : dans `.env.development` (commité exprès : URL + clé publishable, jamais de clé secrète). Un autre projet : `.env.local`.
 
 ### Étape 1 — fait
 - [x] Projet Expo SDK 58 (React Native 0.88, React 19.3, Expo Router 58, TypeScript 6), dépendances installées.
@@ -59,13 +64,21 @@ connecté à Claude par le connecteur Supabase.
 - [x] App : accueil (créer / rejoindre / revenir à sa partie), création avec options verrouillées selon l'offre, rejoindre avec code, salon (code, partage, joueurs, lancer, annuler, quitter, retirer), écran « C'est parti ! » en attendant l'étape 3. Textes en/fr (285 clés).
 - [x] Vérifications : base locale 167 tests OK, Jest 39 OK, `tsc` et `expo lint` OK, parcours web avec faux serveur 28/28.
 
-### Étape 2 — reste à faire
-- [ ] Coller la migration `20261214150000_games_lobby.sql` dans Supabase + réglages ci-dessus, puis vérifier (Claude).
-- [ ] Test de l'utilisateur sur 2 téléphones (`docs/milestones/02-lobby.md`) → feu vert → fusion des étapes 1 et 2 sur `main`.
+### Étape 3 — fait (branche `step-3-core-loop`, fusionnée sur `main`)
+- [x] Base (`20261214153633_games_core_loop.sql`) : catalogue `challenges` (15 défis Chill en/fr, paires de genres), `game_challenges` (machine à états), jetons push privés, horloge `private.game_tick()` chaque minute (Cron) : planification aléatoire selon la fréquence, envoi + push générique via `pg_net` (titre localisé, jamais le texte du défi), zap (10 min / 3 min avec un autre joueur) avec réattribution à un AUTRE joueur et attente d'un cycle, refus auto après 60 s (+5 s), fin de partie + « dernier appel » de 10 min.
+- [x] RPC : `get_game_state` (remplace `get_lobby` ; texte révélé seulement une fois ouvert, horloge du serveur), `open_challenge`, `answer_challenge`, `use_joker`, `report_challenge`, `validate_challenge` (par la cible ou un témoin), `register_push_token` / `unregister_push_token` ; `get_my_active_game` renvoie aussi la dernière partie finie depuis moins de 12 h (résultats).
+- [x] App : carte du défi (buzzé / révélé + 60 s / « Tu l'as fait ? » / en attente de confirmation), joker, confirmations, tableau des scores en direct (ex aequo = même rang), résultats (médailles, gagnant, score commun en Couple), dernier appel, accueil « Voir les résultats », notifications (permission, jeton, ouverture de la partie au toucher), bandeau quand les notifications sont indisponibles ou refusées. Textes en/fr.
+- [x] Vérifications : base 244 tests OK (dont le fichier SQL unique), Jest 43, `tsc` + `expo lint` OK, parcours web 40/40, captures vérifiées.
+- [x] **Test de l'utilisateur (14/12/2026, iPhone Expo Go + navigateur)** : création, code, salon, lancement, défi reçu, révélé, accepté, réussi, confirmé par l'autre joueur, fin de partie : OK.
+  Constat : **aucun jeton push** enregistré → normal, Expo Go n'a plus les notifications depuis le SDK 53 (FAQ Expo). Diagnostic ajouté (`enablePushNotifications` renvoie la raison ; bandeau dans l'app).
 
-### Étape 3 — prévu (le cœur du jeu)
-- Planificateur (Cron / Edge Function), notifications push génériques (« You've been Buzzed! »), état des défis côté serveur, chrono de 60 s à l'ouverture, points, joker, zap, résultats.
-- Il faudra une **version de dev** de l'app (plus Expo Go) pour les notifications : compte Apple Developer (iPhone) et projet Firebase (Android).
+### Étape 3 — reste à faire
+- [ ] Tester les vraies notifications avec un **development build** (iPhone : Apple Developer 99 $/an + `eas device:create` ; Android : Firebase). Mode Focus / économie de batterie, app fermée.
+- [ ] Étape 7 : traiter les reçus Expo (jetons invalides), limiter les push si un joueur a coupé les notifications.
+
+### Étape 4 — prévu (abonnements)
+- RevenueCat (entitlements `standard`, `premium`), gratuit / Standard 5 €/mois (essai 3 jours) / Premium 8 €/mois ; seul l'admin paie ; droits vérifiés côté serveur (webhook RevenueCat → Edge Function → `private.user_plans`, déjà lu par toutes les règles).
+- Achats réels : development build + App Store Connect / Google Play Console.
 
 ## Décisions prises (et pourquoi)
 
@@ -87,6 +100,12 @@ connecté à Claude par le connecteur Supabase.
 | Salon en direct | Broadcast privé + rechargement via RPC (pas `postgres_changes`) | Aucune donnée dans les messages ; seuls les joueurs écoutent ; recommandé par Supabase. |
 | Code à 4 chiffres | Tiré au hasard (source cryptographique), 10 essais ratés / 15 min | 10 000 codes seulement : la limite empêche de deviner les parties des autres. |
 | Une partie à la fois | Un joueur ne peut être que dans une partie active | Simplifie les notifications de l'étape 3. |
+| Horloge du jeu | Cron chaque minute + fonction SQL (pas d'Edge Function) | Tout reste dans la base, transactionnel et testable ; précision d'une minute suffisante (spec). |
+| Push | Envoyés par la base via `pg_net` vers le service Expo, titre localisé, données = id de la partie | Jamais le texte du défi (spec) ; le téléphone recharge l'état. |
+| Fin de partie | « Dernier appel » de 10 min pour finir/confirmer les défis acceptés avant la fin | Ne pas perdre un point parce que le temps s'arrête pendant un défi. |
+| Défi avec un autre joueur | Confirmé par la cible **ou** n'importe quel autre joueur (témoin) ; sans confirmation = 0 | Spec : « confirmed by the target or a witness before points count ». |
+| Horloge du téléphone | Les minuteurs utilisent l'heure du serveur (`server_time`) | Un téléphone mal réglé ne fausse pas les 60 s. |
+| Réglages de dev | `.env.development` commité (valeurs publiques) | L'utilisateur n'a plus de fichier à éditer pour lancer l'app. |
 
 ## Notes techniques pour reprendre
 - Tests iPhone : `scripts/ios-sim/README.md`. Les « simulateurs cloud » Expo ne sont pas encore ouverts sur le compte

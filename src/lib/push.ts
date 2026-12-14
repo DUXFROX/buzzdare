@@ -5,8 +5,10 @@
  * phone's push token. Everything still works without notifications: the game
  * screen shows a waiting dare as soon as it is opened.
  *
- * Limits: no push on simulators, nor in Expo Go on Android (needs a development
- * build); on iPhone it needs the Apple push key set up with EAS (see README).
+ * Limits: Expo Go has no push notifications since SDK 53 (first test on an
+ * iPhone, 14 Dec 2026: no token). They need a development build, with the
+ * Apple push key (paid Apple Developer account) and Firebase for Android, set
+ * up with EAS (see docs/milestones/03-core-loop.md).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
@@ -30,9 +32,23 @@ if (Platform.OS !== 'web') {
   });
 }
 
-/** Asks permission (once) and registers this phone. Returns false when not possible. */
-export async function enablePushNotifications(): Promise<boolean> {
-  if (Platform.OS === 'web') return false;
+export type PushStatus =
+  /** This phone receives the "You've been Buzzed!" notifications. */
+  | { state: 'enabled' }
+  /** The player said no: only iOS/Android settings can turn them back on (canAsk: we may ask again). */
+  | { state: 'denied'; canAsk: boolean }
+  /** Not possible here (web, simulator, Expo Go on Android…) or a failure: `reason` is for developers. */
+  | { state: 'unavailable'; reason: string };
+
+function unavailable(reason: string): PushStatus {
+  // Shown in the terminal running `npx expo start` (development only).
+  if (__DEV__) console.log(`[push] not enabled: ${reason}`);
+  return { state: 'unavailable', reason };
+}
+
+/** Asks permission (if still possible) and registers this phone's push token with the server. */
+export async function enablePushNotifications(): Promise<PushStatus> {
+  if (Platform.OS === 'web') return unavailable('web');
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(DARE_CHANNEL, {
@@ -42,23 +58,34 @@ export async function enablePushNotifications(): Promise<boolean> {
         vibrationPattern: [0, 250, 150, 250],
       });
     }
-    const current = await Notifications.getPermissionsAsync();
-    const granted = current.granted || (current.canAskAgain && (await Notifications.requestPermissionsAsync()).granted);
-    if (!granted) return false;
+    let permission = await Notifications.getPermissionsAsync();
+    if (!permission.granted && permission.canAskAgain) {
+      permission = await Notifications.requestPermissionsAsync();
+    }
+    if (!permission.granted) {
+      if (__DEV__) console.log(`[push] permission: ${permission.status}`);
+      return { state: 'denied', canAsk: permission.canAskAgain };
+    }
 
     const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-    if (!projectId) return false;
-    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+    if (!projectId) return unavailable('no EAS projectId in the app config');
+    let token: string;
+    try {
+      token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    } catch (e) {
+      // Simulator, Expo Go on Android (needs a development build), no network…
+      return unavailable(`push token: ${e instanceof Error ? e.message : String(e)}`);
+    }
     const { error } = await supabase.rpc('register_push_token', {
       p_token: token,
       p_platform: Platform.OS === 'ios' ? 'ios' : 'android',
     });
-    if (error) return false;
+    if (error) return unavailable(`server: ${error.message}`);
     await AsyncStorage.setItem(TOKEN_KEY, token);
-    return true;
-  } catch {
-    // Simulator, Expo Go on Android, no network…: the game works without pushes.
-    return false;
+    if (__DEV__) console.log('[push] enabled');
+    return { state: 'enabled' };
+  } catch (e) {
+    return unavailable(e instanceof Error ? e.message : String(e));
   }
 }
 
