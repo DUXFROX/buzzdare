@@ -54,6 +54,9 @@ npx supabase functions deploy delete-account
 - `link` te demande le mot de passe de la base.
 - `db push` crée les tables, les règles de sécurité et le dossier des photos. Il te demande une confirmation : réponds `y`.
 - `functions deploy` installe la fonction qui supprime un compte. Elle aussi demande une confirmation.
+- Si `db push` affiche un avertissement sur le « nettoyage de nuit » : dans Supabase, **Integrations → Cron** → active-le, puis colle dans **SQL Editor** la ligne `select cron.schedule(...)` donnée dans l'avertissement.
+
+> **Raccourci :** si tu as connecté Supabase à Claude, dis-moi juste la référence du projet : je peux faire cette section (et la section 4) à ta place.
 
 > **Si une commande bloque :** dans Supabase, ouvre **SQL Editor**, colle tout le fichier `supabase/migrations/20261214000000_foundation.sql` et clique **Run**. Pour la fonction, suis le « Plan B » du README (section 2a).
 
@@ -65,7 +68,9 @@ Dans le menu **Authentication** :
 2. **Confirm email** : **désactive-le pour l'instant.** Le service d'email gratuit de Supabase n'écrit qu'aux membres de ton équipe Supabase (environ 2 emails par heure). On le réactivera avec un vrai service d'email avant d'inviter tes potes (voir section 8).
 3. **URL Configuration** :
    - Site URL : `buzzdare://`
-   - Redirect URLs : ajoute `buzzdare://**` et `exp://**`
+   - Redirect URLs : ajoute `buzzdare://**`, et `exp://**` **seulement tant que tu testes seul dans Expo Go**.
+
+> ⚠️ **Ce projet Supabase est ton projet de développement.** `exp://**` (et l'identifiant Apple d'Expo Go, section 8) servent à tester dans Expo Go, mais ils permettraient à une app Expo Go malveillante de récupérer une connexion. Retire-les avant que d'autres personnes utilisent l'app. Pour la sortie publique (étape 7), on créera un projet Supabase séparé « production » avec des réglages stricts.
 
 Puis **Advisors → Security Advisor** : il ne doit y avoir **aucune erreur**. Quatre avertissements sur des fonctions « security definer » sont normaux : ce sont les seules portes d'entrée de l'app pour écrire en base, et chacune vérifie qui l'appelle.
 
@@ -108,7 +113,7 @@ Suis la liste à cocher : [docs/milestones/01-foundation.md](milestones/01-found
 |---|---|
 | Brancher un service d'email (Resend, Brevo, Postmark…) dans Authentication → Emails → SMTP Settings | Sinon personne d'autre que toi ne reçoit les emails (confirmation, mot de passe oublié). |
 | Réactiver **Confirm email** et ajouter `{{ .Token }}` dans les modèles d'email « Confirm signup » et « Reset password » | L'app accepte alors le code à 6 chiffres et le lien. |
-| Activer Apple et Google (README, section 5) | Connexion en un geste. Apple est obligatoire sur iPhone dès que Google est proposé. |
+| Activer Apple et Google (README, section 5) | Connexion en un geste. Apple est obligatoire sur iPhone dès que Google est proposé. Pour Apple dans Expo Go, ajoute `host.exp.Exponent` aux Client IDs seulement le temps de tes tests en solo. |
 
 ## 9. Ce qu'il faut savoir (risques et limites, en toute honnêteté)
 
@@ -117,4 +122,5 @@ Suis la liste à cocher : [docs/milestones/01-foundation.md](milestones/01-found
 - **Apple** : avant la publication (étape 7), il faudra aussi révoquer le jeton Apple quand un compte créé avec Apple est supprimé (règle Apple). C'est noté dans le code.
 - **Textes légaux** : ce sont des brouillons. Il faudra les compléter (coordonnées de l'éditeur…), les faire relire, et les mettre en ligne sur une page web (les stores demandent une URL).
 - **Supabase gratuit** : un projet inactif pendant une semaine est mis en pause (un clic pour le relancer).
+- **Comptes inachevés** : un compte qui n'a jamais créé son profil est supprimé automatiquement après 48 h (nettoyage de nuit). Normal si tu abandonnes une inscription en test.
 - **Tests** : la base a été testée sur un PostgreSQL local qui imite Supabase, et les écrans dans un navigateur avec un faux serveur. Rien ne remplace ton test sur de vrais téléphones (iPhone et Android).

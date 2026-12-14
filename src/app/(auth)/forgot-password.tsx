@@ -11,12 +11,10 @@ import { TextField } from '@/components/ui/text-field';
 import { TopBar } from '@/components/ui/top-bar';
 import { sendPasswordResetEmail, verifyPasswordResetCode } from '@/lib/auth-actions';
 import { errorKey } from '@/lib/errors';
-import { useAuth } from '@/providers/auth-provider';
 
 /** Step 1: send the reset email. Step 2: type the code (or tap the link) → choose a new password. */
 export default function ForgotPassword() {
   const { t } = useTranslation();
-  const { setPasswordRecovery } = useAuth();
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(String(params.email ?? ''));
   const [sent, setSent] = useState(false);
@@ -42,13 +40,10 @@ export default function ForgotPassword() {
     if (code.trim().length < 6 || loading) return;
     setError(null);
     setLoading(true);
-    // Mark the recovery before the session appears, so the app shows the new-password screen.
-    setPasswordRecovery(true);
     try {
+      // Success → Supabase signals a password recovery and the app opens the new-password screen.
       await verifyPasswordResetCode(email, code);
-      router.replace('/reset-password');
     } catch (e) {
-      setPasswordRecovery(false);
       setError(t(errorKey(e)));
       setLoading(false);
     }

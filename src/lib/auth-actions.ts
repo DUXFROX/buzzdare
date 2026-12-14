@@ -70,21 +70,28 @@ export async function setNewPassword(password: string): Promise<void> {
 // Links coming back into the app (Google, email confirmation, password reset)
 // ---------------------------------------------------------------------------
 
-/**
- * Finishes a sign-in from a callback URL. Safe to call twice for the same URL
- * (Android can deliver it both to the browser session and to the router).
- */
+// A one-time code can reach the app twice on Android (browser session + router):
+// both callers share the same exchange instead of the second one failing.
+const exchanges = new Map<string, Promise<void>>();
+
+function exchangeOnce(code: string): Promise<void> {
+  let exchange = exchanges.get(code);
+  if (!exchange) {
+    exchange = supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
+      if (error) throw error;
+    });
+    exchanges.set(code, exchange);
+  }
+  return exchange;
+}
+
+/** Finishes a sign-in from a callback URL. Safe to call twice for the same URL. */
 export async function completeAuthFromUrl(url: string): Promise<void> {
   const params = parseAuthCallbackUrl(url);
   if (params.error) throw new AuthCallbackError(params.errorDescription ?? params.error);
 
   if (params.code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(params.code);
-    if (error) {
-      // The code may already have been used by the other handler: fine if we are signed in.
-      const { data } = await supabase.auth.getSession();
-      if (!data.session) throw error;
-    }
+    await exchangeOnce(params.code);
     return;
   }
 

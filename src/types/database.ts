@@ -57,6 +57,10 @@ export type Database = {
         };
         Returns: 'ok' | 'already_completed' | 'underage';
       };
+      check_my_age: {
+        Args: { p_birth_date: string };
+        Returns: 'adult' | 'underage';
+      };
       update_my_profile: {
         Args: { p_pseudo?: string; p_gender?: Gender; p_locale?: string };
         Returns: undefined;

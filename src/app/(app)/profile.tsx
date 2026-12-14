@@ -17,7 +17,7 @@ import type { Gender } from '@/types/database';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { profile, refreshProfile } = useAuth();
+  const { profile, updateLocalProfile } = useAuth();
   const [pseudo, setPseudo] = useState(profile?.pseudo ?? '');
   const [gender, setGender] = useState<Gender | null>(profile?.gender ?? null);
   const [saving, setSaving] = useState(false);
@@ -45,7 +45,7 @@ export default function Profile() {
     });
     if (error) showError(error);
     else {
-      await refreshProfile();
+      updateLocalProfile({ pseudo: normalizePseudo(pseudo), gender });
       setMessage({ tone: 'success', text: t('profile.saved') });
     }
     setSaving(false);
@@ -55,8 +55,8 @@ export default function Profile() {
     setPhotoBusy(true);
     setMessage(null);
     try {
-      await uploadAvatar(profile.id, image);
-      await refreshProfile();
+      const path = await uploadAvatar(profile.id, image);
+      updateLocalProfile({ avatarPath: path });
     } catch (e) {
       showError(e);
     } finally {
@@ -69,7 +69,7 @@ export default function Profile() {
     setMessage(null);
     try {
       await removeAvatar();
-      await refreshProfile();
+      updateLocalProfile({ avatarPath: null });
     } catch (e) {
       showError(e);
     } finally {

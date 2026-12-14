@@ -58,6 +58,7 @@ npx supabase functions deploy delete-account   # account deletion (no Docker nee
 ```
 
 The CLI (v3) asks for confirmation before changing your online project: answer `y`.
+If `db push` prints a warning about the nightly purge, open Dashboard → **Integrations → Cron**, enable it, and run the `select cron.schedule(...)` line from the warning in the **SQL Editor**.
 
 **Plan B (no command line):** Dashboard → **SQL Editor** → New query → paste the whole content of `supabase/migrations/20261214000000_foundation.sql` → **Run**. Then **Edge Functions** → **Deploy a new function** → **Via editor** → name it exactly `delete-account` → paste `supabase/functions/delete-account/index.ts` → replace the line `import { createClient } from '@supabase/supabase-js';` with `import { createClient } from 'npm:@supabase/supabase-js@2';` → **Deploy**. Keep "Verify JWT" on.
 
@@ -65,7 +66,9 @@ The CLI (v3) asks for confirmation before changing your online project: answer `
 
 - **Sign In / Providers → Email**: enabled. Minimum password length: **8**.
 - **"Confirm email"**: turn it **off for now** (see section 6 — Supabase's built-in email service only writes to you). The app supports both modes.
-- **URL Configuration**: Site URL `buzzdare://` — Redirect URLs: add `buzzdare://**` and `exp://**`.
+- **URL Configuration**: Site URL `buzzdare://` — Redirect URLs: `buzzdare://**`, plus `exp://**` **only while you test alone in Expo Go**.
+
+> ⚠️ **This project is your development project.** `exp://**` (and the Expo Go Apple ID in section 5) make testing possible in Expo Go, but they would let a malicious Expo Go project receive sign-ins sent to it. Remove them before other people use the app. For the public launch (milestone 7) we create a separate **production** project that only allows `buzzdare://auth-callback` and `buzzdare://reset-password`, and only `com.buzzdare.app` for Apple. Never run `supabase config push` from this repository to production.
 
 ### 2c. Check the security rules
 
@@ -104,7 +107,7 @@ Each button stays hidden until you switch it on in `.env` (then restart with `--
 
 **Apple (iPhone only)** — needed on iOS as soon as Google is offered (App Store rule 4.8).
 1. Supabase → Authentication → Sign In / Providers → **Apple** → enable.
-2. *Client IDs*: `host.exp.Exponent,com.buzzdare.app` (the first is Expo Go, the second your real app). No secret key is needed for the native button.
+2. *Client IDs*: `com.buzzdare.app`, plus `host.exp.Exponent` **only while you test alone in Expo Go** (see the warning in 2b). No secret key is needed for the native button.
 3. `.env`: `EXPO_PUBLIC_ENABLE_APPLE_SIGN_IN=true`.
 4. For your own builds (milestone 3+): in the Apple Developer portal, the App ID `com.buzzdare.app` needs the *Sign in with Apple* capability (EAS sets it up when it creates the build credentials).
 
@@ -154,5 +157,8 @@ Web end-to-end checks with a fake backend (maintainers): [scripts/e2e/README.md]
 - **Date of birth is checked on the server and never stored.** Only the time of the 18+ check is kept. Under 18 → the account is deleted immediately and the phone is blocked.
 - **Gender is private** (separate table, readable only by its owner) and only used to pick fitting dares.
 - **Profile photos** live in a private bucket (2 MB max, jpg/png/webp), are resized to 512 px on the phone, and are shown through short-lived signed URLs.
-- **Account deletion** (Settings) runs the `delete-account` Edge Function: files first, then the account; every row is removed by `on delete cascade`.
+- **Account deletion** (Settings) runs the `delete-account` Edge Function: files first (it stops if any file remains), then the account; every row is removed by `on delete cascade`.
+- **Accounts that never finish sign-up** (no profile) are deleted every night after 48 hours (`private.purge_abandoned_signups`, Supabase Cron). An under-18 date entered after an Apple/Google sign-in is checked by the server (`check_my_age`), which deletes the account at once.
+- **Pseudos** refuse invisible characters, right-to-left tricks and stacked accents (same rules in SQL and in `src/lib/pseudo.ts`), so nobody can look blank or impersonate someone.
+- **Storage quota**: 3 photo files per user at most (old photos are deleted when changed).
 - Identifiers `com.buzzdare.app` and scheme `buzzdare://` are final once the app is published.

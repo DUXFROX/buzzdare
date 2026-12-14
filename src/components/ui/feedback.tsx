@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -103,8 +104,17 @@ type ActionSheetProps = { visible: boolean; title?: string; actions: SheetAction
 export function ActionSheet({ visible, title, actions, onClose }: ActionSheetProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // iOS cannot open the photo picker while this sheet is still closing:
+  // remember the choice and run it from onDismiss (iOS only) instead.
+  const pending = useRef<(() => void) | null>(null);
+  const runPending = () => {
+    const action = pending.current;
+    pending.current = null;
+    action?.();
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={runPending}>
       <Pressable style={styles.sheetBackdrop} onPress={onClose} accessibilityLabel={t('common.close')}>
         <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onPress={() => undefined}>
           {title ? (
@@ -119,8 +129,9 @@ export function ActionSheet({ visible, title, actions, onClose }: ActionSheetPro
               title={action.label}
               variant={action.destructive ? 'danger' : 'secondary'}
               onPress={() => {
+                pending.current = action.onPress;
                 onClose();
-                action.onPress();
+                if (Platform.OS !== 'ios') setTimeout(runPending, 0);
               }}
             />
           ))}

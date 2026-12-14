@@ -22,13 +22,23 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
 - [x] Vérifications : export iOS/Android (Metro), `expo prebuild` (plugins OK), 14 captures web, 14 parcours de navigation avec faux serveur (`scripts/e2e`), contrôle « Mobile Release Check » (0 problème ; `allowBackup` désactivé).
 - [x] README (anglais, installation exacte), `docs/GUIDE-FR.md`, checklist `docs/milestones/01-foundation.md`.
 
+- [x] Relecture sécurité indépendante (aucune faille grave ; 9 points corrigés) :
+  récupération de mot de passe (état bloqué, échecs masqués), réglages Expo Go réservés au dev,
+  données de mineurs/inscriptions abandonnées (`check_my_age` + purge de nuit 48 h),
+  sélecteur photo iOS (action lancée après fermeture de la feuille), rafraîchissement du profil
+  qui ne fait plus sortir de l'app, pseudos invisibles/bidi/zalgo refusés, brouillon d'âge vidé
+  en passant à la connexion, course au démarrage, quota photos (3) + suppression complète des fichiers.
+  Base : 83 vérifications OK.
+
 ### Étape 1 — reste à faire
-- [ ] Relecture sécurité indépendante → corrections.
 - [ ] Test de l'utilisateur sur ses téléphones → son feu vert → fusion sur `main`.
+- [ ] À l'étape 7 : projet Supabase « production » séparé (redirections exactes, Apple sans `host.exp.Exponent`),
+  révocation du jeton Apple à la suppression de compte, R8 (minification Android), textes légaux définitifs.
 
 ### Étape 2 — prévu (créer/rejoindre une partie)
 - Tables `games` / `game_players`, code à 4 chiffres unique parmi les parties actives, limitation des essais, lobby en temps réel (Supabase Realtime), 2 à 10 participants.
 - Redéfinir `private.can_see_profile()` pour voir pseudo + photo des joueurs de la même partie (le genre reste privé).
+- Toute RPC et règle de jeu doit exiger `private.has_profile(auth.uid())` : c'est la seule preuve côté serveur que le contrôle 18+ a eu lieu.
 
 ## Décisions prises (et pourquoi)
 

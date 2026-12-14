@@ -11,9 +11,11 @@ import { Screen } from '@/components/ui/screen';
 import { TopBar } from '@/components/ui/top-bar';
 import { signUpWithEmail } from '@/lib/auth-actions';
 import { errorKey } from '@/lib/errors';
+import { useAuth } from '@/providers/auth-provider';
 
 export default function SignUp() {
   const { t } = useTranslation();
+  const { setSignupDraft } = useAuth();
   const form = useEmailPassword();
   const [loading, setLoading] = useState(false);
   const [socialBusy, setSocialBusy] = useState(false);
@@ -47,7 +49,14 @@ export default function SignUp() {
             disabled={socialBusy}
             onPress={() => void submit()}
           />
-          <Button title={t('auth.haveAccount')} variant="ghost" onPress={() => router.replace('/sign-in')} />
+          <Button
+            title={t('auth.haveAccount')}
+            variant="ghost"
+            onPress={() => {
+              setSignupDraft(null);
+              router.replace('/sign-in');
+            }}
+          />
         </>
       }
     >

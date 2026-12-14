@@ -7,11 +7,13 @@ import { Logo } from '@/components/logo';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
+import { useAuth } from '@/providers/auth-provider';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 /** Signed-out home: create an account (goes through the age gate) or sign in. */
 export default function Start() {
   const { t } = useTranslation();
+  const { setSignupDraft } = useAuth();
 
   return (
     <Screen
@@ -23,7 +25,10 @@ export default function Start() {
             testID="start-sign-in"
             title={t('start.haveAccount')}
             variant="secondary"
-            onPress={() => router.push('/sign-in')}
+            onPress={() => {
+              setSignupDraft(null); // an age answer belongs to a new account only
+              router.push('/sign-in');
+            }}
           />
           <LegalLinksText i18nKey="start.legal" variant="caption" center />
         </>

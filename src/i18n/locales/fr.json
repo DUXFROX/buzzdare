@@ -45,6 +45,7 @@
       "INVALID_GENDER": "Choisis une option.",
       "INVALID_LOCALE": "Cette langue n'est pas disponible.",
       "INVALID_AVATAR_PATH": "Cette photo ne peut pas être utilisée. Essaie une autre.",
+      "AVATAR_NOT_FOUND": "La photo n'a pas été reçue. Réessaie.",
       "PROFILE_NOT_FOUND": "Ton profil est introuvable. Reconnecte-toi."
     }
   },

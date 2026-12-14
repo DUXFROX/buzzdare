@@ -45,16 +45,19 @@ stable
 set search_path = ''
 as $$ select (now() at time zone 'Pacific/Kiritimati')::date $$;
 
--- Trim the ends and collapse runs of whitespace into a single space.
+-- Trim the ends and collapse runs of whitespace (spaces, tabs, line breaks) into one space.
 create function private.normalize_pseudo(p text)
 returns text
 language sql
 immutable
 set search_path = ''
-as $$ select regexp_replace(btrim(p), '\s+', ' ', 'g') $$;
+as $$ select regexp_replace(regexp_replace(p, '^\s+|\s+$', '', 'g'), '\s+', ' ', 'g') $$;
 
--- A pseudo is 2-20 characters (emoji and accents allowed), already normalised,
--- with no control characters (line breaks, tabs...).
+-- A pseudo is 2-20 characters once normalised. Emoji and accents are welcome, but not:
+--  * control characters;
+--  * invisible or "filler" characters and right-to-left overrides (blank or fake-looking names);
+--  * 3+ stacked combining marks ("zalgo" text).
+-- It must contain at least one visible character. Same rules in src/lib/pseudo.ts.
 create function private.is_valid_pseudo(p text)
 returns boolean
 language sql
@@ -64,7 +67,10 @@ as $$
   select p is not null
      and p = private.normalize_pseudo(p)
      and char_length(p) between 2 and 20
-     and p !~ '[[:cntrl:]]'
+     and p !~ '[\u0001-\u001F\u007F-\u009F]'
+     and p !~ '[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u2800\u3164\uFEFF\uFFA0]'
+     and p !~ '[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]{3}'
+     and regexp_replace(p, '[\s\u200C\u200D\uFE00-\uFE0F\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]', '', 'g') <> ''
 $$;
 
 -- Profile photos are stored as "<user id>/<random name>.<jpg|jpeg|png|webp>".
@@ -147,6 +153,40 @@ as $$
   select target is not null and target = (select auth.uid())
 $$;
 
+-- Raises INVALID_BIRTH_DATE for impossible dates; true when 18 or older.
+create function private.is_adult(p_birth_date date)
+returns boolean
+language plpgsql
+stable
+set search_path = ''
+as $$
+declare
+  v_today date := private.age_reference_date();
+begin
+  if p_birth_date is null or p_birth_date > v_today or p_birth_date < date '1900-01-01' then
+    raise exception 'INVALID_BIRTH_DATE' using errcode = '22023';
+  end if;
+  return p_birth_date <= (v_today - interval '18 years')::date;
+end;
+$$;
+
+-- Deletes an auth account (and, by cascade, everything linked to it).
+-- Returns false if this database role may not do it; the app then falls back
+-- to the delete-account Edge Function, and the daily purge is the last net.
+create function private.delete_auth_user(uid uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from auth.users where id = uid;
+  return true;
+exception when insufficient_privilege then
+  return false;
+end;
+$$;
+
 create function private.has_profile(uid uuid)
 returns boolean
 language sql
@@ -200,7 +240,6 @@ set search_path = ''
 as $$
 declare
   v_uid    uuid := auth.uid();
-  v_today  date := private.age_reference_date();
   v_pseudo text := private.normalize_pseudo(p_pseudo);
   v_locale text := case when p_locale ~ '^[a-z]{2}$' then p_locale else 'en' end;
 begin
@@ -213,19 +252,9 @@ begin
     return 'already_completed';
   end if;
 
-  if p_birth_date is null or p_birth_date > v_today or p_birth_date < date '1900-01-01' then
-    raise exception 'INVALID_BIRTH_DATE' using errcode = '22023';
-  end if;
-
-  if p_birth_date > (v_today - interval '18 years')::date then
+  if not private.is_adult(p_birth_date) then
     -- Under 18: remove the account at once, so we keep no data about a minor.
-    -- If this database role may not delete auth users, the app falls back to
-    -- the delete-account Edge Function (see AuthProvider).
-    begin
-      delete from auth.users where id = v_uid;
-    exception when insufficient_privilege then
-      null;
-    end;
+    perform private.delete_auth_user(v_uid);
     return 'underage';
   end if;
 
@@ -258,6 +287,32 @@ begin
   );
 
   return 'ok';
+end;
+$$;
+
+-- Age check for an account that exists but has no profile yet (e.g. created with
+-- Apple or Google before the date-of-birth question). Under 18 -> account deleted.
+-- Returns 'adult' or 'underage'.
+create function public.check_my_age(p_birth_date date)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null then
+    raise exception 'NOT_AUTHENTICATED' using errcode = '28000';
+  end if;
+  if private.has_profile(v_uid) then
+    return 'adult'; -- already checked when the profile was created
+  end if;
+  if not private.is_adult(p_birth_date) then
+    perform private.delete_auth_user(v_uid);
+    return 'underage';
+  end if;
+  return 'adult';
 end;
 $$;
 
@@ -321,6 +376,9 @@ begin
   if p_path is null or private.avatar_path_owner(p_path) is distinct from v_uid then
     raise exception 'INVALID_AVATAR_PATH' using errcode = '22023';
   end if;
+  if not exists (select 1 from storage.objects where bucket_id = 'avatars' and name = p_path) then
+    raise exception 'AVATAR_NOT_FOUND' using errcode = 'P0002';
+  end if;
 
   select avatar_path into v_old from public.profiles where id = v_uid for update;
   if not found then
@@ -373,10 +431,12 @@ revoke all on function public.complete_onboarding(date, boolean, boolean, text, 
 revoke all on function public.update_my_profile(text, public.gender, text) from public, anon;
 revoke all on function public.set_my_avatar(text) from public, anon;
 revoke all on function public.clear_my_avatar() from public, anon;
+revoke all on function public.check_my_age(date) from public, anon;
 grant execute on function public.complete_onboarding(date, boolean, boolean, text, public.gender, text) to authenticated;
 grant execute on function public.update_my_profile(text, public.gender, text) to authenticated;
 grant execute on function public.set_my_avatar(text) to authenticated;
 grant execute on function public.clear_my_avatar() to authenticated;
+grant execute on function public.check_my_age(date) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Storage: private "avatars" bucket (photos are served with signed URLs).
@@ -388,6 +448,19 @@ on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
+
+-- How many photo files a user has (old photos are deleted on change, so 1 normally).
+create function private.avatar_file_count(uid uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*)::integer from storage.objects
+  where bucket_id = 'avatars' and name like uid::text || '/%'
+$$;
+grant execute on function private.avatar_file_count(uuid) to authenticated;
 
 -- See a photo if you may see the profile it belongs to.
 create policy "avatars: readable when profile visible"
@@ -405,7 +478,8 @@ create policy "avatars: upload into own folder"
   with check (
     bucket_id = 'avatars'
     and private.avatar_path_owner(name) = (select auth.uid())
-    and private.has_profile((select auth.uid()))
+    and (select private.has_profile((select auth.uid())))
+    and (select private.avatar_file_count((select auth.uid()))) < 3
   );
 
 -- Delete only your own files.
@@ -416,3 +490,45 @@ create policy "avatars: delete own files"
     bucket_id = 'avatars'
     and private.avatar_path_owner(name) = (select auth.uid())
   );
+
+-- ---------------------------------------------------------------------------
+-- Data minimisation: accounts that never finished sign-up (no profile) are
+-- deleted after 48 hours. No photo can exist without a profile, so nothing
+-- else needs cleaning. Runs every night at 03:17 UTC with Supabase Cron.
+-- ---------------------------------------------------------------------------
+create function private.purge_abandoned_signups(p_older_than interval default interval '48 hours')
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  delete from auth.users u
+  where u.created_at < now() - p_older_than
+    and not exists (select 1 from public.profiles p where p.id = u.id);
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+revoke all on function private.purge_abandoned_signups(interval) from public, anon, authenticated;
+
+do $$
+begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
+    begin
+      create extension if not exists pg_cron with schema pg_catalog;
+      perform cron.schedule(
+        'buzzdare-purge-abandoned-signups',
+        '17 3 * * *',
+        'select private.purge_abandoned_signups()'
+      );
+    exception when others then
+      raise warning 'Could not schedule the nightly purge (%). Enable "Cron" in Dashboard > Integrations, then run: select cron.schedule(''buzzdare-purge-abandoned-signups'', ''17 3 * * *'', ''select private.purge_abandoned_signups()'');', sqlerrm;
+    end;
+  else
+    raise notice 'pg_cron is not available here: the nightly purge is not scheduled.';
+  end if;
+end;
+$$;

@@ -57,7 +57,11 @@ insert into auth.users (id, email) values
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b@test.dev'),
   ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'c@test.dev'),
   ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'd@test.dev'),
-  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'e@test.dev');
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'e@test.dev'),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'f@test.dev'),
+  ('11111111-1111-4111-8111-111111111111', 'g@test.dev'),
+  ('22222222-2222-4222-8222-222222222222', 'h@test.dev'),
+  ('33333333-3333-4333-8333-333333333333', 'i@test.dev');
 
 -- ---------------------------------------------------------------------------
 -- Anonymous visitors get nothing
@@ -99,6 +103,14 @@ begin
     'INVALID_PSEUDO', 'pseudo with a control character is refused');
   perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, E' \n\t ', 'male')$q$,
     'INVALID_PSEUDO', 'pseudo made only of blanks is refused');
+  perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, E'\u200B\u200B', 'male')$q$,
+    'INVALID_PSEUDO', 'pseudo made of zero-width spaces is refused');
+  perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, E'\u3164\u3164', 'male')$q$,
+    'INVALID_PSEUDO', 'pseudo made of blank filler characters is refused');
+  perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, E'Max\u202Elive', 'male')$q$,
+    'INVALID_PSEUDO', 'right-to-left override is refused');
+  perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, E'Ma\u0301\u0301\u0301x', 'male')$q$,
+    'INVALID_PSEUDO', '3 stacked accents (zalgo) are refused');
   perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, null, 'male')$q$,
     'INVALID_PSEUDO', 'missing pseudo is refused');
   perform tests.expect_error($q$select public.complete_onboarding('1990-01-01', true, true, 'Max', null)$q$,
@@ -116,7 +128,7 @@ declare
   today date := private.age_reference_date();
 begin
   perform tests.login('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
-  res := public.complete_onboarding('1990-05-01', true, true, E'  Max \n  la   Menace ', 'male', 'fr');
+  res := public.complete_onboarding('1990-05-01', true, true, E'\t Max \n  la   Menace ', 'male', 'fr');
   perform tests.check(res = 'ok', 'adult can complete onboarding');
   perform tests.check((select pseudo from public.profiles) = 'Max la Menace', 'pseudo is trimmed; line breaks and runs of spaces become one space');
   perform tests.check((select gender from public.profile_private) = 'male', 'gender saved');
@@ -130,8 +142,9 @@ begin
 
   -- C turns 18 today: allowed. Emoji and accents are fine in a pseudo.
   perform tests.login('cccccccc-cccc-4ccc-8ccc-cccccccccccc');
-  res := public.complete_onboarding((today - interval '18 years')::date, true, true, 'Zoé 🎉', 'unspecified', 'xx-YY');
+  res := public.complete_onboarding((today - interval '18 years')::date, true, true, E'Zoe\u0301 👨\u200D👩\u200D👧', 'unspecified', 'xx-YY');
   perform tests.check(res = 'ok', 'exactly 18 today is allowed');
+  perform tests.check((select pseudo from public.profiles) = E'Zoe\u0301 👨\u200D👩\u200D👧', 'accents and emoji sequences are kept');
   perform tests.check((select locale from public.profile_private) = 'en', 'unknown locale falls back to en');
   reset role;
 end $$;
@@ -207,6 +220,11 @@ begin
   insert into storage.objects (bucket_id, name) values ('avatars', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/one.jpg');
   insert into storage.objects (bucket_id, name) values ('avatars', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/two.jpg');
   perform tests.check(true, 'A can upload into their own folder');
+  insert into storage.objects (bucket_id, name) values ('avatars', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/three.jpg');
+  perform tests.expect_error(
+    $q$insert into storage.objects (bucket_id, name) values ('avatars', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/four.jpg')$q$,
+    'row-level security', 'a 4th file is refused (storage quota)');
+  delete from storage.objects where name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/three.jpg';
   perform tests.expect_error(
     $q$insert into storage.objects (bucket_id, name) values ('avatars', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/evil.jpg')$q$,
     'row-level security', 'A cannot upload into C''s folder');
@@ -226,6 +244,8 @@ begin
   perform tests.expect_error($q$select public.set_my_avatar('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/../c.jpg')$q$,
     'INVALID_AVATAR_PATH', 'path tricks are refused');
   perform tests.expect_error($q$select public.set_my_avatar(null)$q$, 'INVALID_AVATAR_PATH', 'null path is refused');
+  perform tests.expect_error($q$select public.set_my_avatar('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/ghost.jpg')$q$,
+    'AVATAR_NOT_FOUND', 'cannot point to a file that was never uploaded');
 
   delete from storage.objects where name = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/one.jpg';
   get diagnostics n = row_count;
@@ -278,6 +298,58 @@ do $$ begin
     'deleting the account deletes the profile');
   perform tests.check(not exists (select 1 from public.profile_private where user_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
     'deleting the account deletes the private profile');
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- check_my_age: accounts created with Apple/Google before the age question
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  res text;
+  today date := private.age_reference_date();
+begin
+  perform tests.login_anon();
+  perform tests.expect_error($q$select public.check_my_age('1990-01-01')$q$, 'permission denied', 'anon cannot call check_my_age');
+  reset role;
+
+  perform tests.login('ffffffff-ffff-4fff-8fff-ffffffffffff');
+  perform tests.expect_error($q$select public.check_my_age('2999-01-01')$q$, 'INVALID_BIRTH_DATE', 'check_my_age refuses impossible dates');
+  res := public.check_my_age('1995-03-03');
+  perform tests.check(res = 'adult', 'check_my_age: adult');
+  reset role;
+  perform tests.check(exists (select 1 from auth.users where id = 'ffffffff-ffff-4fff-8fff-ffffffffffff'), 'adult account is kept');
+
+  perform tests.login('11111111-1111-4111-8111-111111111111');
+  res := public.check_my_age((today - interval '17 years')::date);
+  perform tests.check(res = 'underage', 'check_my_age: under 18');
+  reset role;
+  perform tests.check(not exists (select 1 from auth.users where id = '11111111-1111-4111-8111-111111111111'),
+    'check_my_age deletes the account of a minor at once');
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Nightly purge of sign-ups that never got a profile (older than 48 h)
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  n int;
+begin
+  update auth.users set created_at = now() - interval '3 days'
+  where id in ('22222222-2222-4222-8222-222222222222', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  n := private.purge_abandoned_signups();
+  perform tests.check(n >= 1, 'purge removed old accounts without a profile');
+  perform tests.check(not exists (select 1 from auth.users where id = '22222222-2222-4222-8222-222222222222'),
+    'old account without profile is purged');
+  perform tests.check(exists (select 1 from auth.users where id = '33333333-3333-4333-8333-333333333333'),
+    'recent account without profile is kept (still signing up)');
+  perform tests.check(exists (select 1 from auth.users where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+    'old account WITH a profile is kept');
+end $$;
+
+do $$ begin
+  perform tests.login('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  perform tests.expect_error('select private.purge_abandoned_signups()', 'permission denied', 'players cannot run the purge');
+  reset role;
 end $$;
 
 -- ---------------------------------------------------------------------------

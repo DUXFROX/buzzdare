@@ -54,11 +54,15 @@ type AuthContextValue = {
   signupDraft: SignupDraft | null;
   setSignupDraft: (draft: SignupDraft | null) => void;
   acceptDisclaimer: () => Promise<void>;
-  blockForAge: () => Promise<void>;
+  /** Blocks this phone; with a birth date and a session, the server also checks it and deletes the account. */
+  blockForAge: (birthDate?: string) => Promise<void>;
   unblockForDevelopment: () => Promise<void>;
   setPasswordRecovery: (value: boolean) => void;
   setLanguage: (language: LanguagePreference) => Promise<void>;
-  refreshProfile: () => Promise<void>;
+  /** Reloads the profile. Returns false if it failed (the last known profile is kept). */
+  refreshProfile: () => Promise<boolean>;
+  /** Applies a change the server already accepted, without reloading. */
+  updateLocalProfile: (patch: Partial<Omit<MyProfile, 'id'>>) => void;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
 };
@@ -111,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [signupDraft, setSignupDraft] = useState<SignupDraft | null>(null);
   const loadId = useRef(0);
   const loadedFor = useRef<string | null>(null);
+  const authEventSeen = useRef(false);
 
   const userId = session?.user.id ?? null;
 
@@ -136,7 +141,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAgeBlocked(flags.ageBlocked);
       setLanguageState(flags.language);
       await i18n.changeLanguage(resolveLanguage(flags.language));
-      setSession(initialSession);
+      // A sign-out or sign-in may have happened while we were loading: keep the newer state.
+      if (!authEventSeen.current) setSession(initialSession);
       setProfileResult(initialProfile);
       setInitialized(true);
     })();
@@ -144,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 2. Follow sign-in / sign-out / token refresh. Keep this callback synchronous:
     //    calling Supabase from inside it can deadlock, so loading happens in an effect.
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event !== 'INITIAL_SESSION') authEventSeen.current = true;
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       if (event === 'SIGNED_OUT') setPasswordRecovery(false);
       setSession(nextSession);
@@ -165,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (loadedFor.current === userId) return; // already loaded at startup
     loadedFor.current = userId;
     const requestId = ++loadId.current;
-    fetchMyProfile(userId).then(
+    withTimeout(fetchMyProfile(userId), 10000).then(
       (profile) => {
         if (requestId === loadId.current) setProfileResult({ userId, profile, failed: false });
       },
@@ -175,19 +182,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }, [initialized, userId]);
 
-  const refreshProfile = useCallback(async () => {
-    if (!userId) return;
+  const refreshProfile = useCallback(async (): Promise<boolean> => {
+    if (!userId) return false;
     const requestId = ++loadId.current;
     setRefreshing(true);
     try {
-      const profile = await fetchMyProfile(userId);
+      const profile = await withTimeout(fetchMyProfile(userId), 10000);
       if (requestId === loadId.current) setProfileResult({ userId, profile, failed: false });
+      return true;
     } catch {
-      if (requestId === loadId.current) setProfileResult({ userId, profile: null, failed: true });
+      // Keep what we already know about this user rather than leaving the app.
+      if (requestId === loadId.current) {
+        setProfileResult((previous) =>
+          previous && previous.userId === userId && !previous.failed ? previous : { userId, profile: null, failed: true },
+        );
+      }
+      return false;
     } finally {
       setRefreshing(false);
     }
   }, [userId]);
+
+  const updateLocalProfile = useCallback((patch: Partial<Omit<MyProfile, 'id'>>) => {
+    setProfileResult((previous) =>
+      previous?.profile ? { ...previous, profile: { ...previous.profile, ...patch } } : previous,
+    );
+  }, []);
 
   // Derived, never stored: avoids showing someone else's profile for a moment.
   let profileState: ProfileState;
@@ -211,17 +231,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
-  /** Under 18: block this phone and remove any account that was just created. */
-  const blockForAge = useCallback(async () => {
+  /**
+   * Under 18: block this phone first, then remove any account that already exists
+   * (e.g. created with Apple/Google before the age question). The server checks the
+   * date itself and deletes the account; the Edge Function is a second attempt, and
+   * the nightly purge removes anything left (accounts without a profile, after 48 h).
+   */
+  const blockForAge = useCallback(async (birthDate?: string) => {
     await saveAgeBlocked(true);
+    setAgeBlocked(true);
     setSignupDraft(null);
     const { data } = await supabase.auth.getSession();
     if (data.session) {
-      // The server usually deleted the account already; this is the fallback.
+      if (birthDate) await supabase.rpc('check_my_age', { p_birth_date: birthDate });
       await deleteMyAccountOnServer().catch(() => undefined);
       await supabase.auth.signOut({ scope: 'local' });
     }
-    setAgeBlocked(true);
   }, []);
 
   const unblockForDevelopment = useCallback(async () => {
@@ -272,6 +297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPasswordRecovery,
     setLanguage,
     refreshProfile,
+    updateLocalProfile,
     signOut,
     deleteAccount,
   };

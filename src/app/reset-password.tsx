@@ -19,22 +19,30 @@ const MIN_PASSWORD = 8;
  */
 export default function ResetPassword() {
   const { t } = useTranslation();
-  const { session, setPasswordRecovery, signOut } = useAuth();
+  const { session, passwordRecovery, setPasswordRecovery, signOut } = useAuth();
   const params = useLocalSearchParams<{ code?: string; error_description?: string }>();
-  const [linkState, setLinkState] = useState<'checking' | 'ok' | 'invalid'>(params.code ? 'checking' : 'ok');
+  const [linkState, setLinkState] = useState<'checking' | 'done' | 'failed'>(params.code ? 'checking' : 'done');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Opened from the email link: exchange the one-time code for a session first.
+  // Opened from the email link: exchange the one-time code first. Supabase then
+  // reports a "password recovery" session (only for codes made by a reset request
+  // on this phone); anything else is treated as an invalid link.
   useEffect(() => {
     if (!params.code) return;
     let active = true;
-    setPasswordRecovery(true);
-    completeAuthFromUrl(`buzzdare://reset-password?code=${encodeURIComponent(String(params.code))}`)
-      .then(() => active && setLinkState('ok'))
-      .catch(() => active && setLinkState('invalid'));
+    completeAuthFromUrl(`buzzdare://reset-password?code=${encodeURIComponent(String(params.code))}`).then(
+      () => {
+        if (active) setLinkState('done');
+      },
+      () => {
+        if (!active) return;
+        setPasswordRecovery(false);
+        setLinkState('failed');
+      },
+    );
     return () => {
       active = false;
     };
@@ -42,9 +50,9 @@ export default function ResetPassword() {
 
   if (linkState === 'checking') return <LoadingView label={t('reset.checking')} />;
 
-  if (linkState === 'invalid' || params.error_description || !session) {
+  if (linkState === 'failed' || params.error_description || !session || !passwordRecovery) {
     return (
-      <Screen centered footer={<Button title={t('forgot.backToSignIn')} onPress={() => router.replace('/')} />}>
+      <Screen centered footer={<Button title={t('callback.home')} onPress={() => router.replace('/')} />}>
         <AppText variant="title" center>
           {t('reset.invalidLink')}
         </AppText>

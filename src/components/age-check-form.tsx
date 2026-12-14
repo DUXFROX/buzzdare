@@ -34,6 +34,7 @@ export function useAgeCheck() {
     },
     confirmed,
     setConfirmed,
+    parsedIsoDate: parsed.ok ? parsed.isoDate : null,
     errorReason: showError || (complete && !parsed.ok) ? (parsed.ok ? null : parsed.reason) : null,
     canContinue: complete && confirmed,
     evaluate,

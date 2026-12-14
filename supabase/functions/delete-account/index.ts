@@ -21,7 +21,8 @@ import { createClient } from '@supabase/supabase-js';
 // Every bucket where a user's files live under a folder named after their id.
 const USER_FOLDER_BUCKETS = ['avatars'];
 const PAGE_SIZE = 100;
-const MAX_PAGES = 50;
+// Normal users have 1 photo (3 at most, see the storage quota): this limit only stops runaway loops.
+const MAX_PAGES = 1000;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -83,9 +84,11 @@ Deno.serve(async (req: Request) => {
   const userId = userData?.user?.id;
   if (userError || !userId) return json({ error: 'NOT_AUTHENTICATED' }, 401);
 
-  // 2. Delete the user's files, page by page.
+  // 2. Delete the user's files, page by page, until the folder is empty.
+  //    If anything is left, stop here: the account is only deleted once no file remains.
   for (const bucket of USER_FOLDER_BUCKETS) {
-    for (let page = 0; page < MAX_PAGES; page++) {
+    let empty = false;
+    for (let page = 0; page < MAX_PAGES && !empty; page++) {
       const { data: files, error: listError } = await admin.storage
         .from(bucket)
         .list(userId, { limit: PAGE_SIZE });
@@ -93,15 +96,20 @@ Deno.serve(async (req: Request) => {
         console.error(`delete-account: cannot list ${bucket}`, listError.message);
         return json({ error: 'STORAGE_CLEANUP_FAILED' }, 500);
       }
-      if (!files || files.length === 0) break;
-
+      if (!files || files.length === 0) {
+        empty = true;
+        break;
+      }
       const paths = files.map((file) => `${userId}/${file.name}`);
       const { error: removeError } = await admin.storage.from(bucket).remove(paths);
       if (removeError) {
         console.error(`delete-account: cannot remove files from ${bucket}`, removeError.message);
         return json({ error: 'STORAGE_CLEANUP_FAILED' }, 500);
       }
-      if (files.length < PAGE_SIZE) break;
+    }
+    if (!empty) {
+      console.error(`delete-account: files remain in ${bucket}`);
+      return json({ error: 'STORAGE_CLEANUP_INCOMPLETE' }, 500);
     }
   }
 

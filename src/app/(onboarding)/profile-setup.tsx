@@ -46,7 +46,8 @@ export default function ProfileSetup() {
     if (outcome.kind === 'invalid') return;
     if (outcome.kind === 'underage') {
       setSaving(true);
-      await blockForAge();
+      // The account already exists here: the server checks the date and deletes it.
+      await blockForAge(ageCheck.parsedIsoDate ?? undefined);
       return;
     }
     setSignupDraft({ birthDate: outcome.isoDate, adultConfirmed: true });
@@ -72,7 +73,7 @@ export default function ProfileSetup() {
       if (rpcError) throw rpcError;
 
       if (result === 'underage') {
-        await blockForAge();
+        await blockForAge(signupDraft.birthDate);
         return;
       }
 
@@ -85,7 +86,11 @@ export default function ProfileSetup() {
         }
       }
       setSignupDraft(null);
-      await refreshProfile(); // the app then moves to the home screen by itself
+      // The app moves to the home screen by itself once the profile is loaded.
+      if (!(await refreshProfile())) {
+        setError(t('errors.network'));
+        setSaving(false);
+      }
     } catch (e) {
       showError(e);
       setSaving(false);
