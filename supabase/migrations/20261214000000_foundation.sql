@@ -89,10 +89,13 @@ $$;
 -- What other players may see: pseudo and photo. Nothing else.
 create table public.profiles (
   id          uuid primary key references auth.users (id) on delete cascade,
-  pseudo      text not null check (private.is_valid_pseudo(pseudo)),
-  avatar_path text check (avatar_path is null or private.avatar_path_owner(avatar_path) = id),
+  pseudo      text not null,
+  avatar_path text,
   created_at  timestamptz not null default now(),
-  updated_at  timestamptz not null default now()
+  updated_at  timestamptz not null default now(),
+  constraint profiles_pseudo_valid check (private.is_valid_pseudo(pseudo)),
+  constraint profiles_avatar_path_valid
+    check (avatar_path is null or private.avatar_path_owner(avatar_path) = id)
 );
 comment on table public.profiles is 'Public part of a player profile (visible to the player, and later to co-players).';
 

@@ -497,8 +497,12 @@
   },
 
   "functions": {
+    // Called only by signed-in users from the app: keep the platform's JWT check on.
     "delete-account": {
-      "verify_jwt": true
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/delete-account/deno.json",
+      "entrypoint": "./functions/delete-account/index.ts"
     }
   }
 }

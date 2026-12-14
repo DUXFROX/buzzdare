@@ -12,10 +12,10 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
 - [x] Projet Expo SDK 58 (React Native 0.88, React 19.3, Expo Router 58, TypeScript 6), dépendances installées.
 - [x] Config Supabase CLI v3 : `supabase/config.jsonc` (validée avec `supabase config validate`).
 - [x] Migration `supabase/migrations/20261214000000_foundation.sql` : tables `profiles` / `profile_private`, RPC, bucket `avatars`, RLS.
+- [x] Tests SQL : `scripts/test-db.sh` (Postgres local + imitation de Supabase dans `supabase/tests/`) — 64 vérifications OK.
+- [x] Edge Function `supabase/functions/delete-account` (vérifiée avec `deno check`, `deno lint`, test local des réponses).
 
 ### Étape 1 — reste à faire
-- [ ] Tests SQL de la migration (Postgres local + imitation minimale de Supabase).
-- [ ] Edge Function `delete-account`.
 - [ ] App : thème, i18n (en/fr), client Supabase, AuthProvider, routes protégées, écrans.
 - [ ] Icône et écran de démarrage.
 - [ ] Vérifications : `tsc`, lint, Jest, export iOS/Android, prebuild, captures web, contrôle « mobile-check ».
