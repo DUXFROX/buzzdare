@@ -65,6 +65,23 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/** Rejects if the promise takes longer than `ms` (keeps the splash screen from hanging offline). */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 async function fetchMyProfile(userId: string): Promise<MyProfile | null> {
   const [publicPart, privatePart] = await Promise.all([
     supabase.from('profiles').select('id, pseudo, avatar_path').eq('id', userId).maybeSingle(),
@@ -93,20 +110,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<LanguagePreference>('system');
   const [signupDraft, setSignupDraft] = useState<SignupDraft | null>(null);
   const loadId = useRef(0);
+  const loadedFor = useRef<string | null>(null);
 
   const userId = session?.user.id ?? null;
 
-  // 1. Restore local flags and the saved session.
+  // 1. Restore local flags, the saved session and (if signed in) the profile,
+  //    before the first screen is shown: deep links then land on the right screen.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const [flags, sessionResult] = await Promise.all([readLocalFlags(), supabase.auth.getSession()]);
+      const initialSession = sessionResult.data.session;
+      let initialProfile: ProfileResult | null = null;
+      if (initialSession) {
+        const id = initialSession.user.id;
+        loadedFor.current = id;
+        try {
+          initialProfile = { userId: id, profile: await withTimeout(fetchMyProfile(id), 8000), failed: false };
+        } catch {
+          initialProfile = { userId: id, profile: null, failed: true };
+        }
+      }
       if (cancelled) return;
       setDisclaimerAccepted(flags.disclaimerAccepted);
       setAgeBlocked(flags.ageBlocked);
       setLanguageState(flags.language);
       await i18n.changeLanguage(resolveLanguage(flags.language));
-      setSession(sessionResult.data.session);
+      setSession(initialSession);
+      setProfileResult(initialProfile);
       setInitialized(true);
     })();
 
@@ -126,7 +157,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 3. Load the profile whenever the signed-in user changes. Only the latest request counts.
   useEffect(() => {
-    if (!initialized || !userId) return;
+    if (!initialized) return;
+    if (!userId) {
+      loadedFor.current = null;
+      return;
+    }
+    if (loadedFor.current === userId) return; // already loaded at startup
+    loadedFor.current = userId;
     const requestId = ++loadId.current;
     fetchMyProfile(userId).then(
       (profile) => {

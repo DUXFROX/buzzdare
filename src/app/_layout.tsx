@@ -6,7 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 
-import { AuthProvider, useAuth } from '@/providers/auth-provider';
+import { AuthProvider, type ProfileState, useAuth } from '@/providers/auth-provider';
 import { colors } from '@/theme/tokens';
 
 // Keep the native splash screen until fonts, saved settings and the session are ready.
@@ -56,15 +56,37 @@ function SplashController({ fontsReady }: { fontsReady: boolean }) {
  *   blocked → welcome (safety rules) → (auth) → (onboarding) → (app)
  */
 function RootNavigator() {
-  const { session, profileState, disclaimerAccepted, ageBlocked, passwordRecovery } = useAuth();
+  const { initialized, session, profileState, disclaimerAccepted, ageBlocked, passwordRecovery } = useAuth();
+  // Nothing is shown (the splash screen stays) until the saved state is known.
+  if (!initialized) return null;
+  return (
+    <Navigator
+      session={Boolean(session)}
+      profileStatus={profileState.status}
+      disclaimerAccepted={disclaimerAccepted}
+      ageBlocked={ageBlocked}
+      passwordRecovery={passwordRecovery}
+    />
+  );
+}
+
+type NavigatorProps = {
+  session: boolean;
+  profileStatus: ProfileState['status'];
+  disclaimerAccepted: boolean;
+  ageBlocked: boolean;
+  passwordRecovery: boolean;
+};
+
+function Navigator({ session, profileStatus, disclaimerAccepted, ageBlocked, passwordRecovery }: NavigatorProps) {
   const pathname = usePathname();
 
   const blocked = ageBlocked;
   const needsDisclaimer = !blocked && !disclaimerAccepted;
   const signedOut = !blocked && disclaimerAccepted && !session;
-  const signedIn = !blocked && disclaimerAccepted && Boolean(session) && !passwordRecovery;
-  const needsProfile = signedIn && profileState.status === 'missing';
-  const ready = signedIn && profileState.status === 'ready';
+  const signedIn = !blocked && disclaimerAccepted && session && !passwordRecovery;
+  const needsProfile = signedIn && profileStatus === 'missing';
+  const ready = signedIn && profileStatus === 'ready';
 
   // Where the user should be for their current situation ("/" = waiting or error screen).
   let target: Href = '/';
