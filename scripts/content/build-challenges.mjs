@@ -51,7 +51,7 @@ const BANNED = {
   // Nudity, sexual content
   words(['naked', 'nude', 'nudity', `strip${MORE}`, `undress${MORE}`, 'underwear', 'lingerie', `sex${MORE}`, 'bra', 'boobs?', 'butt', 'breasts?', 'lap ?dance']),
   // Danger, illegal acts, public places, strangers
-  words(['knife', 'knives', 'fire', 'lighter', 'candles?', 'drive', 'driving', 'car', 'road', 'street', 'traffic', 'roof', 'balcony', `climb${MORE}`, 'drugs?', 'weed', `steal${MORE}`, `shoplift${MORE}`, 'police', 'strangers?', 'choke', `breath${MORE}`, `spin${MORE}`, 'dizzy', 'outside', 'neighbou?rs?']),
+  words(['knife', 'knives', 'fire', 'lighter', 'candles?', 'drive', 'driving', 'car', 'road', 'street', 'traffic', 'roof', 'balcony', `(?<!mountain )climb${MORE}`, 'drugs?', 'weed', `steal${MORE}`, `shoplift${MORE}`, 'police', 'strangers?', 'choke', `breath${MORE}`, `spin${MORE}`, 'dizzy', 'outside', 'neighbou?rs?']),
   ],
   fr: [
   words([`alcool${MORE}`, 'bières?', 'vins?', 'vodka', 'whisky', 'rhum', 'tequila', 'cocktails?', 'liqueurs?', 'ivres?', 'bourrée?s?', 'shots?', 'shooters?', 'apéro']),
