@@ -1,4 +1,4 @@
-# Buzzdare — guide pas à pas (étapes 1 à 3)
+# Buzzdare — guide pas à pas (étapes 1 à 4)
 
 Ce guide t'explique, sans jargon, ce que **toi** tu dois faire pour faire tourner l'app sur ton téléphone. La version technique (en anglais) est dans le [README](../README.md).
 
@@ -62,9 +62,38 @@ Si ça bloque :
 - Wi-Fi d'école, réseaux différents : `npx expo start --tunnel`.
 - Après un changement de réglages : Ctrl+C puis `npx expo start --clear`.
 
+## 6 bis. Abonnements (étape 4) : RevenueCat
+
+RevenueCat gère les paiements des abonnements pour nous (App Store et Google Play). Pour tester **sans compte Apple ni Google**, il a un faux magasin, le **Test Store**, qui marche même dans Expo Go. C'est gratuit.
+
+1. **Base de données :** colle le fichier `buzzdare-etape-4.sql` dans Supabase → SQL Editor → **Run** (une seule fois).
+2. **Compte :** crée un compte sur https://app.revenuecat.com, puis un projet **Buzzdare**.
+3. **Test Store :** menu **Apps and providers**. S'il n'y a pas encore de « Test Store », crée-le.
+4. **Produits :** **Product catalog → Products → onglet Test Store → + New**. Crée deux abonnements mensuels :
+   - `buzzdare_standard_monthly` : 5 €, avec un essai gratuit de 3 jours si l'option existe ;
+   - `buzzdare_premium_monthly` : 8 €.
+5. **Droits (« Entitlements ») :** **Product catalog → Entitlements**. Crée `standard` (rattache-lui le produit Standard) et `premium` (rattache-lui le produit Premium). Écris les noms exactement comme ça, en minuscules.
+6. **Offre (« Offering ») :** **Product catalog → Offerings**. Dans l'offre `default`, mets deux « packages » : un nommé `standard` avec le produit Standard, un nommé `premium` avec le produit Premium.
+7. **Clés :** **Project settings → API keys**.
+   - Copie la clé publique du **Test Store** (elle commence par `test_`) et envoie-la à Claude : elle est publique, il la mettra dans l'app.
+   - Crée une **clé secrète v2** (« + New secret API key ») avec les droits *Customer information : read & write* et *Project configuration : read*. Elle commence par `sk_`. **Ne l'envoie à personne, même pas à Claude** : tu vas la mettre directement dans Supabase (point 9).
+   - Note l'identifiant du projet (il commence par `proj`, on le voit dans les réglages ou dans l'adresse de la page).
+8. **Webhook :** **Integrations → Webhooks → Add new webhook**.
+   - URL : `https://snozserzutyswufdbyyo.supabase.co/functions/v1/revenuecat-webhook`
+   - Authorization header : le code secret que Claude t'a donné pour le webhook.
+   - Environnement : les deux (sandbox et production). Événements : tous.
+9. **Secrets dans Supabase :** **Edge Functions → Secrets → Add new secret**, trois fois :
+   - `REVENUECAT_API_KEY` = la clé secrète `sk_...`
+   - `REVENUECAT_PROJECT_ID` = l'identifiant `proj...`
+   - `REVENUECAT_WEBHOOK_AUTH` = le même code secret que dans le webhook (point 8)
+
+Pour tester : Réglages → **Offres et abonnement** → choisis une offre. Le Test Store affiche un faux paiement : confirme-le. Ton offre change tout de suite, et les options payantes se débloquent dans « Créer une partie ». Liste complète : [étape 4](milestones/04-subscriptions.md).
+
+Les vrais paiements (App Store, Google Play) viendront plus tard, avec le compte Apple Developer (99 $/an) et la Google Play Console (25 $ une fois).
+
 ## 7. Tester
 
-Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats).
+Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats), [étape 4](milestones/04-subscriptions.md) (abonnements).
 
 Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « Terminer la partie » pour voir les résultats.
 
@@ -88,5 +117,6 @@ Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « T
 - **Supabase gratuit** : un projet inactif pendant une semaine est mis en pause (un clic pour le relancer).
 - **Comptes inachevés** : un compte qui n'a jamais créé son profil est supprimé automatiquement après 48 h (nettoyage de nuit). Normal si tu abandonnes une inscription en test.
 - **Notifications** : Expo Go ne reçoit plus de notifications (depuis Expo SDK 53). Pendant tes tests dans Expo Go, le défi s'affiche dès que tu ouvres l'app, et un bandeau te le rappelle. Les vraies notifications se testent avec un « development build » (section 8).
+- **Abonnements** : les options payantes se débloquent bien (modes Party, Move…), mais leurs défis n'arrivent qu'à l'étape 5. En attendant, seuls les 15 défis Chill existent : une partie Party ne recevra pas de défi. Le Test Store ne débite jamais d'argent.
 - **Fin de partie** : après la fin, il reste 10 minutes pour dire si on a réussi un défi accepté juste avant, et pour confirmer ceux des autres. Un défi avec un autre joueur que personne ne confirme ne rapporte rien (c'est la règle de la spec).
 - **Tests** : la base a été testée sur un PostgreSQL local qui imite Supabase, et les écrans dans un navigateur avec un faux serveur. Ton test du 14 décembre 2026 (iPhone + navigateur) a confirmé le salon, un défi avec confirmation et les scores. Rien ne remplace d'autres tests sur de vrais téléphones (iPhone et Android).

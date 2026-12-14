@@ -6,7 +6,7 @@
 ## Où on en est
 
 **Étapes 1 à 3 : faites, testées par l'utilisateur le 14/12/2026 (iPhone + navigateur du PC) et fusionnées sur `main`.**
-**Étape 4 — abonnements (RevenueCat)** : prochaine, sur la branche `step-4-subscriptions` (partie de `main`).
+**Étape 4 — abonnements (RevenueCat)** : code fait sur la branche `step-4-subscriptions` (partie de `main`) ; en attente de la configuration RevenueCat par l'utilisateur, puis de son test.
 
 Comment l'utilisateur lance l'app (Windows) : `docs/GUIDE-FR.md` section 6 — Invite de commandes, `cd /d %USERPROFILE%\buzzdare && npx expo start`,
 Expo Go connecté au compte `duxfrot` (le PC aussi : `npx expo login`, fait), 2ᵉ joueur dans le navigateur sur `localhost:8081`.
@@ -76,9 +76,17 @@ connecté à Claude par le connecteur Supabase.
 - [ ] Tester les vraies notifications avec un **development build** (iPhone : Apple Developer 99 $/an + `eas device:create` ; Android : Firebase). Mode Focus / économie de batterie, app fermée.
 - [ ] Étape 7 : traiter les reçus Expo (jetons invalides), limiter les push si un joueur a coupé les notifications.
 
-### Étape 4 — prévu (abonnements)
-- RevenueCat (entitlements `standard`, `premium`), gratuit / Standard 5 €/mois (essai 3 jours) / Premium 8 €/mois ; seul l'admin paie ; droits vérifiés côté serveur (webhook RevenueCat → Edge Function → `private.user_plans`, déjà lu par toutes les règles).
-- Achats réels : development build + App Store Connect / Google Play Console.
+### Étape 4 — fait (branche `step-4-subscriptions`)
+- [x] Base (`20261214171500_subscriptions.sql`) : `public.apply_store_plan` (clé serveur seulement ; plans « manual » jamais touchés ; date passée = gratuit), `get_my_plan` renvoie aussi `source` et `expires_at`, limite d'une synchro / 10 s / joueur (`claim_store_sync`).
+- [x] Edge Functions (déployées sur le projet de dev le 14/12/2026, inertes tant que les secrets manquent) : `sync-subscription` (JWT, synchro du seul appelant), `revenuecat-webhook` (sans JWT, en-tête secret, revérifie tout auprès de l'API v2 de RevenueCat), `delete-account` v2 (supprime aussi le client RevenueCat). Code partagé : `supabase/functions/_shared/`.
+  Vérifié : le webhook déployé répond 500 `SERVER_MISCONFIGURED` (secrets absents), donc il démarre.
+- [x] App : `react-native-purchases` 12.2 (pas de plugin) ; `src/lib/subscriptions.ts` (clé Test Store dans Expo Go / builds de dev, clés stores en release, jamais la clé test en release), écran `/plans` (offres, prix du store, essai, achat, restauration, gestion, mentions légales), bouton « Voir les offres » sur une option verrouillée, entrée dans Réglages, connexion au store pour le joueur connecté + synchro au démarrage, déconnexion du store à la sortie / suppression ; avertissement « l'abonnement n'est pas résilié » avant suppression du compte.
+- [x] Vérifications : base 271 tests OK (dont les fichiers SQL à coller), Deno 7 tests + check + lint, Jest 47, `tsc` + `expo lint`, parcours web 45/45, export natif iOS/Android OK.
+
+### Étape 4 — reste à faire (utilisateur puis Claude)
+- [ ] Coller `buzzdare-etape-4.sql` ; créer RevenueCat (Test Store, produits, entitlements `standard`/`premium`, offre `default` avec packages `standard`/`premium`), clés, webhook, 3 secrets Supabase (guide FR section 6 bis).
+- [ ] Mettre la clé Test Store (`test_...`) dans `.env.development` (Claude), puis test dans Expo Go.
+- [ ] Plus tard : App Store Connect / Google Play (produits réels, essai 3 jours), accès sandbox limité aux testeurs, projet de production (étape 7).
 
 ## Décisions prises (et pourquoi)
 
@@ -106,6 +114,9 @@ connecté à Claude par le connecteur Supabase.
 | Défi avec un autre joueur | Confirmé par la cible **ou** n'importe quel autre joueur (témoin) ; sans confirmation = 0 | Spec : « confirmed by the target or a witness before points count ». |
 | Horloge du téléphone | Les minuteurs utilisent l'heure du serveur (`server_time`) | Un téléphone mal réglé ne fausse pas les 60 s. |
 | Réglages de dev | `.env.development` commité (valeurs publiques) | L'utilisateur n'a plus de fichier à éditer pour lancer l'app. |
+| Abonnements | RevenueCat ; le serveur revérifie chaque achat auprès de l'API REST v2 (jamais le contenu du webhook ni l'app) | Spec : droits vérifiés côté serveur ; robuste à l'ordre des événements. |
+| Écran des offres | Écran maison (pas les paywalls RevenueCat) | Textes fr/en et design de l'app, rien à configurer de plus dans RevenueCat. |
+| Tests d'achat | Test Store de RevenueCat (marche dans Expo Go) | Pas besoin de compte Apple/Google pour tester l'étape 4. |
 
 ## Notes techniques pour reprendre
 - Tests iPhone : `scripts/ios-sim/README.md`. Les « simulateurs cloud » Expo ne sont pas encore ouverts sur le compte

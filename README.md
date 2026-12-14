@@ -2,7 +2,7 @@
 
 Multiplayer party game for adults (18+): players get surprise push notifications that reveal dares, earn points, and see a leaderboard at the end.
 
-Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). 🇫🇷 Guide pas à pas en français : [docs/GUIDE-FR.md](docs/GUIDE-FR.md). Done so far: **milestone 1** (accounts, age gate, profile, account deletion, Row Level Security), **milestone 2** (games, 4-digit codes, live lobby) and **milestone 3** (dares, timer, joker, zap, scores, results).
+Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). 🇫🇷 Guide pas à pas en français : [docs/GUIDE-FR.md](docs/GUIDE-FR.md). Done so far: **milestone 1** (accounts, age gate, profile, account deletion, Row Level Security), **milestone 2** (games, 4-digit codes, live lobby), **milestone 3** (dares, timer, joker, zap, scores, results) and **milestone 4** (subscriptions with RevenueCat, checked on the server).
 
 | | |
 |---|---|
@@ -85,6 +85,11 @@ Dashboard → **Advisors → Security Advisor**: there must be no error. Warning
 - The migration `supabase/migrations/20261214153633_games_core_loop.sql` adds the dare catalog (15 Chill dares to start), the game clock (Cron `buzzdare-game-tick`, every minute) and the generic push sent through `pg_net` (enabled by the migration).
 - Push notifications need a **development build** (Expo Go has none since SDK 53): see [docs/milestones/03-core-loop.md](docs/milestones/03-core-loop.md).
 
+### 2f. Milestone 4: subscriptions
+- The migration `supabase/migrations/20261214171500_subscriptions.sql` lets the server write the plan RevenueCat reports (`apply_store_plan`, server key only) and adds the sync throttle.
+- Edge Functions `sync-subscription` (called by the app after a purchase) and `revenuecat-webhook` (called by RevenueCat, `verify_jwt` off, own secret header). Deploy: `npx supabase functions deploy sync-subscription revenuecat-webhook delete-account`.
+- RevenueCat setup (Test Store first, real stores later), keys and secrets: [docs/milestones/04-subscriptions.md](docs/milestones/04-subscriptions.md).
+
 ## 3. Connect the app
 
 Nothing to do for the development project: its two public values are in `.env.development` (committed on purpose). For **another** Supabase project:
@@ -115,7 +120,7 @@ npx expo start
 - Different networks / school Wi-Fi: `npx expo start --tunnel`.
 - After changing an env file: stop (Ctrl+C) and run `npx expo start --clear`.
 
-Test plans: [01-foundation](docs/milestones/01-foundation.md), [02-lobby](docs/milestones/02-lobby.md), [03-core-loop](docs/milestones/03-core-loop.md).
+Test plans: [01-foundation](docs/milestones/01-foundation.md), [02-lobby](docs/milestones/02-lobby.md), [03-core-loop](docs/milestones/03-core-loop.md), [04-subscriptions](docs/milestones/04-subscriptions.md).
 
 ## 5. Optional: Sign in with Apple and Google
 
