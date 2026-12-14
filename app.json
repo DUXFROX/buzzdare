@@ -21,6 +21,7 @@
     },
     "android": {
       "package": "com.buzzdare.app",
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#0B0B12",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

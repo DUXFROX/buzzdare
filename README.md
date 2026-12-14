@@ -1,56 +1,158 @@
-# Welcome to your Expo app 👋
+# Buzzdare
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Multiplayer party game for adults (18+): players get surprise push notifications that reveal dares, earn points, and see a leaderboard at the end.
 
-## Get started
+Built step by step (see [docs/PROGRESS.md](docs/PROGRESS.md)). **Milestone 1 — foundations** is in this branch: accounts, age gate, profile, account deletion, database schema with Row Level Security.
 
-1. Install dependencies
+| | |
+|---|---|
+| App | Expo SDK 58 · React Native 0.88 · Expo Router 58 · TypeScript |
+| Backend | Supabase: Postgres + Row Level Security, Auth, Storage, Edge Functions |
+| Languages | English (reference) and French — `src/i18n/locales` |
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/app/               screens (one file = one screen, Expo Router)
+  (auth)/              signed out: start, age gate, sign-up, sign-in, email code, forgot password
+  (onboarding)/        signed in, profile not created yet
+  (app)/               signed in with a profile: home, profile, settings
+src/components/        reusable UI
+src/lib/               logic: Supabase client, auth actions, age and pseudo rules, avatars, errors
+src/providers/         AuthProvider: session, profile, local flags
+supabase/migrations/   database schema + security rules (SQL)
+supabase/functions/    Edge Functions (delete-account)
+supabase/tests/        database tests (run with npm run test:db)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+---
 
-### Other setup steps
+## 1. What you need (once)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+1. **Node.js 22 LTS or newer** — https://nodejs.org (choose "LTS"). Check: `node -v` shows v22.13+ or v24.3+.
+2. **Git** — https://git-scm.com (to download the project and save your changes).
+3. **Expo Go** on your phone — App Store or Google Play (it must support SDK 58).
+4. A free **Supabase** account — https://supabase.com.
+5. Later (milestone 3+): a free **Expo** account, and the paid **Apple Developer** (99 $/year) and **Google Play Console** (25 $ once) accounts.
 
-## Learn more
+Get the code:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+git clone -b step-1-foundation https://github.com/DUXFROX/buzzdare.git
+cd buzzdare
+npm install
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 2. Create the Supabase project
 
-## Join the community
+1. https://supabase.com/dashboard → **New project**. Name: `buzzdare`. Choose a strong database password and **save it in your password manager**. Region: a European one (e.g. *Central EU (Frankfurt)* or *West EU (Paris)*) — GDPR and low latency for Belgium/France.
+2. Wait until the project is ready. Note the **project ref**: the 20 letters in the URL `https://supabase.com/dashboard/project/<ref>`.
 
-Join our community of developers creating universal apps.
+### 2a. Install the database (recommended: Supabase CLI)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+From the project folder:
+
+```bash
+npx supabase login                          # opens the browser once
+npx supabase link --project-ref <ref>       # asks for the database password
+npx supabase db push --remote               # creates tables, security rules, the "avatars" bucket
+npx supabase functions deploy delete-account   # account deletion (no Docker needed)
+```
+
+The CLI (v3) asks for confirmation before changing your online project: answer `y`.
+
+**Plan B (no command line):** Dashboard → **SQL Editor** → New query → paste the whole content of `supabase/migrations/20261214000000_foundation.sql` → **Run**. Then **Edge Functions** → **Deploy a new function** → **Via editor** → name it exactly `delete-account` → paste `supabase/functions/delete-account/index.ts` → replace the line `import { createClient } from '@supabase/supabase-js';` with `import { createClient } from 'npm:@supabase/supabase-js@2';` → **Deploy**. Keep "Verify JWT" on.
+
+### 2b. Authentication settings (Dashboard → Authentication)
+
+- **Sign In / Providers → Email**: enabled. Minimum password length: **8**.
+- **"Confirm email"**: turn it **off for now** (see section 6 — Supabase's built-in email service only writes to you). The app supports both modes.
+- **URL Configuration**: Site URL `buzzdare://` — Redirect URLs: add `buzzdare://**` and `exp://**`.
+
+### 2c. Check the security rules
+
+Dashboard → **Advisors → Security Advisor**: there must be no error. Warnings saying that `complete_onboarding`, `update_my_profile`, `set_my_avatar`, `clear_my_avatar` are "security definer functions executable by authenticated users" are expected: they are the app's only way to write, and each one checks who is calling.
+
+## 3. Connect the app
+
+```bash
+cp .env.example .env       # Windows: copy .env.example .env
+```
+
+Fill in `.env` with Dashboard → **Connect** (or Project Settings → API Keys):
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+The publishable key is meant to be inside the app: the data is protected by the database rules. **Never** put the secret key (`sb_secret_...`) or the database password in the app or in Git.
+
+## 4. Run it on your phone
+
+```bash
+npx expo start
+```
+
+- Phone and computer on the **same Wi-Fi**. Scan the QR code: iPhone → Camera app; Android → Expo Go.
+- Different networks / school Wi-Fi: `npx expo start --tunnel`.
+- After changing `.env`: stop (Ctrl+C) and run `npx expo start --clear`.
+
+Test plan: [docs/milestones/01-foundation.md](docs/milestones/01-foundation.md).
+
+## 5. Optional: Sign in with Apple and Google
+
+Each button stays hidden until you switch it on in `.env` (then restart with `--clear`).
+
+**Apple (iPhone only)** — needed on iOS as soon as Google is offered (App Store rule 4.8).
+1. Supabase → Authentication → Sign In / Providers → **Apple** → enable.
+2. *Client IDs*: `host.exp.Exponent,com.buzzdare.app` (the first is Expo Go, the second your real app). No secret key is needed for the native button.
+3. `.env`: `EXPO_PUBLIC_ENABLE_APPLE_SIGN_IN=true`.
+4. For your own builds (milestone 3+): in the Apple Developer portal, the App ID `com.buzzdare.app` needs the *Sign in with Apple* capability (EAS sets it up when it creates the build credentials).
+
+**Google** (works in Expo Go, through the browser)
+1. https://console.cloud.google.com → create a project "Buzzdare".
+2. **Google Auth Platform** (formerly "OAuth consent screen"): app name Buzzdare, your support email, audience *External*. While the app is in *Testing*, add your testers' Gmail addresses as test users.
+3. **Clients → Create client → Web application**. Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`. Copy the client ID and secret.
+4. Supabase → Authentication → Sign In / Providers → **Google** → enable, paste client ID and secret.
+5. `.env`: `EXPO_PUBLIC_ENABLE_GOOGLE_SIGN_IN=true`.
+
+## 6. Emails (confirmation code, password reset)
+
+Supabase's built-in email service is for tests only: about **2 emails per hour**, and **only to members of your Supabase team** (others get "Email address not authorized"). New free projects also cannot edit the email templates until they use their own email service.
+
+- **Now (development):** keep "Confirm email" off. Password reset only works for your own address.
+- **Before inviting friends / before launch:** Authentication → **Emails → SMTP Settings** → connect a provider (e.g. Resend, Brevo, Postmark). Then:
+  - turn **"Confirm email" on**;
+  - in **Emails → Templates**, "Confirm signup" and "Reset password": add the code line `<p>Your code: <strong>{{ .Token }}</strong></p>` (keep the link too). The app accepts the 6-digit code or the link.
+
+## 7. Commands
+
+| Command | What it does |
+|---|---|
+| `npm start` | starts the app (Expo) |
+| `npm run check` | TypeScript + lint + unit tests |
+| `npm run test:db` | database tests on a temporary local PostgreSQL (needs PostgreSQL 15+ tools; no Docker) |
+| `npx supabase db push --remote` | sends new migrations to Supabase |
+| `npx supabase gen types typescript --remote > src/types/database.ts` | regenerates the database types |
+
+Web end-to-end checks with a fake backend (maintainers): [scripts/e2e/README.md](scripts/e2e/README.md).
+
+## 8. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Almost there" screen in the app | `.env` missing or still has placeholders → fill it, then `npx expo start --clear`. |
+| "Project is incompatible with this version of Expo Go" | Update Expo Go from the store (needs SDK 58). |
+| QR code opens nothing / timeout | Same Wi-Fi for phone and computer, or `npx expo start --tunnel`. |
+| "Email address not authorized" | Built-in email service → section 6. |
+| Google sign-in comes back to a browser error page | Redirect URLs (2b) must contain `exp://**` and `buzzdare://**`. |
+| You entered an under-18 date while testing | Development builds show "Reset (development only)" on the blocked screen. |
+| `supabase link` fails | Check the project ref and the database password (you can reset it in Project Settings → Database). |
+
+## 9. Design decisions (milestone 1)
+
+- **All writes go through server functions** (`complete_onboarding`, `update_my_profile`, `set_my_avatar`, `clear_my_avatar`) that validate every input. The app can only *read* its own rows (Row Level Security).
+- **Date of birth is checked on the server and never stored.** Only the time of the 18+ check is kept. Under 18 → the account is deleted immediately and the phone is blocked.
+- **Gender is private** (separate table, readable only by its owner) and only used to pick fitting dares.
+- **Profile photos** live in a private bucket (2 MB max, jpg/png/webp), are resized to 512 px on the phone, and are shown through short-lived signed URLs.
+- **Account deletion** (Settings) runs the `delete-account` Edge Function: files first, then the account; every row is removed by `on delete cascade`.
+- Identifiers `com.buzzdare.app` and scheme `buzzdare://` are final once the app is published.

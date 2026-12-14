@@ -1,6 +1,6 @@
 """End-to-end checks of the navigation logic with a mocked Supabase backend."""
-import json, sys, time
-sys.path.insert(0, '/home/claude/tools')
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shots import fake_session, REF, UID, BASE  # noqa: reuse helpers (shots.py guards its main block below)
 from playwright.sync_api import sync_playwright
 
