@@ -1,0 +1,46 @@
+# Buzzdare — avancement et reprise
+
+> **Si Claude s'arrête en route :** dans la même conversation, écris « continue ».
+> Dans une nouvelle conversation : « Reprends Buzzdare depuis github.com/DUXFROX/buzzdare (branche indiquée ci-dessous) et lis docs/PROGRESS.md ».
+
+## Où on en est
+
+**Étape 1 — fondations (compte, âge, profil, base de données)** : en cours sur la branche `step-1-foundation`.
+La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'étape 1 une fois vérifiée.
+
+### Étape 1 — fait
+- [x] Projet Expo SDK 58 (React Native 0.88, React 19.3, Expo Router 58, TypeScript 6), dépendances installées.
+- [x] Config Supabase CLI v3 : `supabase/config.jsonc` (validée avec `supabase config validate`).
+- [x] Migration `supabase/migrations/20261214000000_foundation.sql` : tables `profiles` / `profile_private`, RPC, bucket `avatars`, RLS.
+
+### Étape 1 — reste à faire
+- [ ] Tests SQL de la migration (Postgres local + imitation minimale de Supabase).
+- [ ] Edge Function `delete-account`.
+- [ ] App : thème, i18n (en/fr), client Supabase, AuthProvider, routes protégées, écrans.
+- [ ] Icône et écran de démarrage.
+- [ ] Vérifications : `tsc`, lint, Jest, export iOS/Android, prebuild, captures web, contrôle « mobile-check ».
+- [ ] README (installation exacte), checklist de test, guide pas à pas en français.
+- [ ] Fusion sur `main`.
+
+## Décisions prises (et pourquoi)
+
+| Sujet | Choix | Raison |
+|---|---|---|
+| SDK | Expo SDK 58 (dernier stable, sorti le 15/10/2026) | Expo Go de l'App Store et du Play Store le supporte depuis le 22/10/2026. |
+| Identifiants | `com.buzzdare.app` (iOS + Android), schéma `buzzdare://` | Définitifs une fois publiés : fixés dès maintenant. |
+| Date de naissance | Vérifiée côté serveur à l'inscription, **pas stockée** | RGPD (minimisation). On garde seulement l'heure du contrôle 18+. |
+| Âge refusé | Blocage local de l'appareil + suppression immédiate du compte côté serveur | Aucune donnée gardée sur un mineur. |
+| Écritures en base | Uniquement via fonctions RPC `security definer` qui valident tout | « Toute la logique côté serveur » (spec). |
+| Genre | Table privée `profile_private`, jamais visible des autres joueurs | Sert seulement à choisir les défis. |
+| Photos | Bucket privé `avatars`, URLs signées, 2 Mo max, jpg/png/webp | Données personnelles. |
+| Email | Email + mot de passe (+ code de confirmation si activé) | Donne un compte de démo aux testeurs Apple/Google. |
+| Google | Connexion via le navigateur (OAuth PKCE) | Marche dans Expo Go, pas d'empreinte SHA-1 à gérer. |
+| Apple | Connexion native (iOS) avec nonce | Obligatoire sur iOS si Google est proposé (règle 4.8). |
+| Suppression de compte | Edge Function `delete-account` (fichiers puis compte) | Exigence Apple 5.1.1(v) + RGPD. |
+| Licence | Fichier MIT du modèle Expo retiré | L'app t'appartient ; à choisir plus tard. |
+
+## Notes techniques pour reprendre
+- Le bac à sable de Claude ne joint pas `api.expo.dev` : installer avec `EXPO_OFFLINE=1 npx expo install <paquet>`.
+- Supabase CLI v3 (nov. 2026) : `db push --remote` pour la base en ligne, `functions deploy` vise le projet lié et demande confirmation.
+- Les nouveaux projets Supabase gratuits ne peuvent plus modifier les modèles d'email sans SMTP perso (depuis le 03/06/2026).
+- Le serveur d'email par défaut de Supabase n'écrit qu'aux membres de l'équipe du projet (2 emails/heure).
