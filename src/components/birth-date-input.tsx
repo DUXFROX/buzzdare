@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import type { BirthDateParts } from '@/lib/age';
 import { colors, radius, spacing, touch, typography } from '@/theme/tokens';
@@ -19,11 +19,11 @@ type BirthDateInputProps = {
  */
 export function BirthDateInput({ value, onChange, error }: BirthDateInputProps) {
   const { t } = useTranslation();
-  const monthRef = useRef<TextInput>(null);
-  const yearRef = useRef<TextInput>(null);
-  const dayRef = useRef<TextInput>(null);
+  const monthRef = useRef<TextInputInstance>(null);
+  const yearRef = useRef<TextInputInstance>(null);
+  const dayRef = useRef<TextInputInstance>(null);
 
-  const update = (field: keyof BirthDateParts, raw: string, maxLength: number, next?: TextInput | null) => {
+  const update = (field: keyof BirthDateParts, raw: string, maxLength: number, next?: TextInputInstance | null) => {
     const digits = raw.replace(/\D/g, '').slice(0, maxLength);
     onChange({ ...value, [field]: digits });
     if (digits.length === maxLength) next?.focus();

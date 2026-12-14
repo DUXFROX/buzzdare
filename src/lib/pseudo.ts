@@ -18,7 +18,6 @@ export function pseudoLength(pseudo: string): number {
   return Array.from(pseudo).length;
 }
 
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 
 export function validatePseudo(raw: string): PseudoProblem | null {

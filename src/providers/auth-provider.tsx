@@ -37,6 +37,8 @@ export type ProfileState =
   | { status: 'ready'; profile: MyProfile }
   | { status: 'error' };
 
+type ProfileResult = { userId: string; profile: MyProfile | null; failed: boolean };
+
 /** Collected by the age gate before the account exists. Kept in memory only, never stored. */
 export type SignupDraft = { birthDate: string; adultConfirmed: true };
 
@@ -83,7 +85,8 @@ async function fetchMyProfile(userId: string): Promise<MyProfile | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [initialized, setInitialized] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
-  const [profileState, setProfileState] = useState<ProfileState>({ status: 'none' });
+  const [profileResult, setProfileResult] = useState<ProfileResult | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
   const [ageBlocked, setAgeBlocked] = useState(false);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
@@ -121,30 +124,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const loadProfile = useCallback(async (id: string | null) => {
-    const requestId = ++loadId.current;
-    if (!id) {
-      setProfileState({ status: 'none' });
-      return;
-    }
-    setProfileState((previous) => (previous.status === 'ready' && previous.profile.id === id ? previous : { status: 'loading' }));
-    try {
-      const profile = await fetchMyProfile(id);
-      if (requestId !== loadId.current) return; // a newer request won
-      setProfileState(profile ? { status: 'ready', profile } : { status: 'missing' });
-    } catch {
-      if (requestId !== loadId.current) return;
-      setProfileState({ status: 'error' });
-    }
-  }, []);
-
-  // 3. Load the profile whenever the signed-in user changes.
+  // 3. Load the profile whenever the signed-in user changes. Only the latest request counts.
   useEffect(() => {
-    if (!initialized) return;
-    void loadProfile(userId);
-  }, [initialized, userId, loadProfile]);
+    if (!initialized || !userId) return;
+    const requestId = ++loadId.current;
+    fetchMyProfile(userId).then(
+      (profile) => {
+        if (requestId === loadId.current) setProfileResult({ userId, profile, failed: false });
+      },
+      () => {
+        if (requestId === loadId.current) setProfileResult({ userId, profile: null, failed: true });
+      },
+    );
+  }, [initialized, userId]);
 
-  const refreshProfile = useCallback(() => loadProfile(userId), [loadProfile, userId]);
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return;
+    const requestId = ++loadId.current;
+    setRefreshing(true);
+    try {
+      const profile = await fetchMyProfile(userId);
+      if (requestId === loadId.current) setProfileResult({ userId, profile, failed: false });
+    } catch {
+      if (requestId === loadId.current) setProfileResult({ userId, profile: null, failed: true });
+    } finally {
+      setRefreshing(false);
+    }
+  }, [userId]);
+
+  // Derived, never stored: avoids showing someone else's profile for a moment.
+  let profileState: ProfileState;
+  if (!userId) profileState = { status: 'none' };
+  else if (!profileResult || profileResult.userId !== userId) profileState = { status: 'loading' };
+  else if (profileResult.failed) profileState = refreshing ? { status: 'loading' } : { status: 'error' };
+  else if (profileResult.profile) profileState = { status: 'ready', profile: profileResult.profile };
+  else profileState = { status: 'missing' };
 
   const acceptDisclaimer = useCallback(async () => {
     await saveDisclaimerAccepted();
@@ -185,14 +199,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const resolved = resolveLanguage(next);
       await i18n.changeLanguage(resolved);
       // The server needs the language for notifications (milestone 3).
-      if (profileState.status === 'ready' && profileState.profile.locale !== resolved) {
+      const current = profileResult?.profile;
+      if (current && current.id === userId && current.locale !== resolved) {
         const { error } = await supabase.rpc('update_my_profile', { p_locale: resolved });
         if (!error) {
-          setProfileState({ status: 'ready', profile: { ...profileState.profile, locale: resolved } });
+          setProfileResult({ userId: current.id, profile: { ...current, locale: resolved }, failed: false });
         }
       }
     },
-    [profileState],
+    [profileResult, userId],
   );
 
   const deleteAccount = useCallback(async () => {

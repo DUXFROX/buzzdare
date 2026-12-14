@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { type Ref, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, type TextInputInstance, type TextInputProps, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing, touch, typography } from '@/theme/tokens';
@@ -13,7 +13,7 @@ type TextFieldProps = TextInputProps & {
   error?: string | null;
   /** Adds an eye button to show/hide a password. */
   password?: boolean;
-  ref?: Ref<TextInput>;
+  ref?: Ref<TextInputInstance>;
 };
 
 export function TextField({ label, hint, error, password, ref, style, onFocus, onBlur, ...inputProps }: TextFieldProps) {

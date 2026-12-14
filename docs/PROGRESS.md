@@ -15,8 +15,10 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
 - [x] Tests SQL : `scripts/test-db.sh` (Postgres local + imitation de Supabase dans `supabase/tests/`) — 64 vérifications OK.
 - [x] Edge Function `supabase/functions/delete-account` (vérifiée avec `deno check`, `deno lint`, test local des réponses).
 
+- [x] App : thème, i18n (en/fr, 175 textes), client Supabase, AuthProvider, routes protégées, tous les écrans de l'étape 1.
+- [x] `tsc` OK, `expo lint` OK, Jest : 25 tests OK (`src/lib/__tests__`).
+
 ### Étape 1 — reste à faire
-- [ ] App : thème, i18n (en/fr), client Supabase, AuthProvider, routes protégées, écrans.
 - [ ] Icône et écran de démarrage.
 - [ ] Vérifications : `tsc`, lint, Jest, export iOS/Android, prebuild, captures web, contrôle « mobile-check ».
 - [ ] README (installation exacte), checklist de test, guide pas à pas en français.

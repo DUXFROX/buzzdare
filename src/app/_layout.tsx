@@ -1,18 +1,100 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import '@/i18n';
+
+import { Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold, useFonts } from '@expo-google-fonts/fredoka';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AuthProvider, useAuth } from '@/providers/auth-provider';
+import { colors } from '@/theme/tokens';
 
-SplashScreen.preventAutoHideAsync();
+// Keep the native splash screen until fonts, saved settings and the session are ready.
+void SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+// When a screen becomes forbidden (e.g. after signing out), the app falls back to
+// "index", which sends the user to the right place.
+export const unstable_settings = { anchor: 'index' };
+
+const navigationTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: colors.background,
+    card: colors.background,
+    text: colors.text,
+    border: colors.border,
+    primary: colors.primary,
+  },
+};
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={navigationTheme}>
+      <AuthProvider>
+        <SplashController fontsReady={fontsLoaded || Boolean(fontError)} />
+        <RootNavigator />
+        <StatusBar style="light" />
+      </AuthProvider>
     </ThemeProvider>
+  );
+}
+
+function SplashController({ fontsReady }: { fontsReady: boolean }) {
+  const { initialized } = useAuth();
+  useEffect(() => {
+    if (fontsReady && initialized) void SplashScreen.hideAsync();
+  }, [fontsReady, initialized]);
+  return null;
+}
+
+/**
+ * Which screens exist right now depends on who is using the phone.
+ * Exactly one of these groups is open at a time:
+ *   blocked → welcome (safety rules) → (auth) → (onboarding) → (app)
+ */
+function RootNavigator() {
+  const { session, profileState, disclaimerAccepted, ageBlocked, passwordRecovery } = useAuth();
+
+  const blocked = ageBlocked;
+  const needsDisclaimer = !blocked && !disclaimerAccepted;
+  const signedOut = !blocked && disclaimerAccepted && !session;
+  const signedIn = !blocked && disclaimerAccepted && Boolean(session) && !passwordRecovery;
+  const needsProfile = signedIn && profileState.status === 'missing';
+  const ready = signedIn && profileState.status === 'ready';
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="index" options={{ animation: 'fade' }} />
+
+      <Stack.Protected guard={blocked}>
+        <Stack.Screen name="blocked" options={{ gestureEnabled: false, animation: 'fade' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={needsDisclaimer}>
+        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedOut}>
+        <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={needsProfile}>
+        <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={ready}>
+        <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+
+      {/* Always reachable */}
+      <Stack.Screen name="auth-callback" options={{ animation: 'fade' }} />
+      <Stack.Screen name="reset-password" />
+      <Stack.Screen name="safety" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="legal/privacy" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="legal/terms" options={{ presentation: 'modal' }} />
+    </Stack>
   );
 }
