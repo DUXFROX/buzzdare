@@ -1,4 +1,11 @@
-import { DEFAULT_OPTIONS, isRoleAllowedForMode, isTierEnough, maxPlayers, requiredTier } from '../plans';
+import {
+  comingSoonNotes,
+  DEFAULT_OPTIONS,
+  isRoleAllowedForMode,
+  isTierEnough,
+  maxPlayers,
+  requiredTier,
+} from '../plans';
 
 describe('plans (mirror of private.required_tier / private.max_players)', () => {
   it('the default options fit the free plan', () => {
@@ -38,5 +45,11 @@ describe('plans (mirror of private.required_tier / private.max_players)', () => 
     expect(isRoleAllowedForMode('controls', 'couple')).toBe(false);
     expect(isRoleAllowedForMode('plays', 'couple')).toBe(true);
     expect(isRoleAllowedForMode('controls', 'party')).toBe(true);
+  });
+
+  it('flags the chosen options that are not ready yet', () => {
+    expect(comingSoonNotes(DEFAULT_OPTIONS)).toEqual([]);
+    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, mode: 'couple', frequency: 'admin' })).toEqual(['mode', 'frequency']);
+    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, adminRole: 'controls' })).toEqual(['role']);
   });
 });

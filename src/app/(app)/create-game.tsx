@@ -14,6 +14,7 @@ import { errorKey } from '@/lib/errors';
 import { createGame, getMyPlan } from '@/lib/games';
 import {
   ADMIN_ROLES,
+  comingSoonNotes,
   DEFAULT_OPTIONS,
   DURATIONS,
   FREQUENCIES,
@@ -28,6 +29,7 @@ import {
   tierForMode,
   tierForRole,
 } from '@/lib/plans';
+import { catchUpServerPlan } from '@/lib/subscriptions';
 import { spacing } from '@/theme/tokens';
 import type { AdminRole, ChallengeFrequency, GameDuration, GameMode, PlanTier } from '@/types/database';
 
@@ -46,13 +48,19 @@ export default function CreateGame() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getMyPlan()
-        .then((value) => {
+      void (async () => {
+        try {
+          let value = await getMyPlan();
           if (active) setTier(value);
-        })
-        .catch(() => {
-          // Stay on "free" for the display: the server checks the plan anyway.
-        });
+          // The store may know about a purchase or renewal the server has not seen yet.
+          if (await catchUpServerPlan(value)) {
+            value = await getMyPlan();
+            if (active) setTier(value);
+          }
+        } catch {
+          // Stay on the last known plan for the display: the server checks it anyway.
+        }
+      })();
       return () => {
         active = false;
       };
@@ -133,6 +141,14 @@ export default function CreateGame() {
         </>
       }
     >
+      {comingSoonNotes(options).map((note) => (
+        <Banner
+          key={note}
+          tone="info"
+          testID={`create-soon-${note}`}
+          message={t(`create.soon.${note}`, { mode: t(`game.modes.${options.mode}.name`) })}
+        />
+      ))}
       {info ? (
         <>
           <Banner tone="info" message={info} testID="create-info" />

@@ -177,6 +177,6 @@ const styles = StyleSheet.create({
   buzz: { borderColor: colors.primary, borderWidth: 2 },
   dareText: { fontFamily: fonts.displaySemi, fontSize: 24, lineHeight: 31, textAlign: 'center', color: colors.text },
   partner: { color: colors.accent },
-  timer: { fontFamily: fonts.display, fontSize: 28, color: colors.primary },
+  timer: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36, color: colors.primary },
   timerUrgent: { color: colors.danger },
 });

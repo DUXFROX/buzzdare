@@ -67,6 +67,8 @@ Supabase → SQL Editor → paste `buzzdare-etape-4.sql` (same content as
 
 ## Test checklist
 Expo Go is enough with the Test Store. Two accounts are not needed for this step.
+In the Test Store time runs fast: a "month" lasts about 5 minutes and a renewal comes every 5 minutes.
+A plan from a store stays active 10 minutes after its end date (renewal margin; a refund ends it at once).
 
 ### A. Without RevenueCat keys (today)
 - [ ] Settings → **Plans and subscription**: your plan (Free), the 3 plans with their features,
@@ -90,5 +92,5 @@ Expo Go is enough with the Test Store. Two accounts are not needed for this step
 ### C. Rules the server enforces (observe)
 - [ ] With the app on Free, a game with a paid option is refused even if the app is tampered with
       (`PLAN_REQUIRED_STANDARD` / `PLAN_REQUIRED_PREMIUM`).
-- [ ] After the trial or subscription ends (Test Store: let it expire or refund it in RevenueCat),
-      the plan goes back to Free within a minute of the webhook.
+- [ ] After the subscription ends (Test Store: cancel it in RevenueCat and wait), the plan goes back
+      to Free 10 minutes after the end date; a refund makes it Free at once.

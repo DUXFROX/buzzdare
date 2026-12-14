@@ -76,7 +76,7 @@ def game_rpc(route, url, state):
     def ok(value): route.fulfill(status=200, content_type='application/json', body=json.dumps(value))
     def fail(code): route.fulfill(status=400, content_type='application/json', body=json.dumps({'code': 'P0001', 'message': code, 'details': None, 'hint': None}))
     dare = g.get('dare'); scores = g.setdefault('scores', {})
-    if name == 'get_my_plan': ok({'tier': 'free', 'max_players': 4})
+    if name == 'get_my_plan': ok({'tier': g.get('tier', 'free'), 'max_players': 4 if g.get('tier', 'free') == 'free' else 10})
     elif name == 'get_my_active_game': ok({'game_id': g['id'], 'status': g['status'], 'is_admin': g['admin_id'] == g['me']} if g['active'] else None)
     elif name == 'create_game': g['active'] = True; ok(g['id'])
     elif name == 'get_game_state': ok(lobby_json(g))
@@ -287,6 +287,7 @@ with sync_playwright() as p:
     page.goto(BASE + '/create-game'); page.wait_for_timeout(2000)
     tid(page, 'mode-party').click(); page.wait_for_timeout(400)
     check('locked option: a "See plans" button', tid(page, 'create-see-plans').count() == 1)
+    check('free plan: tapping a locked mode does not select it (no "coming soon" note)', tid(page, 'create-soon-mode').count() == 0)
     tid(page, 'create-see-plans').click(); page.wait_for_timeout(2000)
     check('plans screen: the 3 plans and the current one',
           page.url.endswith('/plans') and all(tid(page, f'plan-{t}').count() == 1 for t in ('free', 'standard', 'premium'))
@@ -297,6 +298,15 @@ with sync_playwright() as p:
     page.goto(BASE + '/settings'); page.wait_for_timeout(1500)
     tid(page, 'settings-plans').click(); page.wait_for_timeout(1500)
     check('settings lead to the plans', page.url.endswith('/plans'), page.url)
+    # Premium: every option can be chosen; options not ready yet say so.
+    game['tier'] = 'premium'
+    page.goto(BASE + '/create-game'); page.wait_for_timeout(2000)
+    tid(page, 'mode-couple').click(); page.wait_for_timeout(300)
+    tid(page, 'frequency-admin').click(); page.wait_for_timeout(300)
+    check('premium: Couple + "I decide" chosen, two "coming soon" notes',
+          tid(page, 'create-soon-mode').count() == 1 and tid(page, 'create-soon-frequency').count() == 1
+          and tid(page, 'create-see-plans').count() == 0)
+    page.screenshot(path='/tmp/e2e-soon.png')
     check('no page errors (H)', not errors, '; '.join(errors[:3]))
     ctx.close()
 

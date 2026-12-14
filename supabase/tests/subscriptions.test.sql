@@ -113,6 +113,30 @@ begin
   reset role;
   perform tests.check(private.plan_of(ana) = 'free', 'Ana is free again');
 
+  -- Renewal margin (migration 20261214233718): a store plan stays active 10 minutes after its end.
+  perform tests.as_server();
+  perform public.apply_store_plan(ana, 'premium', now() + interval '1 minute');
+  reset role;
+  update private.user_plans set expires_at = now() - interval '5 minutes' where user_id = ana;
+  perform tests.check(private.plan_of(ana) = 'premium', 'store plan 5 min after its end: still active (renewal margin)');
+  perform tests.as_server();
+  perform tests.check(public.apply_store_plan(ana, 'free', null) = 'free', 'store says nothing active during the margin');
+  reset role;
+  perform tests.check(private.plan_of(ana) = 'premium' and exists (select 1 from private.user_plans where user_id = ana),
+    'during the margin the plan is kept (it may be renewing)');
+  update private.user_plans set expires_at = now() - interval '11 minutes' where user_id = ana;
+  perform tests.check(private.plan_of(ana) = 'free', 'after the margin: free');
+  perform tests.as_server();
+  perform public.apply_store_plan(ana, 'free', null);
+  reset role;
+  perform tests.check(not exists (select 1 from private.user_plans where user_id = ana), 'after the margin the row is cleaned up');
+  -- Refund: revoked before its end date -> free at once.
+  perform tests.as_server();
+  perform public.apply_store_plan(ana, 'premium', now() + interval '20 days');
+  perform tests.check(public.apply_store_plan(ana, 'free', null) = 'free', 'store revokes the plan (refund)');
+  reset role;
+  perform tests.check(private.plan_of(ana) = 'free', 'refunded: free immediately, no margin');
+
   -- A tester's manual plan is never touched by the store.
   insert into private.user_plans (user_id, tier, source) values (ben, 'premium', 'manual');
   perform tests.as_server();
@@ -121,6 +145,9 @@ begin
   reset role;
   perform tests.check((select tier = 'premium' and source = 'manual' from private.user_plans where user_id = ben),
     'Ben still has his manual Premium');
+  update private.user_plans set expires_at = now() - interval '1 minute' where user_id = ben;
+  perform tests.check(private.plan_of(ben) = 'free', 'a manual plan has no margin: free right after its end');
+  update private.user_plans set expires_at = null where user_id = ben;
 
   -- Ids that are not (or no longer) players.
   perform tests.as_server();

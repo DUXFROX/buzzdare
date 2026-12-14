@@ -339,7 +339,12 @@
     "freePlan": "Free plan: Chill mode, intensity 1, 1 hour, up to 4 participants. Options with a lock come with the subscriptions.",
     "paidPlan": "Your plan: {{tier}}",
     "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon.",
-    "seePlans": "See plans"
+    "seePlans": "See plans",
+    "soon": {
+      "mode": "Coming soon: the dares of the {{mode}} mode arrive in milestone 5. For now this game will get no dares (only Chill has some).",
+      "frequency": "Coming soon: sending dares yourself arrives in milestone 6. For now no dare will be sent with this option.",
+      "role": "Coming soon: sending dares yourself arrives in milestone 6. For now the other players get their dares as usual."
+    }
   },
   "join": {
     "title": "Join a game",

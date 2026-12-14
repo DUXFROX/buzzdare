@@ -187,6 +187,25 @@ export async function syncIfSubscribed(): Promise<void> {
   }
 }
 
+/**
+ * If the store says this player has a better plan than the server knows (a renewal
+ * whose message is late, a missed webhook…), asks the server to check it now.
+ * Returns true when a sync was made (reload the plan then).
+ */
+export async function catchUpServerPlan(serverTier: 'free' | PaidTier): Promise<boolean> {
+  if (serverTier === 'premium' || !signedInAs) return false;
+  try {
+    const active = (await Purchases.getCustomerInfo()).entitlements.active;
+    const storeHasMore = serverTier === 'free' ? Object.keys(active).length > 0 : 'premium' in active;
+    if (!storeHasMore) return false;
+    await syncPlanWithServer();
+    return true;
+  } catch (e) {
+    devLog('catch-up sync skipped', e);
+    return false;
+  }
+}
+
 /** Store page to change or cancel the subscription (null: nothing to manage here). */
 export async function managementUrl(): Promise<string | null> {
   try {

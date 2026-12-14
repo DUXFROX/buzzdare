@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },
-  currentTier: { fontFamily: fonts.display, fontSize: 28, color: colors.primary },
+  currentTier: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36, color: colors.primary },
   card: {
     gap: spacing.sm,
     padding: spacing.lg,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
   },
   cardCurrent: { borderColor: colors.primary, borderWidth: 2 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tierName: { fontFamily: fonts.display, fontSize: 22 },
+  tierName: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28 },
   badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,

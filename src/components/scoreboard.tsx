@@ -88,9 +88,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },
+  // Big numbers need their own line height (the default one is for body text,
+  // otherwise the number overlaps the label above it).
   sharedScore: {
     fontFamily: fonts.display,
     fontSize: 48,
+    lineHeight: 58,
     color: colors.accent,
   },
 });

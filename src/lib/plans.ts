@@ -27,6 +27,28 @@ export const DEFAULT_OPTIONS: GameOptions = {
   adminRole: 'plays',
 };
 
+/**
+ * Options already in the menus whose content comes in a later milestone (shown with a
+ * "coming soon" note so a test game is not left waiting for dares). Empty these sets as
+ * milestones 5 (dares for every mode) and 6 (the admin sends dares) land.
+ */
+export const COMING_SOON = {
+  /** Only Chill has dares for now (milestone 5). */
+  modes: new Set<GameMode>(['party', 'move', 'sneaky', 'duel', 'extreme', 'couple']),
+  /** The admin sending dares themselves (milestone 6). */
+  frequencies: new Set<ChallengeFrequency>(['admin']),
+  roles: new Set<AdminRole>(['plays_and_sends', 'controls']),
+};
+
+/** Notes for the chosen options that are not ready yet (i18n keys under create.soon). */
+export function comingSoonNotes(options: GameOptions): ('mode' | 'frequency' | 'role')[] {
+  const notes: ('mode' | 'frequency' | 'role')[] = [];
+  if (COMING_SOON.modes.has(options.mode)) notes.push('mode');
+  if (COMING_SOON.frequencies.has(options.frequency)) notes.push('frequency');
+  if (COMING_SOON.roles.has(options.adminRole)) notes.push('role');
+  return notes;
+}
+
 const RANK: Record<PlanTier, number> = { free: 0, standard: 1, premium: 2 };
 
 export function isTierEnough(required: PlanTier, tier: PlanTier): boolean {
