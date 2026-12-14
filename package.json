@@ -56,7 +56,9 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:db": "bash scripts/test-db.sh",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "content:check": "node scripts/content/build-challenges.mjs",
+    "content:sql": "node scripts/content/build-challenges.mjs --sql"
   },
   "private": true,
   "jest": {

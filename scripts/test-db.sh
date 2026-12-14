@@ -60,6 +60,13 @@ for migration in "$ROOT"/supabase/migrations/*.sql; do
   "${PSQL[@]}" -c "set role app_owner" -f "$migration"
 done
 
+# The dare catalog (npm run content:sql), twice: importing again must change nothing.
+if [ -f "$ROOT/supabase/seed/challenges.sql" ]; then
+  echo "→ dare catalog (twice)"
+  "${PSQL[@]}" -c "set role app_owner" -f "$ROOT/supabase/seed/challenges.sql"
+  "${PSQL[@]}" -c "set role app_owner" -f "$ROOT/supabase/seed/challenges.sql"
+fi
+
 for test_file in "$ROOT"/supabase/tests/*.test.sql; do
   echo "→ tests $(basename "$test_file")"
   "${PSQL[@]}" -f "$test_file"
