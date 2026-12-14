@@ -84,6 +84,10 @@ export default function Settings() {
         <Row testID="settings-edit-profile" icon="person-outline" label={t('settings.editProfile')} onPress={() => router.push('/profile')} />
       </Section>
 
+      <Section title={t('settings.subscription')}>
+        <Row testID="settings-plans" icon="sparkles-outline" label={t('settings.plans')} onPress={() => router.push('/plans')} />
+      </Section>
+
       <Section title={t('settings.language')}>
         <View style={styles.cardPadding}>
           <ChoiceGroup<LanguagePreference>

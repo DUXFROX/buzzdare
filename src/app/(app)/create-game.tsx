@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -42,19 +42,22 @@ export default function CreateGame() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    getMyPlan()
-      .then((value) => {
-        if (active) setTier(value);
-      })
-      .catch(() => {
-        // Stay on "free" for the display: the server checks the plan anyway.
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  // Each time the screen shows (also when coming back from the plans screen).
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      getMyPlan()
+        .then((value) => {
+          if (active) setTier(value);
+        })
+        .catch(() => {
+          // Stay on "free" for the display: the server checks the plan anyway.
+        });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const isLocked = (required: PlanTier) => !isTierEnough(required, tier);
   const badgeFor = (required: PlanTier) => (isLocked(required) ? t(`game.tiers.${required}`) : undefined);
@@ -130,7 +133,19 @@ export default function CreateGame() {
         </>
       }
     >
-      {info ? <Banner tone="info" message={info} testID="create-info" /> : null}
+      {info ? (
+        <>
+          <Banner tone="info" message={info} testID="create-info" />
+          <Button
+            testID="create-see-plans"
+            title={t('create.seePlans')}
+            icon="sparkles"
+            variant="secondary"
+            size="compact"
+            onPress={() => router.push('/plans')}
+          />
+        </>
+      ) : null}
 
       <ChoiceGroup<GameMode>
         label={t('game.modeLabel')}

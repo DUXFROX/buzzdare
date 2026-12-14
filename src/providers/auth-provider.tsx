@@ -12,6 +12,7 @@ import {
   saveLanguagePreference,
 } from '@/lib/local-flags';
 import { disablePushNotifications } from '@/lib/push';
+import { stopPurchases } from '@/lib/subscriptions';
 import { supabase } from '@/lib/supabase';
 import type { Gender } from '@/types/database';
 
@@ -228,6 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPasswordRecovery(false);
     forgetAvatarUrl();
     await disablePushNotifications(); // before the session ends: the server needs to know who asks
+    await stopPurchases();
     const { error } = await supabase.auth.signOut();
     // If the server can't be reached, still forget the session on this phone.
     if (error) await supabase.auth.signOut({ scope: 'local' });
@@ -276,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback(async () => {
     await deleteMyAccountOnServer();
+    await stopPurchases();
     forgetAvatarUrl();
     setSignupDraft(null);
     // The account no longer exists on the server: only clear this phone.

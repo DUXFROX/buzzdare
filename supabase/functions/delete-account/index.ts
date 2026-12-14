@@ -10,13 +10,18 @@
 //   2. Delete their files in Storage (profile photos). Storage files must be
 //      deleted through the Storage API: deleting rows with SQL would leave the
 //      files behind.
-//   3. Delete the auth user. Every table row linked to them disappears with it
+//   3. Forget them at RevenueCat (subscriptions, milestone 4), if configured.
+//      This does not cancel a store subscription: the app tells the user to
+//      cancel it in the App Store / Google Play first.
+//   4. Delete the auth user. Every table row linked to them disappears with it
 //      ("on delete cascade" in the migrations).
 //
 // TODO (milestone 7, before App Store submission): for accounts created with
 // Sign in with Apple, also revoke the Apple token (Apple REST API /auth/revoke).
 // =============================================================================
 import { createClient } from '@supabase/supabase-js';
+
+import { deleteCustomer, revenueCatConfig } from '../_shared/revenuecat.ts';
 
 // Every bucket where a user's files live under a folder named after their id.
 const USER_FOLDER_BUCKETS = ['avatars'];
@@ -113,7 +118,17 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // 3. Delete the account itself (hard delete).
+  // 3. RevenueCat customer (GDPR). A failure is logged but does not block the deletion.
+  const revenueCat = revenueCatConfig();
+  if (revenueCat) {
+    try {
+      await deleteCustomer(revenueCat, userId);
+    } catch (e) {
+      console.error('delete-account: RevenueCat customer not deleted:', e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  // 4. Delete the account itself (hard delete).
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) {
     console.error('delete-account: cannot delete user', deleteError.message);

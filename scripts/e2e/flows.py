@@ -279,6 +279,27 @@ with sync_playwright() as p:
     check('no page errors (G)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
+    # H. Plans: from a locked option and from the settings (web: bought in the mobile app)
+    game = {'id': 'g4', 'code': '1111', 'admin_id': UID, 'me': UID, 'status': 'lobby', 'active': False, 'players': [(UID, 'Max')]}
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+    ctx, page, errors = make(browser, state)
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/create-game'); page.wait_for_timeout(2000)
+    tid(page, 'mode-party').click(); page.wait_for_timeout(400)
+    check('locked option: a "See plans" button', tid(page, 'create-see-plans').count() == 1)
+    tid(page, 'create-see-plans').click(); page.wait_for_timeout(2000)
+    check('plans screen: the 3 plans and the current one',
+          page.url.endswith('/plans') and all(tid(page, f'plan-{t}').count() == 1 for t in ('free', 'standard', 'premium'))
+          and 'Free' in tid(page, 'plans-current').inner_text(), page.url)
+    check('web: no buying here, a clear message instead',
+          tid(page, 'plans-unavailable').count() == 1 and tid(page, 'plan-buy-standard').count() == 0)
+    page.screenshot(path='/tmp/e2e-plans.png', full_page=True)
+    page.goto(BASE + '/settings'); page.wait_for_timeout(1500)
+    tid(page, 'settings-plans').click(); page.wait_for_timeout(1500)
+    check('settings lead to the plans', page.url.endswith('/plans'), page.url)
+    check('no page errors (H)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
     browser.close()
 
 failed = [r for r in results if not r[1]]

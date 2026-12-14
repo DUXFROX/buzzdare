@@ -210,11 +210,33 @@ export function parseActiveGame(value: Json | null): ActiveGame | null {
   return { gameId: str(o, 'game_id'), status: str(o, 'status') as GameStatus, isAdmin: bool(o, 'is_admin') };
 }
 
-export async function getMyPlan(): Promise<PlanTier> {
+export type MyPlan = {
+  tier: PlanTier;
+  /** 'revenuecat' (bought in the store), 'manual' (given by hand for tests), null (free). */
+  source: 'revenuecat' | 'manual' | null;
+  /** End of the current period (renewal or end), null when free or without end date. */
+  expiresAt: string | null;
+};
+
+export function parseMyPlan(value: Json): MyPlan {
+  const o = asObject(value, 'plan');
+  const tier = str(o, 'tier');
+  const source = strOrNull(o, 'source');
+  return {
+    tier: tier === 'standard' || tier === 'premium' ? tier : 'free',
+    source: source === 'revenuecat' || source === 'manual' ? source : null,
+    expiresAt: strOrNull(o, 'expires_at'),
+  };
+}
+
+export async function getMyPlanDetails(): Promise<MyPlan> {
   const { data, error } = await supabase.rpc('get_my_plan');
   if (error) throw error;
-  const tier = str(asObject(data, 'plan'), 'tier');
-  return tier === 'standard' || tier === 'premium' ? tier : 'free';
+  return parseMyPlan(data);
+}
+
+export async function getMyPlan(): Promise<PlanTier> {
+  return (await getMyPlanDetails()).tier;
 }
 
 export async function createGame(options: GameOptions): Promise<string> {

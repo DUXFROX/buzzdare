@@ -505,6 +505,20 @@
       "verify_jwt": true,
       "import_map": "./functions/delete-account/deno.json",
       "entrypoint": "./functions/delete-account/index.ts"
+    },
+    // Called by the app right after a purchase: signed-in users only.
+    "sync-subscription": {
+      "enabled": true,
+      "verify_jwt": true,
+      "import_map": "./functions/sync-subscription/deno.json",
+      "entrypoint": "./functions/sync-subscription/index.ts"
+    },
+    // Called by RevenueCat (no Supabase token): the function checks its own secret header.
+    "revenuecat-webhook": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/revenuecat-webhook/deno.json",
+      "entrypoint": "./functions/revenuecat-webhook/index.ts"
     }
   }
 }

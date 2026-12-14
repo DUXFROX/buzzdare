@@ -10,6 +10,15 @@ export const config = {
   appleSignInEnabled: process.env.EXPO_PUBLIC_ENABLE_APPLE_SIGN_IN === 'true',
   googleSignInEnabled: process.env.EXPO_PUBLIC_ENABLE_GOOGLE_SIGN_IN === 'true',
   supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'support@example.com',
+  // RevenueCat public SDK keys (subscriptions, milestone 4). Public by design.
+  revenueCat: {
+    ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '',
+    android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY ?? '',
+    // Test Store key (test_...): Expo Go always, development builds when useTestStore is on.
+    // A release build crashes on purpose with this key: it is never used there.
+    test: process.env.EXPO_PUBLIC_REVENUECAT_TEST_KEY ?? '',
+    useTestStore: process.env.EXPO_PUBLIC_REVENUECAT_USE_TEST_STORE === 'true',
+  },
 };
 
 /** True when .env holds real Supabase values (not the placeholders). */

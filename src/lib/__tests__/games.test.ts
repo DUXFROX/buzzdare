@@ -4,6 +4,7 @@ import {
   parseActiveGame,
   parseJoinResult,
   parseLobby,
+  parseMyPlan,
   ranking,
   sanitizeCode,
   secondsLeft,
@@ -200,6 +201,16 @@ describe('games helpers', () => {
     // Postgres sends microseconds.
     expect(secondsLeft('2026-12-14T15:20:30.999999+00:00', 0, now)).toBe(31);
     expect(toTime('2026-12-14T15:20:00.123456+00:00')).toBe(Date.parse('2026-12-14T15:20:00.123Z'));
+  });
+
+  it('reads the plan (older servers send only the tier)', () => {
+    expect(parseMyPlan({ tier: 'free', max_players: 4 })).toEqual({ tier: 'free', source: null, expiresAt: null });
+    expect(parseMyPlan({ tier: 'premium', max_players: 10, source: 'revenuecat', expires_at: '2027-01-14T10:00:00+00:00' })).toEqual({
+      tier: 'premium',
+      source: 'revenuecat',
+      expiresAt: '2027-01-14T10:00:00+00:00',
+    });
+    expect(parseMyPlan({ tier: 'gold', source: 'hack' })).toEqual({ tier: 'free', source: null, expiresAt: null });
   });
 
   it('ranks by score, ties keep the joining order', () => {

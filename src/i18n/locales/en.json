@@ -233,9 +233,11 @@
     "dangerZone": "Danger zone",
     "deleteAccount": "Delete my account",
     "deleteTitle": "Delete your account?",
-    "deleteBody": "Your profile, your photo and all your data will be permanently deleted. This can't be undone.",
+    "deleteBody": "Your profile, your photo and all your data will be permanently deleted. This can't be undone. A subscription is not cancelled by this: cancel it first in your App Store or Google Play account.",
     "deleteConfirm": "Delete forever",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "subscription": "Subscription",
+    "plans": "Plans and subscription"
   },
   "safety": {
     "title": "Safety rules"
@@ -321,6 +323,7 @@
       "controls": "I run the game (I don't play)"
     },
     "tiers": {
+      "free": "Free",
       "standard": "Standard",
       "premium": "Premium"
     },
@@ -335,7 +338,8 @@
     "submit": "Create the game",
     "freePlan": "Free plan: Chill mode, intensity 1, 1 hour, up to 4 participants. Options with a lock come with the subscriptions.",
     "paidPlan": "Your plan: {{tier}}",
-    "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon."
+    "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon.",
+    "seePlans": "See plans"
   },
   "join": {
     "title": "Join a game",
@@ -425,5 +429,57 @@
     "pushUnavailable": "Notifications are not available on this phone for now: open the app now and then to see your dares.",
     "pushEnable": "Turn on notifications",
     "pushSettings": "Open settings"
+  },
+  "plans": {
+    "title": "Plans",
+    "yourPlan": "Your plan",
+    "manual": "Given for testing",
+    "until": "Renews or ends on {{date}}",
+    "adminOnly": "Only the person who creates a game needs a plan: friends who join never pay.",
+    "webOnly": "Subscriptions are bought in the mobile app.",
+    "storeUnavailable": "Subscriptions are not available in this test version yet.",
+    "currentBadge": "Your plan",
+    "freePrice": "Free",
+    "perMonth": "{{price}} / month",
+    "fallbackPrice": {
+      "standard": "€5",
+      "premium": "€8"
+    },
+    "trial_one": "{{count}} day free",
+    "trial_other": "{{count}} days free",
+    "startTrial_one": "Try {{count}} day free",
+    "startTrial_other": "Try {{count}} days free",
+    "choose": "Choose {{tier}}",
+    "included": "Included in your {{tier}} plan",
+    "features": {
+      "free": [
+        "Chill mode, intensity 1",
+        "Up to 4 players",
+        "1-hour games"
+      ],
+      "standard": [
+        "Party, Move, Sneaky and Duel modes",
+        "Intensity 1 to 3",
+        "Up to 10 players",
+        "1, 2 or 3-hour games"
+      ],
+      "premium": [
+        "Everything in Standard",
+        "Extreme and Couple modes",
+        "Full-day and weekend games",
+        "Run the game without playing, send dares whenever you want"
+      ]
+    },
+    "restore": "Restore purchases",
+    "manage": "Manage my subscription",
+    "legal": "Monthly subscription, renewed automatically unless cancelled at least 24 hours before the end of the period, in your App Store or Google Play account settings. Payment is charged to that account. A free trial becomes a paid subscription when it ends, unless cancelled before.",
+    "pending": "Payment waiting for the store's approval: your plan starts as soon as it is confirmed.",
+    "welcome": "Welcome to {{tier}}! Your new options are unlocked.",
+    "restored": "Purchases restored.",
+    "errors": {
+      "notAllowed": "Purchases are turned off on this phone (Screen Time or parental controls).",
+      "syncLater": "Purchase done! Your plan will be active in a moment; if not, tap “Restore purchases”.",
+      "failed": "The purchase did not go through. Try again later."
+    }
   }
 }

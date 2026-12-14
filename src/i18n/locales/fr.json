@@ -233,9 +233,11 @@
     "dangerZone": "Zone sensible",
     "deleteAccount": "Supprimer mon compte",
     "deleteTitle": "Supprimer ton compte ?",
-    "deleteBody": "Ton profil, ta photo et toutes tes données seront définitivement supprimés. C'est irréversible.",
+    "deleteBody": "Ton profil, ta photo et toutes tes données seront définitivement supprimés. C'est irréversible. Un abonnement n'est pas résilié pour autant : résilie-le d'abord dans ton compte App Store ou Google Play.",
     "deleteConfirm": "Supprimer définitivement",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "subscription": "Abonnement",
+    "plans": "Offres et abonnement"
   },
   "safety": {
     "title": "Règles de sécurité"
@@ -321,6 +323,7 @@
       "controls": "Je mène le jeu (sans jouer)"
     },
     "tiers": {
+      "free": "Gratuit",
       "standard": "Standard",
       "premium": "Premium"
     },
@@ -335,7 +338,8 @@
     "submit": "Créer la partie",
     "freePlan": "Offre gratuite : mode Chill, intensité 1, 1 h, jusqu'à 4 participants. Les options avec un cadenas arrivent avec les abonnements.",
     "paidPlan": "Ton abonnement : {{tier}}",
-    "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt."
+    "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt.",
+    "seePlans": "Voir les offres"
   },
   "join": {
     "title": "Rejoindre une partie",
@@ -425,5 +429,57 @@
     "pushUnavailable": "Les notifications ne sont pas disponibles sur ce téléphone pour l'instant : ouvre l'app de temps en temps pour voir tes défis.",
     "pushEnable": "Activer les notifications",
     "pushSettings": "Ouvrir les réglages"
+  },
+  "plans": {
+    "title": "Offres",
+    "yourPlan": "Ton offre",
+    "manual": "Offerte pour les tests",
+    "until": "Renouvellement ou fin le {{date}}",
+    "adminOnly": "Seule la personne qui crée une partie a besoin d'une offre : les potes qui la rejoignent ne paient jamais.",
+    "webOnly": "Les abonnements s'achètent dans l'app mobile.",
+    "storeUnavailable": "Les abonnements ne sont pas encore disponibles dans cette version de test.",
+    "currentBadge": "Ton offre",
+    "freePrice": "Gratuit",
+    "perMonth": "{{price}} / mois",
+    "fallbackPrice": {
+      "standard": "5 €",
+      "premium": "8 €"
+    },
+    "trial_one": "{{count}} jour gratuit",
+    "trial_other": "{{count}} jours gratuits",
+    "startTrial_one": "Essayer {{count}} jour gratuit",
+    "startTrial_other": "Essayer {{count}} jours gratuits",
+    "choose": "Choisir {{tier}}",
+    "included": "Inclus dans ton offre {{tier}}",
+    "features": {
+      "free": [
+        "Mode Chill, intensité 1",
+        "Jusqu'à 4 joueurs",
+        "Parties d'1 heure"
+      ],
+      "standard": [
+        "Modes Party, Move, Sneaky et Duel",
+        "Intensité 1 à 3",
+        "Jusqu'à 10 joueurs",
+        "Parties de 1, 2 ou 3 heures"
+      ],
+      "premium": [
+        "Tout ce qu'offre Standard",
+        "Modes Extreme et Couple",
+        "Parties d'une journée ou d'un week-end",
+        "Mener le jeu sans jouer, envoyer des défis quand tu veux"
+      ]
+    },
+    "restore": "Restaurer mes achats",
+    "manage": "Gérer mon abonnement",
+    "legal": "Abonnement mensuel renouvelé automatiquement, sauf résiliation au moins 24 heures avant la fin de la période, dans les réglages de ton compte App Store ou Google Play. Le paiement est débité sur ce compte. Un essai gratuit devient un abonnement payant à la fin, sauf résiliation avant.",
+    "pending": "Paiement en attente de validation par le store : ton offre démarre dès qu'il est confirmé.",
+    "welcome": "Bienvenue dans {{tier}} ! Tes nouvelles options sont débloquées.",
+    "restored": "Achats restaurés.",
+    "errors": {
+      "notAllowed": "Les achats sont désactivés sur ce téléphone (Temps d'écran ou contrôle parental).",
+      "syncLater": "Achat validé ! Ton offre s'active dans un instant ; sinon, touche « Restaurer mes achats ».",
+      "failed": "L'achat n'a pas abouti. Réessaie plus tard."
+    }
   }
 }
