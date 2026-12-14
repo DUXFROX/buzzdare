@@ -46,6 +46,8 @@ example
 .env
 .env.*
 !.env.example
+# Public values of the development Supabase project (see the file).
+!.env.development
 
 # Supabase CLI local state
 supabase/.temp/
