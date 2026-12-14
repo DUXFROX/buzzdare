@@ -88,5 +88,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     ...typography.body,
   },
-  eye: { paddingHorizontal: spacing.lg, height: '100%', justifyContent: 'center' },
+  // alignSelf 'stretch' (not height: '100%'): the percentage made the password box
+  // grow to several times its height on iOS.
+  eye: { paddingHorizontal: spacing.lg, alignSelf: 'stretch', justifyContent: 'center' },
 });

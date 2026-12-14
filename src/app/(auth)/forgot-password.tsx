@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Keyboard } from 'react-native';
 
 import { isValidEmail } from '@/components/email-password-form';
 import { AppText } from '@/components/ui/app-text';
@@ -25,6 +26,7 @@ export default function ForgotPassword() {
   const send = async () => {
     if (!isValidEmail(email) || loading) return;
     setError(null);
+    Keyboard.dismiss();
     setLoading(true);
     try {
       await sendPasswordResetEmail(email);
@@ -39,6 +41,7 @@ export default function ForgotPassword() {
   const verify = async () => {
     if (code.trim().length < 6 || loading) return;
     setError(null);
+    Keyboard.dismiss();
     setLoading(true);
     try {
       // Success → Supabase signals a password recovery and the app opens the new-password screen.

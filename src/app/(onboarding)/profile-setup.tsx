@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { AgeCheckForm, useAgeCheck } from '@/components/age-check-form';
 import { AvatarPicker } from '@/components/avatar-picker';
@@ -45,6 +45,7 @@ export default function ProfileSetup() {
     const outcome = ageCheck.evaluate();
     if (outcome.kind === 'invalid') return;
     if (outcome.kind === 'underage') {
+      Keyboard.dismiss();
       setSaving(true);
       // The account already exists here: the server checks the date and deletes it.
       await blockForAge(ageCheck.parsedIsoDate ?? undefined);
@@ -60,6 +61,7 @@ export default function ProfileSetup() {
     if (validatePseudo(pseudo) || !gender || !termsAccepted) return;
 
     setError(null);
+    Keyboard.dismiss();
     setSaving(true);
     try {
       const { data: result, error: rpcError } = await supabase.rpc('complete_onboarding', {

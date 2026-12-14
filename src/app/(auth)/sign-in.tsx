@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { EmailPasswordFields, useEmailPassword } from '@/components/email-password-form';
 import { SocialSignIn } from '@/components/social-sign-in';
@@ -25,6 +25,8 @@ export default function SignIn() {
   const submit = async () => {
     form.setTouched(true);
     if (!form.emailOk || form.password.length === 0 || loading) return;
+    // Close the keyboard so the result (error banner at the top) is visible.
+    Keyboard.dismiss();
     setError(null);
     setNeedsConfirmation(false);
     setLoading(true);

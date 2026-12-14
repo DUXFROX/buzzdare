@@ -1,0 +1,46 @@
+# Delete the account, then an under-18 birth date blocks the phone.
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: "home-settings"
+- scrollUntilVisible:
+    element:
+      id: "settings-delete-account"
+    direction: DOWN
+- tapOn:
+    id: "settings-delete-account"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-dialog-confirm"
+    timeout: 5000
+- takeScreenshot: 11-delete-confirm
+- tapOn:
+    id: "confirm-dialog-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "start-create"
+    timeout: 15000
+- tapOn:
+    id: "start-create"
+- extendedWaitUntil:
+    visible:
+      id: "birth-day"
+    timeout: 10000
+- tapOn:
+    id: "birth-day"
+- inputText: "01"
+- tapOn:
+    id: "birth-month"
+- inputText: "01"
+- tapOn:
+    id: "birth-year"
+- inputText: "2012"
+- tapOn: "Quelle est ta date de naissance.*"
+- tapOn:
+    id: "age-confirm"
+- tapOn:
+    id: "age-continue"
+- extendedWaitUntil:
+    visible: "À plus tard.*"
+    timeout: 10000
+- takeScreenshot: 12-blocked

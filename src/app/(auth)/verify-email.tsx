@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Keyboard } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ export default function VerifyEmail() {
   const confirm = async () => {
     if (code.trim().length < 6 || loading) return;
     setError(null);
+    Keyboard.dismiss();
     setLoading(true);
     try {
       await confirmEmailWithCode(email, code);

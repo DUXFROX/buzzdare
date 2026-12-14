@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Keyboard } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -66,6 +67,7 @@ export default function ResetPassword() {
 
   const save = async () => {
     setError(null);
+    Keyboard.dismiss();
     setSaving(true);
     try {
       await setNewPassword(password);

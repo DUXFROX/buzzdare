@@ -1,0 +1,80 @@
+# Welcome -> sign in (keyboard "next" key) -> birth date -> profile -> home.
+# Needs the fake server and a French simulator (see ../README.md).
+appId: host.exp.Exponent
+---
+- tapOn:
+    text: "Ouvrir|Open"   # iOS: "Open in Expo Go?"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "welcome-agree"
+    timeout: 120000
+- takeScreenshot: 01-welcome
+- tapOn:
+    id: "welcome-agree"
+- extendedWaitUntil:
+    visible:
+      id: "start-sign-in"
+    timeout: 15000
+- tapOn:
+    id: "start-sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "email-input"
+    timeout: 10000
+- tapOn:
+    id: "email-input"
+- inputText: "max@example.com"
+- takeScreenshot: 02-email-keyboard
+# The keyboard's own "next" key (bottom right), as a person would do.
+- tapOn:
+    point: "86%,89%"
+- inputText: "supersecret1"
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-age-continue"
+    timeout: 20000
+# iOS offers to save the password. That prompt is outside the app's view tree:
+# "Plus tard" is tapped by position (harmless empty area if it does not show).
+- waitForAnimationToEnd
+- tapOn:
+    point: "31%,64%"
+- tapOn:
+    id: "birth-day"
+- inputText: "15"
+- tapOn:
+    id: "birth-month"
+- inputText: "06"
+- tapOn:
+    id: "birth-year"
+- inputText: "1998"
+- takeScreenshot: 03-birth-date
+- tapOn: "Une petite vérification"   # closes the number pad
+- tapOn:
+    id: "age-confirm"
+- tapOn:
+    id: "onboarding-age-continue"
+- extendedWaitUntil:
+    visible:
+      id: "pseudo-input"
+    timeout: 10000
+- tapOn:
+    id: "pseudo-input"
+- inputText: "  Max   la Menace "
+- tapOn:
+    point: "86%,89%"   # keyboard "return" closes it
+- tapOn:
+    id: "gender-male"
+# The box itself: the label next to it holds the terms/privacy links.
+- tapOn:
+    point: "10%,84%"
+- takeScreenshot: 04-profile
+- tapOn:
+    id: "onboarding-finish"
+- extendedWaitUntil:
+    visible:
+      id: "home-settings"
+    timeout: 20000
+- takeScreenshot: 05-home

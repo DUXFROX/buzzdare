@@ -1,0 +1,67 @@
+# Profile, settings (language), sign out, wrong password, sign in again.
+appId: host.exp.Exponent
+---
+- tapOn:
+    id: "home-profile"
+- extendedWaitUntil:
+    visible:
+      id: "profile-save"
+    timeout: 10000
+- takeScreenshot: 06-profile
+- tapOn:
+    id: "top-bar-left"
+- tapOn:
+    id: "home-settings"
+- extendedWaitUntil:
+    visible:
+      id: "language-en"
+    timeout: 10000
+- takeScreenshot: 07-settings
+- tapOn:
+    id: "language-en"
+- takeScreenshot: 08-settings-en
+- tapOn:
+    id: "language-fr"
+- scrollUntilVisible:
+    element:
+      id: "settings-sign-out"
+    direction: DOWN
+- tapOn:
+    id: "settings-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "start-sign-in"
+    timeout: 15000
+- tapOn:
+    id: "start-sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "email-input"
+    timeout: 10000
+- tapOn:
+    id: "email-input"
+- inputText: "max@example.com"
+- tapOn:
+    point: "86%,89%"
+- inputText: "wrongpass1"   # the fake server refuses this one
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-error"
+    timeout: 15000
+- takeScreenshot: 09-sign-in-error
+- tapOn:
+    id: "password-input"
+- eraseText: 12
+- inputText: "supersecret1"
+- tapOn:
+    id: "sign-in-submit"
+- extendedWaitUntil:
+    visible:
+      id: "home-settings"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    point: "31%,64%"   # "Plus tard" if iOS offers to save the password
+- takeScreenshot: 10-home-again

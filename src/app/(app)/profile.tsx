@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { AvatarPicker } from '@/components/avatar-picker';
 import { ProfileFields } from '@/components/profile-fields';
@@ -37,6 +37,7 @@ export default function Profile() {
 
   const save = async () => {
     if (!canSave || !gender) return;
+    Keyboard.dismiss();
     setSaving(true);
     setMessage(null);
     const { error } = await supabase.rpc('update_my_profile', {

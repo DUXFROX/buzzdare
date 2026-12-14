@@ -16,7 +16,7 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
 - [x] Edge Function `supabase/functions/delete-account` (vérifiée avec `deno check`, `deno lint`, test local des réponses).
 
 - [x] App : thème, i18n (en/fr, 175 textes), client Supabase, AuthProvider, routes protégées, tous les écrans de l'étape 1.
-- [x] `tsc` OK, `expo lint` OK, Jest : 25 tests OK (`src/lib/__tests__`).
+- [x] `tsc` OK, `expo lint` OK, Jest : 28 tests OK (`src/lib/__tests__`).
 
 - [x] Icône, icône Android adaptative + monochrome, écran de démarrage (`scripts/make-icons.py`).
 - [x] Vérifications : export iOS/Android (Metro), `expo prebuild` (plugins OK), 14 captures web, 14 parcours de navigation avec faux serveur (`scripts/e2e`), contrôle « Mobile Release Check » (0 problème ; `allowBackup` désactivé).
@@ -29,6 +29,13 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
   qui ne fait plus sortir de l'app, pseudos invisibles/bidi/zalgo refusés, brouillon d'âge vidé
   en passant à la connexion, course au démarrage, quota photos (3) + suppression complète des fichiers.
   Base : 83 vérifications OK.
+
+- [x] Test sur iPhone simulé (14/12/2026 : iPhone 17, iOS 27, Expo Go 58.0.9, Mac cloud d'Expo, faux serveur) :
+  bienvenue → connexion → date de naissance → profil → accueil → réglages (langue) → déconnexion →
+  mauvais mot de passe → reconnexion → suppression du compte → moins de 18 ans bloqué : **OK**.
+  3 bugs trouvés et corrigés : touche « suivant » du clavier qui fermait le clavier et laissait l'écran
+  écrasé (→ `react-native-keyboard-controller`), champ mot de passe 2× trop haut, message d'erreur caché
+  sous le clavier (le clavier se ferme maintenant à l'envoi). Kit réutilisable : `scripts/ios-sim/`.
 
 ### Étape 1 — reste à faire
 - [ ] Test de l'utilisateur sur ses téléphones → son feu vert → fusion sur `main`.
@@ -58,6 +65,10 @@ La branche `main` ne contient que le modèle Expo de départ ; elle recevra l'é
 | Licence | Fichier MIT du modèle Expo retiré | L'app t'appartient ; à choisir plus tard. |
 
 ## Notes techniques pour reprendre
+- Tests iPhone : `scripts/ios-sim/README.md`. Les « simulateurs cloud » Expo ne sont pas encore ouverts sur le compte
+  `duxfrot` (liste d'attente) : on passe par un bac à sable macOS EAS (budget `01a27251-4fa2-7dcf-b15d-75e92ecf6821`,
+  33 min utilisées sur 60 le 14/12/2026 ; 3 builds non utilisés).
+- À vérifier dans un vrai build iOS : le bouton Apple en français (dans Expo Go il reste en anglais, Expo Go n'est pas traduit).
 - Le bac à sable de Claude ne joint pas `api.expo.dev` : installer avec `EXPO_OFFLINE=1 npx expo install <paquet>`.
 - Supabase CLI v3 (nov. 2026) : `db push --remote` pour la base en ligne, `functions deploy` vise le projet lié et demande confirmation.
 - Les nouveaux projets Supabase gratuits ne peuvent plus modifier les modèles d'email sans SMTP perso (depuis le 03/06/2026).
