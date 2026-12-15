@@ -157,7 +157,7 @@ begin
   perform tests.check(d.id = sent and d.sent_by = ana and d.status = 'sent' and d.challenge_id is not null,
     'surprise dare: sent to the chosen player, marked as sent by the admin');
   perform tests.check(exists (select 1 from tests.pushes_to('ExponentPushToken[tokenBen_0123456789]') as m
-                              where (m ->> 'title') like '%Buzzé%'),
+                              where (m ->> 'title') = 'Ça buzze pour toi ! ⚡'),
     'the chosen player is buzzed at once (in their language)');
   st := tests.state_as(ben, gid);
   perform tests.check((st -> 'my_challenge' ->> 'from_admin')::boolean and st -> 'my_challenge' ->> 'text' is null,

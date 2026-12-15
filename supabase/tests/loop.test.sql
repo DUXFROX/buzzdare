@@ -160,7 +160,7 @@ begin
   select r.body into push from net.requests r order by r.id desc limit 1;
   select text_en || '|' || text_fr into dare_text from public.challenges where id = d.challenge_id;
   perform tests.check(push -> 0 ->> 'to' = 'ExponentPushToken[benToken_0123456789]', 'push sent to Ben''s phone');
-  perform tests.check(push -> 0 ->> 'title' = 'Tu as été Buzzé ! ⚡', 'push in Ben''s language, generic title');
+  perform tests.check(push -> 0 ->> 'title' = 'Ça buzze pour toi ! ⚡', 'push in Ben''s language, generic title');
   perform tests.check(position(split_part(dare_text, '|', 1) in push::text) = 0
                       and position(split_part(dare_text, '|', 2) in push::text) = 0, 'the push never contains the dare');
   perform tests.check(push -> 0 -> 'data' ->> 'game_id' = gid::text, 'the push opens the game');
