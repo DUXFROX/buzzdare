@@ -114,7 +114,7 @@ connecté à Claude par le connecteur Supabase.
 
 ### Étape 6 — reste à faire
 - [x] `buzzdare-etape-6.sql` collé par l'utilisateur (vérifié en ligne).
-- [ ] Migration `20261215130000_admin_cooldown_at_creation` à installer en ligne (fichier `buzzdare-etape-6-delai.sql`).
+- [x] Migration `20261215130000_admin_cooldown_at_creation` installée en ligne.
 - [x] Feu vert de l'utilisateur (15/12/2026) → fusion sur `main`.
 
 ### Étape 7 — fait (branche `step-7-safety`, partie de `main` après l'étape 6)
@@ -126,7 +126,7 @@ connecté à Claude par le connecteur Supabase.
 - [x] Vérifications : base 470 tests OK, Jest 52, `tsc` + `expo lint`, parcours web 69/69, Mobile Release Check 0 problème.
 
 ### Étape 7 — reste à faire
-- [ ] Coller `buzzdare-etape-6-delai.sql` puis `buzzdare-etape-7.sql` (non installés en ligne au 15/12/2026 13:40).
+- [x] `buzzdare-etape-6-delai.sql` et `buzzdare-etape-7.sql` collés par l'utilisateur (15/12/2026 ; vérifié : versions 20261215130000/140000/150000, une seule `create_game`, 2 déclencheurs de garde, Cron `buzzdare-push-results`). Il a vu une erreur : sans doute un fichier relancé une 2ᵉ fois (refusé en bloc, sans effet).
 - [ ] Test de l'utilisateur et feu vert → fusion sur `main`.
 - [ ] Publication (avec l'utilisateur, pas à pas) : projet Supabase de production, textes légaux définitifs en ligne, comptes Apple/Google, produits des stores, test fermé Google (12 testeurs, 14 jours), captures, compte de test pour les vérificateurs, `eas build` / `eas submit`. Révocation du jeton Apple seulement si la connexion Apple est activée.
 
