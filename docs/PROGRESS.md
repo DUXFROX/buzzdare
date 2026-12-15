@@ -6,11 +6,11 @@
 ## Où on en est
 
 **Étapes 1 à 4 : faites, testées par l'utilisateur (14-15/12/2026, iPhone + navigateur du PC) et fusionnées sur `main`.**
-**Étape 5 — base de défis et contenu de tous les modes** : en cours sur la branche `step-5-content` (partie de `main`).
+**Étape 5 — base de défis et contenu de tous les modes** : faite sur la branche `step-5-content` (partie de `main`), **en attente du test et du feu vert de l'utilisateur**. Il doit coller `buzzdare-etape-5-defis.sql` (= `supabase/seed/challenges.sql`) dans le SQL Editor.
 
 Comment l'utilisateur lance l'app (Windows) : `docs/GUIDE-FR.md` section 6 — Invite de commandes, `cd /d %USERPROFILE%\buzzdare && npx expo start`,
 Expo Go connecté au compte `duxfrot` (le PC aussi : `npx expo login`, fait), 2ᵉ joueur dans le navigateur sur `localhost:8081`.
-Son clone local est sur la branche `step-3-core-loop`.
+Changer de branche : `cd /d %USERPROFILE%\buzzdare && git fetch && git checkout -f NOM && npm install && npx expo start --clear`.
 
 **Supabase (en ligne)** : organisation « Buzzdare », projet « Buzzdare » (réf. `snozserzutyswufdbyyo`, Irlande eu-west-1, offre gratuite),
 connecté à Claude par le connecteur Supabase.
@@ -91,6 +91,18 @@ connecté à Claude par le connecteur Supabase.
 ### Étape 4 — reste à faire (plus tard)
 - [ ] App Store Connect / Google Play (produits réels en euros, essai 3 jours sur Standard seulement), accès sandbox limité aux testeurs, projet de production (étape 7).
 
+### Étape 5 — fait (branche `step-5-content`)
+- [x] Contenu : `content/challenges/<mode>.json`, **630 défis** en/fr = 7 modes × 3 intensités × 30 (demande de l'utilisateur : « 30 pour chaque mode et chaque intensité »). Les 15 défis Chill de l'étape 3 sont repris à l'identique (mêmes clés).
+  Règles suivies : rien de sexuel/nudité, pas d'alcool (toasts à l'eau/soda/verre imaginaire), aucun danger, rien d'illégal, pas de lieux publics ni d'inconnus ; bisous/câlins seulement en Couple ; Extreme = gênant mais jamais dangereux, sans restriction de paires (spec) ; Couple = toujours « any » (convient à tous les couples, et aux joueurs « préfère ne pas dire ») ; Sneaky et Duel = toujours avec un autre joueur ; bras de fer / concours de pompes en Duel et « squats en se tenant la main » en Move = paires de même genre.
+- [x] Outil : `scripts/content/build-challenges.mjs` (`npm run content:check` / `npm run content:sql`) : vérifie (mots interdits par langue, `{target}`, longueur ≤ 200, doublons, nombre par mode/intensité) et écrit `supabase/seed/challenges.sql` (mise à jour en place par clé, défis retirés = désactivés, jamais supprimés).
+- [x] Base : migration `20261215001240_challenge_content` (**appliquée par le connecteur le 15/12/2026**, version enregistrée par Supabase, fichier local renommé en conséquence) : colonne `key` (+ remplie automatiquement pour un défi ajouté à la main), choix des défis = pas encore utilisés dans la partie, de l'intensité de la partie d'abord, puis plus basses, jamais plus hautes. Vérifié en ligne : les 15 défis existants ont exactement les clés du fichier d'import.
+- [x] App : toutes les options de mode sont jouables ; notes « Bientôt » affichées sous l'option concernée ; seul Duel garde une note (étape 6 : les deux joueurs buzzés + points au gagnant).
+- [x] Vérifications : base 339 tests OK (nouveau `content.test.sql` : comptes, clés Node = PostgreSQL, import lancé 2 fois, ordre de tirage dans chaque mode, paires de genres avec le vrai contenu, Couple), Jest 48, `tsc` + `expo lint`, parcours web 48/48.
+
+### Étape 5 — reste à faire
+- [ ] L'utilisateur colle `buzzdare-etape-5-defis.sql`, teste (checklist `docs/milestones/05-content.md`) et donne son feu vert → fusion sur `main`.
+- [ ] Plus tard (spec) : 200+ défis par mode, même fichiers et même import. Relecture humaine des défis avant publication (surtout Extreme).
+
 ## Décisions prises (et pourquoi)
 
 | Sujet | Choix | Raison |
@@ -121,6 +133,9 @@ connecté à Claude par le connecteur Supabase.
 | Écran des offres | Écran maison (pas les paywalls RevenueCat) | Textes fr/en et design de l'app, rien à configurer de plus dans RevenueCat. |
 | Tests d'achat | Test Store de RevenueCat (marche dans Expo Go) | Pas besoin de compte Apple/Google pour tester l'étape 4. |
 | Fin d'un plan acheté | Marge de 10 min après la date de fin (sauf remboursement : immédiat) | Un renouvellement peut être signalé un peu après la fin de la période. |
+| Contenu des défis | Fichiers JSON par mode + script de contrôle + import SQL idempotent (clé = mode + MD5 du texte anglais) | Spec : « JSON plus an import script » ; corriger le français garde le défi, retirer un défi le désactive sans casser les parties passées. |
+| Données vs migration | Les défis sont des **données** (`supabase/seed/`), pas une migration | On peut les mettre à jour souvent sans toucher au schéma. |
+| Tirage | Défis pas encore vus dans la partie, intensité de la partie d'abord, puis plus basse | L'intensité choisie se sent dès le début ; jamais au-dessus du choix de l'admin. |
 
 ## Notes techniques pour reprendre
 - Tests iPhone : `scripts/ios-sim/README.md`. Les « simulateurs cloud » Expo ne sont pas encore ouverts sur le compte

@@ -33,8 +33,11 @@ export const DEFAULT_OPTIONS: GameOptions = {
  * milestones 5 (dares for every mode) and 6 (the admin sends dares) land.
  */
 export const COMING_SOON = {
-  /** Only Chill has dares for now (milestone 5). */
-  modes: new Set<GameMode>(['party', 'move', 'sneaky', 'duel', 'extreme', 'couple']),
+  /**
+   * Every mode has dares (milestone 5). Duel still plays like a dare with another
+   * player: both players notified and the winner scoring arrive in milestone 6.
+   */
+  modes: new Set<GameMode>(['duel']),
   /** The admin sending dares themselves (milestone 6). */
   frequencies: new Set<ChallengeFrequency>(['admin']),
   roles: new Set<AdminRole>(['plays_and_sends', 'controls']),

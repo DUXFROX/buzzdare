@@ -90,6 +90,11 @@ Dashboard → **Advisors → Security Advisor**: there must be no error. Warning
 - Edge Functions `sync-subscription` (called by the app after a purchase) and `revenuecat-webhook` (called by RevenueCat, `verify_jwt` off, own secret header). Deploy: `npx supabase functions deploy sync-subscription revenuecat-webhook delete-account`.
 - RevenueCat setup (Test Store first, real stores later), keys and secrets: [docs/milestones/04-subscriptions.md](docs/milestones/04-subscriptions.md).
 
+### 2g. Milestone 5: the dares
+- The migration `supabase/migrations/20261215001240_challenge_content.sql` gives every dare a stable key and makes the picking prefer the game's intensity.
+- The dares themselves (630, English + French) are **data**, not a migration: run `supabase/seed/challenges.sql` once (SQL Editor → paste → Run, or `psql "$DATABASE_URL" -f supabase/seed/challenges.sql`). Running it again is safe.
+- They are written in `content/challenges/<mode>.json`; `npm run content:check` checks them, `npm run content:sql` regenerates the SQL. Details: [docs/milestones/05-content.md](docs/milestones/05-content.md).
+
 ## 3. Connect the app
 
 Nothing to do for the development project: its two public values are in `.env.development` (committed on purpose). For **another** Supabase project:
@@ -155,6 +160,8 @@ Supabase's built-in email service is for tests only: about **2 emails per hour**
 | `npm start` | starts the app (Expo) |
 | `npm run check` | TypeScript + lint + unit tests |
 | `npm run test:db` | database tests on a temporary local PostgreSQL (needs PostgreSQL 15+ tools; no Docker) |
+| `npm run content:check` | checks the dare files (rules, duplicates, counts per mode and intensity) |
+| `npm run content:sql` | writes `supabase/seed/challenges.sql` from the dare files |
 | `npx supabase db push --remote` | sends new migrations to Supabase |
 | `npx supabase gen types typescript --remote > src/types/database.ts` | regenerates the database types |
 

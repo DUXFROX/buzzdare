@@ -341,7 +341,9 @@
     "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt.",
     "seePlans": "Voir les offres",
     "soon": {
-      "mode": "Bientôt : les défis du mode {{mode}} arrivent à l'étape 5. Pour l'instant, cette partie ne recevra aucun défi (seul Chill en a).",
+      "mode": {
+        "duel": "Pour l'instant, seul le joueur qui reçoit le duel est buzzé : il défie l'autre en direct, qui confirme ensuite. Buzzer les deux joueurs et donner les points au gagnant arrive à l'étape 6."
+      },
       "frequency": "Bientôt : envoyer les défis toi-même arrive à l'étape 6. Pour l'instant, aucun défi ne sera envoyé avec cette option.",
       "role": "Bientôt : envoyer des défis toi-même arrive à l'étape 6. Pour l'instant, les autres joueurs reçoivent leurs défis normalement."
     }

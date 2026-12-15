@@ -303,9 +303,13 @@ with sync_playwright() as p:
     page.goto(BASE + '/create-game'); page.wait_for_timeout(2000)
     tid(page, 'mode-couple').click(); page.wait_for_timeout(300)
     tid(page, 'frequency-admin').click(); page.wait_for_timeout(300)
-    check('premium: Couple + "I decide" chosen, two "coming soon" notes',
-          tid(page, 'create-soon-mode').count() == 1 and tid(page, 'create-soon-frequency').count() == 1
+    check('premium: Couple + "I decide" chosen, Couple has dares, only the "I decide" note',
+          tid(page, 'create-soon-mode').count() == 0 and tid(page, 'create-soon-frequency').count() == 1
           and tid(page, 'create-see-plans').count() == 0)
+    tid(page, 'mode-duel').click(); page.wait_for_timeout(300)
+    check('Duel: a note on how duels work until milestone 6',
+          tid(page, 'create-soon-mode').count() == 1 and any(w in tid(page, 'create-soon-mode').inner_text() for w in ('milestone 6', 'étape 6')),
+          tid(page, 'create-soon-mode').inner_text() if tid(page, 'create-soon-mode').count() else 'no note')
     page.screenshot(path='/tmp/e2e-soon.png')
     check('no page errors (H)', not errors, '; '.join(errors[:3]))
     ctx.close()

@@ -341,7 +341,9 @@
     "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon.",
     "seePlans": "See plans",
     "soon": {
-      "mode": "Coming soon: the dares of the {{mode}} mode arrive in milestone 5. For now this game will get no dares (only Chill has some).",
+      "mode": {
+        "duel": "For now, only the player who gets the duel is buzzed: they challenge the other player face to face, who then confirms. Buzzing both players and points for the winner arrive in milestone 6."
+      },
       "frequency": "Coming soon: sending dares yourself arrives in milestone 6. For now no dare will be sent with this option.",
       "role": "Coming soon: sending dares yourself arrives in milestone 6. For now the other players get their dares as usual."
     }

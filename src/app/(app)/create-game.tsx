@@ -128,6 +128,17 @@ export default function CreateGame() {
     }
   };
 
+  // Options that are not fully ready yet: a note right under the option, where the user just tapped.
+  const notes = comingSoonNotes(options);
+  const soon = (note: 'mode' | 'frequency' | 'role') =>
+    notes.includes(note) ? (
+      <Banner
+        tone="info"
+        testID={`create-soon-${note}`}
+        message={t(note === 'mode' ? `create.soon.mode.${options.mode}` : `create.soon.${note}`)}
+      />
+    ) : null;
+
   return (
     <Screen
       topBar={<TopBar title={t('create.title')} />}
@@ -141,14 +152,6 @@ export default function CreateGame() {
         </>
       }
     >
-      {comingSoonNotes(options).map((note) => (
-        <Banner
-          key={note}
-          tone="info"
-          testID={`create-soon-${note}`}
-          message={t(`create.soon.${note}`, { mode: t(`game.modes.${options.mode}.name`) })}
-        />
-      ))}
       {info ? (
         <>
           <Banner tone="info" message={info} testID="create-info" />
@@ -171,6 +174,7 @@ export default function CreateGame() {
         onLockedPress={(mode) => explainLock(t(`game.modes.${mode}.name`), tierForMode(mode))}
         testIDPrefix="mode"
       />
+      {soon('mode')}
 
       <ChipGroup<Intensity>
         label={t('game.intensity.label')}
@@ -198,6 +202,7 @@ export default function CreateGame() {
         onLockedPress={(frequency) => explainLock(t(`game.frequencies.${frequency}`), tierForFrequency(frequency))}
         testIDPrefix="frequency"
       />
+      {soon('frequency')}
 
       <View style={styles.last}>
         <ChoiceGroup<AdminRole>
@@ -208,6 +213,7 @@ export default function CreateGame() {
           onLockedPress={(role) => explainLock(t(`game.roles.${role}`), tierForRole(role))}
           testIDPrefix="role"
         />
+        {soon('role')}
       </View>
     </Screen>
   );

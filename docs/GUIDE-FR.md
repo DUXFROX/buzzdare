@@ -32,7 +32,7 @@ Si Claude te dit de changer de branche (nouvelle étape) : `git fetch` puis `git
 
 ## 3. La base de données (Supabase) — ✅ faite
 
-Supabase, c'est le « serveur » de l'app : les comptes, les parties, les défis, les scores. Les étapes 1 à 3 sont installées sur ton projet `snozserzutyswufdbyyo`.
+Supabase, c'est le « serveur » de l'app : les comptes, les parties, les défis, les scores. Les étapes 1 à 4 sont installées sur ton projet `snozserzutyswufdbyyo`, ainsi que la partie « base » de l'étape 5 (faite par Claude) ; il te reste à coller le fichier des défis (section 6 ter).
 
 Quand une nouvelle étape modifie la base, Claude te donne un fichier `.sql` : Supabase → **SQL Editor** → **New query** → colle tout le fichier → **Run** (si Supabase demande une confirmation, confirme). **Une seule fois par fichier.**
 
@@ -91,9 +91,21 @@ Pour tester : Réglages → **Offres et abonnement** → choisis une offre. Le T
 
 Les vrais paiements (App Store, Google Play) viendront plus tard, avec le compte Apple Developer (99 $/an) et la Google Play Console (25 $ une fois).
 
+## 6 ter. Les défis (étape 5)
+
+Les 630 défis (7 modes × 3 intensités × 30, en anglais et en français) se trouvent dans le fichier `buzzdare-etape-5-defis.sql` que Claude t'envoie.
+
+1. Télécharge le fichier, puis ouvre-le avec le Bloc-notes (clic droit → Ouvrir avec → Bloc-notes).
+2. **Ctrl+A** (tout sélectionner) puis **Ctrl+C** (copier).
+3. Supabase → menu de gauche **SQL Editor** → **New query** → clique dans la grande zone de texte → **Ctrl+V** (coller).
+4. Bouton **Run** en bas à droite (si Supabase demande une confirmation, confirme).
+5. Résultat attendu en bas : « Success. No rows returned ».
+
+Le recoller plus tard ne crée pas de doublons. Quand Claude ajoute ou corrige des défis, il te renvoie une nouvelle version du fichier, à coller de la même façon.
+
 ## 7. Tester
 
-Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats), [étape 4](milestones/04-subscriptions.md) (abonnements).
+Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats), [étape 4](milestones/04-subscriptions.md) (abonnements), [étape 5](milestones/05-content.md) (défis de tous les modes).
 
 Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « Terminer la partie » pour voir les résultats.
 
@@ -117,6 +129,7 @@ Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « T
 - **Supabase gratuit** : un projet inactif pendant une semaine est mis en pause (un clic pour le relancer).
 - **Comptes inachevés** : un compte qui n'a jamais créé son profil est supprimé automatiquement après 48 h (nettoyage de nuit). Normal si tu abandonnes une inscription en test.
 - **Notifications** : Expo Go ne reçoit plus de notifications (depuis Expo SDK 53). Pendant tes tests dans Expo Go, le défi s'affiche dès que tu ouvres l'app, et un bandeau te le rappelle. Les vraies notifications se testent avec un « development build » (section 8).
-- **Abonnements** : les options payantes se débloquent bien (modes Party, Move…), mais leurs défis n'arrivent qu'à l'étape 5. En attendant, seuls les 15 défis Chill existent : une partie Party ne recevra pas de défi. Le Test Store ne débite jamais d'argent.
+- **Abonnements** : le Test Store ne débite jamais d'argent.
+- **Défis** : un correcteur automatique refuse les mots interdits (alcool, nudité, danger, lieux publics, inconnus…), mais il ne remplace pas une relecture humaine : relis-les, surtout Extreme, avant la publication. Le Duel « complet » (les deux joueurs buzzés, points au gagnant) et l'envoi de défis par l'admin arrivent à l'étape 6 : l'app l'indique sous l'option concernée.
 - **Fin de partie** : après la fin, il reste 10 minutes pour dire si on a réussi un défi accepté juste avant, et pour confirmer ceux des autres. Un défi avec un autre joueur que personne ne confirme ne rapporte rien (c'est la règle de la spec).
 - **Tests** : la base a été testée sur un PostgreSQL local qui imite Supabase, et les écrans dans un navigateur avec un faux serveur. Ton test du 14 décembre 2026 (iPhone + navigateur) a confirmé le salon, un défi avec confirmation et les scores. Rien ne remplace d'autres tests sur de vrais téléphones (iPhone et Android).

@@ -1,5 +1,5 @@
 -- =============================================================================
--- Tests for the dare catalog: migration 20261214235000_challenge_content.sql and
+-- Tests for the dare catalog: migration 20261215001240_challenge_content.sql and
 -- supabase/seed/challenges.sql (imported twice by test-db.sh: importing again
 -- must change nothing). One transaction, rolled back.
 -- =============================================================================
