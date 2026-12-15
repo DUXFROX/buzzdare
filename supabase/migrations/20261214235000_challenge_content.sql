@@ -16,6 +16,24 @@ create unique index challenges_key on public.challenges (key);
 comment on column public.challenges.key is
   'Stable id used by the content import: <mode>-<first 10 hex characters of md5(text_en)>.';
 
+-- A dare added by hand (dashboard, tests) gets its key the same way as the import.
+create function private.challenge_default_key()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.key is null then
+    new.key := new.mode::text || '-' || left(md5(new.text_en), 10);
+  end if;
+  return new;
+end;
+$$;
+
+create trigger challenges_default_key
+  before insert on public.challenges
+  for each row execute function private.challenge_default_key();
+
 create or replace function private.send_challenge(
   p_game_id uuid,
   p_player uuid,

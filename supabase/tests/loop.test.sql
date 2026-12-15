@@ -115,7 +115,7 @@ do $$
 declare
   gid uuid := tests.get('g')::uuid;
 begin
-  perform tests.check((select count(*) from public.challenges where mode = 'chill') = 15, '15 starter Chill dares');
+  perform tests.check((select count(*) from public.challenges where mode = 'chill' and active) >= 15, 'Chill dares are there');
 
   perform tests.login('b0000000-0000-4000-8000-000000000002');
   perform tests.expect_error('select count(*) from public.challenges', 'permission denied', 'players cannot read the dare catalog');
