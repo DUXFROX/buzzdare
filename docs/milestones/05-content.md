@@ -1,5 +1,12 @@
 # Milestone 5 — dare catalog and content for every mode
 
+> **Catalog v2 (15/12/2026)**: every dare was rewritten after the user's test ("too soft, even in Extreme").
+> Same rules (no alcohol, sex or nudity, danger, illegal acts, strangers), but more edge: phone and social
+> dares (messages, stories, search history, gallery — always with a way out for private photos, and nobody
+> else browses your phone), confessions, roasts (never about looks or family), verbal flirting, gross but safe
+> food (Extreme), rules that last 10-30 minutes, duels with stakes, Couple flirtier (suggestive, never explicit).
+> The 15 starter Chill dares and the v1 catalog are switched off (kept). Paste-in file: `buzzdare-defis-v2.sql`.
+
 ## What is new
 - **630 dares**, English and French: 7 modes × 3 intensities × 30 dares.
 

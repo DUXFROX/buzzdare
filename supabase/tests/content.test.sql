@@ -48,8 +48,13 @@ begin
     end loop;
   end loop;
 
-  perform tests.check(not exists (select 1 from public.challenges where not active),
-    'nothing switched off: the 15 starter Chill dares were found again by their key');
+  -- Catalog v2 (15/12/2026) replaced every dare: only the 15 starter Chill dares of the
+  -- core-loop migration are not in the files any more, switched off (never deleted).
+  perform tests.check((select count(*) from public.challenges where not active) <= 15
+                      and not exists (select 1 from public.challenges where not active and mode <> 'chill'),
+    'only the old starter Chill dares are switched off, and they are kept');
+  perform tests.check((select count(*) from public.challenges where active) = 630,
+    'the 630 dares of the files are active');
   perform tests.check((select count(*) = count(distinct (mode, lower(text_en))) from public.challenges),
     'no English text twice in a mode');
   perform tests.check((select count(*) = count(distinct (mode, lower(text_fr))) from public.challenges),
