@@ -10,6 +10,9 @@ export const INTENSITIES: readonly (1 | 2 | 3)[] = [1, 2, 3];
 export const DURATIONS: readonly GameDuration[] = ['1h', '2h', '3h', 'full_day', 'weekend'];
 export const FREQUENCIES: readonly ChallengeFrequency[] = ['5_10', '0_30', '30_60', 'admin'];
 export const ADMIN_ROLES: readonly AdminRole[] = ['plays', 'plays_and_sends', 'controls'];
+/** Minutes before the admin can buzz the same player again (0 = no wait). */
+export const COOLDOWN_CHOICES = [0, 5, 10, 15, 30] as const;
+export const DEFAULT_COOLDOWN = 10;
 
 export type GameOptions = {
   mode: GameMode;
@@ -17,6 +20,8 @@ export type GameOptions = {
   duration: GameDuration;
   frequency: ChallengeFrequency;
   adminRole: AdminRole;
+  /** Only used when the admin both plays and buzzes (see cooldownApplies). */
+  adminCooldown: number;
 };
 
 export const DEFAULT_OPTIONS: GameOptions = {
@@ -25,6 +30,7 @@ export const DEFAULT_OPTIONS: GameOptions = {
   duration: '1h',
   frequency: '0_30',
   adminRole: 'plays',
+  adminCooldown: DEFAULT_COOLDOWN,
 };
 
 /**
@@ -76,6 +82,19 @@ export function tierForRole(role: AdminRole): PlanTier {
   return role === 'controls' ? 'premium' : 'free';
 }
 
+/**
+ * The wait before buzzing the same player again only exists when the admin plays AND
+ * buzzes players ("plays and sends", or "I decide" while playing). An admin who does
+ * not play has no limit. Same rule as private.admin_cooldown_applies.
+ */
+export function cooldownApplies(frequency: ChallengeFrequency, role: AdminRole): boolean {
+  return role !== 'controls' && (role === 'plays_and_sends' || frequency === 'admin');
+}
+/** Choosing the wait is a Standard option; the default is free. */
+export function tierForCooldown(minutes: number): PlanTier {
+  return minutes === DEFAULT_COOLDOWN ? 'free' : 'standard';
+}
+
 /** Lowest plan for a whole set of options (same rule as private.required_tier). */
 export function requiredTier(options: GameOptions): PlanTier {
   const tiers = [
@@ -84,6 +103,7 @@ export function requiredTier(options: GameOptions): PlanTier {
     tierForDuration(options.duration),
     tierForFrequency(options.frequency),
     tierForRole(options.adminRole),
+    cooldownApplies(options.frequency, options.adminRole) ? tierForCooldown(options.adminCooldown) : 'free',
   ];
   return tiers.reduce<PlanTier>((max, t) => (RANK[t] > RANK[max] ? t : max), 'free');
 }

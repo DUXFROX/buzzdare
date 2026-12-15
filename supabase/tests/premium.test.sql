@@ -172,18 +172,21 @@ begin
   perform tests.login(ben);
   perform tests.expect_error(format('select public.admin_send_challenge(%L, %L)', gid, cleo), 'NOT_GAME_ADMIN',
     'only the admin sends dares');
-  perform tests.expect_error(format('select public.set_admin_cooldown(%L, 0::smallint)', gid), 'NOT_GAME_ADMIN',
-    'only the admin sets the cooldown');
   reset role;
+  perform tests.check((select admin_cooldown_minutes from public.games where id = gid) = 10,
+    'plays and sends: 10-minute cooldown by default');
+  perform tests.check(to_regprocedure('public.set_admin_cooldown(uuid, smallint)') is null,
+    'the cooldown can no longer be changed during the game');
 
   -- Ben's dare is over: the cooldown still protects him for 10 minutes.
   update public.game_challenges set status = 'success', points = 1, resolved_at = now() where id = sent;
   perform tests.login(ana);
   perform tests.expect_error(format('select public.admin_send_challenge(%L, %L)', gid, ben), 'PLAYER_COOLDOWN',
     'chosen again too soon: cooldown');
-  perform tests.check(public.set_admin_cooldown(gid, 0::smallint) = 0, 'the admin can change the cooldown');
-  perform tests.expect_error(format('select public.set_admin_cooldown(%L, 500::smallint)', gid), 'INVALID_GAME_OPTIONS',
-    'cooldown between 0 and 120 minutes');
+  reset role;
+  -- Same game created with "no cooldown" (simulated: the option is set at creation).
+  update public.games set admin_cooldown_minutes = 0 where id = gid;
+  perform tests.login(ana);
   sent := public.admin_send_challenge(gid, ben);
   reset role;
   perform tests.check(sent is not null, 'no cooldown: the same player can be chosen again');
@@ -525,6 +528,81 @@ begin
     'revealed: the target gets "you were the target of a secret mission!" (in French for Ben)');
   perform tests.check((tests.state_as(ben, gid) -> 'to_validate' -> 0 ->> 'is_target')::boolean,
     'the target sees the mission and confirms it');
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- 6. The cooldown is a game option, chosen at creation (15/12/2026)
+-- ---------------------------------------------------------------------------
+do $$
+declare
+  ana uuid := 'e0000000-0000-4000-8000-000000000001';
+  ben uuid := 'e0000000-0000-4000-8000-000000000002';
+  cleo uuid := 'e0000000-0000-4000-8000-000000000003';
+  gid uuid;
+  sent uuid;
+  code text;
+begin
+  update public.games set status = 'finished', closed_at = now() - interval '1 hour'
+  where status in ('lobby', 'running');
+
+  -- Plays and sends, 30 minutes chosen.
+  perform tests.login(ana);
+  gid := public.create_game('party', 1::smallint, '1h', '5_10', 'plays_and_sends', 30::smallint);
+  reset role;
+  perform tests.check((select admin_cooldown_minutes from public.games where id = gid) = 30,
+    'plays and sends: the cooldown chosen at creation is kept');
+  perform tests.check((tests.state_as(ana, gid) -> 'game' ->> 'admin_cooldown_minutes')::int = 30,
+    'the app sees the chosen cooldown');
+  perform tests.login(ana);
+  perform public.cancel_game(gid);
+  perform tests.expect_error(
+    'select public.create_game(''party'', 1::smallint, ''1h'', ''5_10'', ''plays_and_sends'', 500::smallint)',
+    'INVALID_GAME_OPTIONS', 'cooldown between 0 and 120 minutes');
+
+  -- Controls everything (does not play): no limit, whatever is sent.
+  gid := public.create_game('party', 1::smallint, '1h', '5_10', 'controls', 30::smallint);
+  reset role;
+  perform tests.check((select admin_cooldown_minutes from public.games where id = gid) = 0,
+    'the admin who does not play has no cooldown');
+  code := (select g.code from public.games g where g.id = gid);
+  perform tests.login(ben); perform public.join_game(code); reset role;
+  perform tests.login(cleo); perform public.join_game(code); reset role;
+  perform tests.login(ana);
+  perform public.start_game(gid);
+  sent := public.admin_send_challenge(gid, ben);
+  reset role;
+  update public.game_challenges set status = 'success', points = 1, resolved_at = now() where id = sent;
+  perform tests.login(ana);
+  sent := public.admin_send_challenge(gid, ben);
+  reset role;
+  perform tests.check(sent is not null, 'not playing: the same player can be buzzed again at once');
+  update public.games set status = 'finished', closed_at = now() - interval '1 hour' where id = gid;
+
+  -- "Admin decides" while playing: the cooldown applies.
+  perform tests.login(ana);
+  gid := public.create_game('party', 1::smallint, '1h', 'admin', 'plays', 5::smallint);
+  reset role;
+  perform tests.check((select admin_cooldown_minutes from public.games where id = gid) = 5,
+    '"admin decides" while playing: cooldown kept');
+  update public.games set status = 'finished', closed_at = now() - interval '1 hour' where id = gid;
+
+  -- Plays only (does not send): nothing to limit.
+  perform tests.login(ana);
+  gid := public.create_game('party', 1::smallint, '1h', '5_10', 'plays', 30::smallint);
+  reset role;
+  perform tests.check((select admin_cooldown_minutes from public.games where id = gid) = 0,
+    'the admin who only plays sends nothing: no cooldown stored');
+  update public.games set status = 'finished', closed_at = now() - interval '1 hour' where id = gid;
+
+  -- Free plan: the default 10 min is fine, choosing another value needs Standard.
+  perform tests.login(cleo);
+  perform tests.expect_error(
+    'select public.create_game(''chill'', 1::smallint, ''1h'', ''5_10'', ''plays_and_sends'', 0::smallint)',
+    'PLAN_REQUIRED_STANDARD', 'free plan: choosing the cooldown needs Standard');
+  gid := public.create_game('chill', 1::smallint, '1h', '5_10', 'plays_and_sends');
+  reset role;
+  perform tests.check((select admin_cooldown_minutes from public.games where id = gid) = 10,
+    'free plan: plays and sends with the default 10 minutes');
 end $$;
 
 rollback;

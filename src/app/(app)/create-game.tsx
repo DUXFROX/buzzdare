@@ -15,6 +15,8 @@ import { createGame, getMyPlan } from '@/lib/games';
 import {
   ADMIN_ROLES,
   comingSoonNotes,
+  COOLDOWN_CHOICES,
+  cooldownApplies,
   DEFAULT_OPTIONS,
   DURATIONS,
   FREQUENCIES,
@@ -26,6 +28,7 @@ import {
   tierForDuration,
   tierForFrequency,
   tierForIntensity,
+  tierForCooldown,
   tierForMode,
   tierForRole,
 } from '@/lib/plans';
@@ -34,6 +37,7 @@ import { spacing } from '@/theme/tokens';
 import type { AdminRole, ChallengeFrequency, GameDuration, GameMode, PlanTier } from '@/types/database';
 
 type Intensity = '1' | '2' | '3';
+type Cooldown = `${(typeof COOLDOWN_CHOICES)[number]}`;
 
 /** The admin picks the options, then gets the 4-digit code in the lobby. */
 export default function CreateGame() {
@@ -113,6 +117,17 @@ export default function CreateGame() {
     badge: badgeFor(tierForRole(role)),
     locked: isLocked(tierForRole(role)),
     disabled: !isRoleAllowedForMode(role, options.mode),
+  }));
+
+  // Only when the admin both plays and buzzes players.
+  const showCooldown = cooldownApplies(options.frequency, options.adminRole);
+  const cooldownLabel = (minutes: number) =>
+    minutes === 0 ? t('game.cooldownNone') : t('game.cooldownMinutes', { count: minutes });
+  const cooldownChoices: Choice<Cooldown>[] = COOLDOWN_CHOICES.map((minutes) => ({
+    value: String(minutes) as Cooldown,
+    label: cooldownLabel(minutes),
+    badge: badgeFor(tierForCooldown(minutes)),
+    locked: isLocked(tierForCooldown(minutes)),
   }));
 
   const submit = async () => {
@@ -214,6 +229,19 @@ export default function CreateGame() {
           testIDPrefix="role"
         />
         {soon('role')}
+        {showCooldown ? (
+          <View style={styles.cooldown}>
+            <ChipGroup<Cooldown>
+              label={t('game.cooldownLabel')}
+              choices={cooldownChoices}
+              value={String(options.adminCooldown) as Cooldown}
+              onChange={(value) => update({ adminCooldown: Number(value) })}
+              onLockedPress={(value) => explainLock(cooldownLabel(Number(value)), tierForCooldown(Number(value)))}
+              testIDPrefix="cooldown"
+            />
+            <AppText variant="caption">{t('game.cooldownHint')}</AppText>
+          </View>
+        ) : null}
       </View>
     </Screen>
   );
@@ -221,4 +249,5 @@ export default function CreateGame() {
 
 const styles = StyleSheet.create({
   last: { marginBottom: spacing.lg },
+  cooldown: { marginTop: spacing.lg, gap: spacing.xs },
 });

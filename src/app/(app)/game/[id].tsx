@@ -28,7 +28,6 @@ import {
   removePlayer,
   reportChallenge,
   secondsLeft,
-  setAdminCooldown,
   setPaused,
   startGame,
   type ToValidate,
@@ -332,7 +331,6 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
                 if (done) setNotice(t('admin.sent', { pseudo: player.pseudo }));
                 return done;
               }}
-              onCooldown={(minutes) => void run(() => setAdminCooldown(game.id, minutes))}
             />
           ) : null}
           {notice ? <Banner tone="info" message={notice} testID="admin-sent" /> : null}

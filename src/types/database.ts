@@ -134,6 +134,7 @@ export type Database = {
           p_duration: GameDuration;
           p_frequency: ChallengeFrequency;
           p_admin_role: AdminRole;
+          p_admin_cooldown?: number;
         };
         Returns: string;
       };
@@ -154,7 +155,6 @@ export type Database = {
       unregister_push_token: { Args: { p_token: string }; Returns: undefined };
       // Milestone 6
       set_paused: { Args: { p_game_id: string; p_paused: boolean }; Returns: string };
-      set_admin_cooldown: { Args: { p_game_id: string; p_minutes: number }; Returns: number };
       admin_send_challenge: { Args: { p_game_id: string; p_player: string; p_text?: string }; Returns: string };
     };
     Enums: {

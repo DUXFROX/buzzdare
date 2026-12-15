@@ -109,8 +109,11 @@ connecté à Claude par le connecteur Supabase.
 - [x] App : panneau de l'admin (`src/components/admin-panel.tsx`), pause/reprise, carte de duel, mission secrète (cible + indice, révélation), défis « écrits par l'admin », joueurs en pause dans les scores, notes « Bientôt » supprimées, notifications de confirmation qui ouvrent la partie, textes en/fr.
 - [x] Vérifications : base 425 tests OK (dont 86 nouveaux, et le fichier à coller testé tel quel), Jest 49, `tsc` + `expo lint`, parcours web 59/59 + captures regardées.
 
+- [x] **Changement demandé par l'utilisateur (15/12/2026)** : le délai avant de rebuzzer le même joueur ne se règle plus pendant la partie. C'est une option de l'écran « Créer une partie », affichée seulement quand l'admin joue ET buzze (« Je joue et j'envoie des défis en plus », ou « C'est moi qui décide » en jouant) ; 10 min par défaut (gratuit), les autres valeurs (aucun, 5, 15, 30) demandent Standard. L'admin qui ne joue pas n'a aucune limite. Migration `20261215130000_admin_cooldown_at_creation` (`set_admin_cooldown` supprimée, `create_game` reçoit `p_admin_cooldown`, `private.admin_cooldown_applies`). Base 433 tests OK, Jest 50, `tsc` + `expo lint`, parcours web 61/61.
+
 ### Étape 6 — reste à faire
 - [x] `buzzdare-etape-6.sql` collé par l'utilisateur (vérifié en ligne).
+- [ ] Migration `20261215130000_admin_cooldown_at_creation` à installer en ligne (fichier `buzzdare-etape-6-delai.sql`).
 - [ ] Test de l'utilisateur sur téléphone (checklist `docs/milestones/06-premium.md`) et feu vert → fusion sur `main`, puis étape 7.
 
 ## Décisions prises (et pourquoi)

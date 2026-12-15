@@ -14,8 +14,10 @@
   dares are checked by the server before they are sent (same rules as the catalog: no alcohol, nudity or sexual
   words, danger, public places, strangers; no links, e-mail addresses, phone numbers or insults; kisses and hugs in
   Couple mode only) and always need a confirmation (by the admin or a witness).
-  **Cooldown**: a chosen player cannot be chosen again for a few minutes (none, 5, 10, 15 or 30; default 10),
-  changed by the admin in the panel at any time. The panel shows who is ready, busy, paused or waiting.
+  **Cooldown** (changed 15/12/2026 at the user's request): chosen on the "Create a game" screen, only when the
+  admin plays AND buzzes ("I play and send extra dares", or "I decide" while playing): none, 5, 10, 15 or 30 min,
+  default 10 (free), other values need Standard. It can no longer be changed during the game. An admin who does
+  not play ("I run the game") has no limit at all. The panel shows who is ready, busy, paused or waiting.
 - **Duel**: both players get the duel and are both buzzed. If one declines, lets it expire, plays the joker or
   pauses, the duel is off for both (no point). Once played, each taps "I won" or "I lost"; when both have answered:
   winner 1 point, loser 0.5; if they disagree, 0.5 each. Witnesses cannot settle a duel.
@@ -43,7 +45,10 @@ With the Supabase CLI: `npx supabase db push`.
       → the player gets a dare; the button shows "Has a dare"; after the dare, "Again in m:ss" (cooldown).
 - [ ] "Write a dare" with a forbidden word (e.g. "bière"): clear refusal, the text stays; a normal text → sent; the
       player sees "Written by the admin"; after "Done", the admin confirms it.
-- [ ] Cooldown chips: "None" lets you buzz the same player again right away.
+- [ ] Create a game: the "Wait before buzzing the same player again" choice appears only with "I play and send
+      extra dares" (or "I decide" while playing). With "None", the same player can be buzzed again right away;
+      with 10 min, the button shows "Again in m:ss". No cooldown setting in the game itself.
+- [ ] "I run the game (I don't play)": the same player can be buzzed again as soon as their dare is over.
 - [ ] Role **"I run the game (I don't play)"**: the admin gets no dare, has the panel and can write dares.
 - [ ] **Duel**, 2 players: both get the duel; both accept; "I won" on one phone, "I lost" on the other → 1 and 0.5
       points. Decline on one phone → the duel disappears on the other.

@@ -5,10 +5,9 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/avatar';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { ChipGroup } from '@/components/ui/chip-group';
 import { ActionSheet, Banner } from '@/components/ui/feedback';
 import { TextField } from '@/components/ui/text-field';
-import { COOLDOWN_CHOICES, type LobbyGame, type LobbyPlayer, secondsLeft, WRITTEN_DARE_MAX } from '@/lib/games';
+import { type LobbyGame, type LobbyPlayer, secondsLeft, WRITTEN_DARE_MAX } from '@/lib/games';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 type AdminPanelProps = {
@@ -21,10 +20,7 @@ type AdminPanelProps = {
   error: string | null;
   /** Sends a surprise dare (no text) or a written one; true when it went through. */
   onSend: (player: LobbyPlayer, text?: string) => Promise<boolean>;
-  onCooldown: (minutes: number) => void;
 };
-
-type CooldownValue = `${(typeof COOLDOWN_CHOICES)[number]}`;
 
 function formatWait(total: number): string {
   const minutes = Math.floor(total / 60);
@@ -34,9 +30,11 @@ function formatWait(total: number): string {
 /**
  * The admin's tools when they send dares ("I decide", or the roles that send):
  * buzz a chosen player with a surprise dare or, when allowed, a dare they write.
+ * The wait before buzzing the same player again is chosen when the game is created
+ * (only when the admin plays too); here it only shows as "again in m:ss".
  * The server checks everything again (who may send, cooldown, the text).
  */
-export function AdminPanel({ game, players, me, clockOffsetMs, busy, error, onSend, onCooldown }: AdminPanelProps) {
+export function AdminPanel({ game, players, me, clockOffsetMs, busy, error, onSend }: AdminPanelProps) {
   const { t } = useTranslation();
   const [choosing, setChoosing] = useState<LobbyPlayer | null>(null);
   const [writing, setWriting] = useState<LobbyPlayer | null>(null);
@@ -63,11 +61,6 @@ export function AdminPanel({ game, players, me, clockOffsetMs, busy, error, onSe
       setText('');
     }
   };
-
-  const cooldownChoices = COOLDOWN_CHOICES.map((minutes) => ({
-    value: String(minutes) as CooldownValue,
-    label: minutes === 0 ? t('admin.cooldownNone') : t('admin.cooldownMinutes', { count: minutes }),
-  }));
 
   return (
     <View style={styles.panel} testID="admin-panel">
@@ -104,14 +97,6 @@ export function AdminPanel({ game, players, me, clockOffsetMs, busy, error, onSe
           </View>
         );
       })}
-
-      <ChipGroup<CooldownValue>
-        label={t('admin.cooldownLabel')}
-        choices={cooldownChoices}
-        value={String(game.adminCooldownMinutes) as CooldownValue}
-        onChange={(value) => onCooldown(Number(value))}
-        testIDPrefix="admin-cooldown"
-      />
 
       <ActionSheet
         visible={choosing !== null}

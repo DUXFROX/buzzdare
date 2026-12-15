@@ -114,7 +114,6 @@ def game_rpc(route, url, state):
     elif name == 'admin_send_challenge':
         if 'bière' in (body.get('p_text') or ''): fail('DARE_TEXT_NOT_ALLOWED'); return
         g.setdefault('busy', set()).add(body.get('p_player')); ok('c9')
-    elif name == 'set_admin_cooldown': g['cooldown'] = body.get('p_minutes'); ok(body.get('p_minutes'))
     elif name == 'report_challenge':
         scores[g['me']] = scores.get(g['me'], 0) + (1 if body.get('p_done') else 0.5)
         g['dare'] = None
@@ -205,10 +204,17 @@ with sync_playwright() as p:
     tid(page, 'home-create').click(); page.wait_for_timeout(1200)
     tid(page, 'mode-party').click(); page.wait_for_timeout(300)
     check('free plan: Party is locked and explained', tid(page, 'create-info').count() == 1)
+    check('the cooldown is hidden while the admin only plays', tid(page, 'cooldown-10').count() == 0)
+    tid(page, 'role-plays_and_sends').click(); page.wait_for_timeout(400)
+    check('plays and sends: the cooldown option shows, default free, others Standard',
+          tid(page, 'cooldown-10').count() == 1 and 'Standard' in (tid(page, 'cooldown-0').get_attribute('aria-label') or '')
+          and 'Standard' not in (tid(page, 'cooldown-10').get_attribute('aria-label') or ''))
+    page.screenshot(path='/tmp/e2e-create-cooldown.png', full_page=True)
+    tid(page, 'role-plays').click(); page.wait_for_timeout(400)
     page.screenshot(path='/tmp/e2e-create.png')
     tid(page, 'create-submit').click(); page.wait_for_timeout(2000)
     create = next((b for n, b in state['calls'] if n == 'create_game'), {})
-    check('create_game gets the free options', create == {'p_mode': 'chill', 'p_intensity': 1, 'p_duration': '1h', 'p_frequency': '0_30', 'p_admin_role': 'plays'}, json.dumps(create))
+    check('create_game gets the free options', create == {'p_mode': 'chill', 'p_intensity': 1, 'p_duration': '1h', 'p_frequency': '0_30', 'p_admin_role': 'plays', 'p_admin_cooldown': 0}, json.dumps(create))
     check('lobby shows the code', page.url.endswith('/game/g1') and '0420' in tid(page, 'lobby-code').inner_text(), page.url)
     check('start is disabled alone', tid(page, 'lobby-start').get_attribute('aria-disabled') == 'true')
     game['players'].append(('u-bob', 'Bob'))
@@ -364,8 +370,7 @@ with sync_playwright() as p:
     tid(page, 'sheet-surprise').click(); page.wait_for_timeout(1500)
     sends = [b for n, b in state['calls'] if n == 'admin_send_challenge']
     check('surprise dare: no text sent', sends[-1] == {'p_game_id': 'g5', 'p_player': 'u3'}, str(sends[-1:]))
-    tid(page, 'admin-cooldown-0').click(); page.wait_for_timeout(1200)
-    check('cooldown changed by the admin', ('set_admin_cooldown', {'p_game_id': 'g5', 'p_minutes': 0}) in state['calls'])
+    check('no cooldown setting during the game', tid(page, 'admin-cooldown-0').count() == 0)
     page.screenshot(path='/tmp/e2e-admin-panel.png', full_page=True)
     tid(page, 'pause').click(); page.wait_for_timeout(1500)
     check('pause: the break card and its resume button', tid(page, 'paused-card').count() == 1 and tid(page, 'resume').count() == 1)

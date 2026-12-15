@@ -16,7 +16,7 @@ import type {
   PlanTier,
 } from '@/types/database';
 
-import type { GameOptions } from './plans';
+import { cooldownApplies, type GameOptions } from './plans';
 
 export type LobbyPlayer = {
   userId: string;
@@ -303,6 +303,8 @@ export async function createGame(options: GameOptions): Promise<string> {
     p_duration: options.duration,
     p_frequency: options.frequency,
     p_admin_role: options.adminRole,
+    // Ignored by the server when the admin does not both play and buzz.
+    p_admin_cooldown: cooldownApplies(options.frequency, options.adminRole) ? options.adminCooldown : 0,
   });
   if (error) throw error;
   if (typeof data !== 'string') throw new UnexpectedAnswerError('game id');
@@ -360,15 +362,6 @@ export async function adminSendChallenge(gameId: string, playerId: string, text?
   const { error } = await supabase.rpc('admin_send_challenge', args);
   if (error) throw error;
 }
-
-/** Admin: minutes before the same player can be chosen again. */
-export async function setAdminCooldown(gameId: string, minutes: number): Promise<void> {
-  const { error } = await supabase.rpc('set_admin_cooldown', { p_game_id: gameId, p_minutes: minutes });
-  if (error) throw error;
-}
-
-/** The choices offered for the cooldown, in minutes. */
-export const COOLDOWN_CHOICES = [0, 5, 10, 15, 30] as const;
 
 /** Longest text the admin can write (the server checks it too). */
 export const WRITTEN_DARE_MAX = 200;

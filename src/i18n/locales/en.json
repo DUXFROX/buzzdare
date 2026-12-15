@@ -345,6 +345,10 @@
     "durationLabel": "Duration",
     "frequencyLabel": "Dare frequency",
     "roleLabel": "Your role",
+    "cooldownLabel": "Wait before buzzing the same player again",
+    "cooldownHint": "Since you play too, this gives the others a breather. When you don't play, you buzz anyone, any time.",
+    "cooldownNone": "None",
+    "cooldownMinutes": "{{count}} min",
     "intensityShort": "Intensity {{value}}"
   },
   "create": {
@@ -542,9 +546,6 @@
     "writePlaceholder": "e.g. Imitate a penguin for 20 seconds.",
     "writeHint": "No alcohol, nudity, danger, links or insults. Checked before it is sent.",
     "send": "Send",
-    "sent": "Dare sent to {{pseudo}}!",
-    "cooldownLabel": "Wait before buzzing the same player again",
-    "cooldownNone": "None",
-    "cooldownMinutes": "{{count}} min"
+    "sent": "Dare sent to {{pseudo}}!"
   }
 }

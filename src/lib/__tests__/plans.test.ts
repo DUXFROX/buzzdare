@@ -1,5 +1,6 @@
 import {
   comingSoonNotes,
+  cooldownApplies,
   DEFAULT_OPTIONS,
   isRoleAllowedForMode,
   isTierEnough,
@@ -55,5 +56,16 @@ describe('plans (mirror of private.required_tier / private.max_players)', () => 
     expect(comingSoonNotes({ ...DEFAULT_OPTIONS, mode: 'couple', frequency: 'admin' })).toEqual([]);
     expect(comingSoonNotes({ ...DEFAULT_OPTIONS, adminRole: 'controls' })).toEqual([]);
     expect(comingSoonNotes({ ...DEFAULT_OPTIONS, adminRole: 'plays_and_sends' })).toEqual([]);
+  });
+
+  it('the cooldown exists only when the admin plays and buzzes (Standard to change it)', () => {
+    expect(cooldownApplies('0_30', 'plays')).toBe(false);
+    expect(cooldownApplies('0_30', 'plays_and_sends')).toBe(true);
+    expect(cooldownApplies('admin', 'plays')).toBe(true);
+    expect(cooldownApplies('admin', 'controls')).toBe(false);
+    const sends = { ...DEFAULT_OPTIONS, adminRole: 'plays_and_sends' as const };
+    expect(requiredTier(sends)).toBe('free');
+    expect(requiredTier({ ...sends, adminCooldown: 0 })).toBe('standard');
+    expect(requiredTier({ ...DEFAULT_OPTIONS, adminCooldown: 0 })).toBe('free');
   });
 });

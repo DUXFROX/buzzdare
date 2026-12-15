@@ -345,6 +345,10 @@
     "durationLabel": "Durée",
     "frequencyLabel": "Fréquence des défis",
     "roleLabel": "Ton rôle",
+    "cooldownLabel": "Délai avant de rebuzzer le même joueur",
+    "cooldownHint": "Comme tu joues aussi, ça laisse souffler les autres. Sans jouer, tu buzzes qui tu veux, quand tu veux.",
+    "cooldownNone": "Aucun",
+    "cooldownMinutes": "{{count}} min",
     "intensityShort": "Intensité {{value}}"
   },
   "create": {
@@ -542,9 +546,6 @@
     "writePlaceholder": "Ex. : Imite un pingouin pendant 20 secondes.",
     "writeHint": "Pas d'alcool, de nudité, de danger, de liens ni d'insultes. Vérifié avant l'envoi.",
     "send": "Envoyer",
-    "sent": "Défi envoyé à {{pseudo}} !",
-    "cooldownLabel": "Délai avant de rebuzzer le même joueur",
-    "cooldownNone": "Aucun",
-    "cooldownMinutes": "{{count}} min"
+    "sent": "Défi envoyé à {{pseudo}} !"
   }
 }
