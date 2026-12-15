@@ -307,10 +307,6 @@
       "Contact : {{email}}."
     ]
   },
-  "language": {
-    "en": "English",
-    "fr": "Français"
-  },
   "game": {
     "modes": {
       "chill": {
@@ -386,7 +382,7 @@
     "submit": "Créer la partie",
     "freePlan": "Offre gratuite : mode Chill, intensité 1, 1 h, jusqu'à 4 participants. Les options avec un cadenas arrivent avec les abonnements.",
     "paidPlan": "Ton abonnement : {{tier}}",
-    "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt.",
+    "locked": "« {{option}} » demande l'abonnement {{tier}}.",
     "seePlans": "Voir les offres",
     "soon": {
       "mode": {}
@@ -527,11 +523,7 @@
     "choose": "Choisir {{tier}}",
     "included": "Inclus dans ton offre {{tier}}",
     "features": {
-      "free": [
-        "Mode Chill, intensité 1",
-        "Jusqu'à 4 joueurs",
-        "Parties d'1 heure"
-      ],
+      "free": ["Mode Chill, intensité 1", "Jusqu'à 4 joueurs", "Parties d'1 heure"],
       "standard": [
         "Modes Party, Move, Sneaky et Duel",
         "Intensité 1 à 3",

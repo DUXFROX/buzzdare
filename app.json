@@ -35,7 +35,12 @@
     },
     "locales": {
       "en": "./src/i18n/native/en.json",
-      "fr": "./src/i18n/native/fr.json"
+      "fr": "./src/i18n/native/fr.json",
+      "de": "./src/i18n/native/de.json",
+      "es": "./src/i18n/native/es.json",
+      "it": "./src/i18n/native/it.json",
+      "nl": "./src/i18n/native/nl.json",
+      "pt": "./src/i18n/native/pt.json"
     },
     "plugins": [
       "expo-router",
@@ -47,7 +52,12 @@
           "imageWidth": 180
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "fr", "de", "es", "it", "nl", "pt"]
+        }
+      ],
       "expo-apple-authentication",
       "expo-web-browser",
       [

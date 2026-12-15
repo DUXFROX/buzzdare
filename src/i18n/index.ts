@@ -4,20 +4,24 @@ import { initReactI18next } from 'react-i18next';
 
 import type { LanguagePreference } from '@/lib/local-flags';
 
+import { type AppLanguage, isAppLanguage, SUPPORTED_LANGUAGES } from './languages';
+import de from './locales/de.json';
 import en from './locales/en.json';
+import es from './locales/es.json';
 import fr from './locales/fr.json';
+import it from './locales/it.json';
+import nl from './locales/nl.json';
+import pt from './locales/pt.json';
 
-/**
- * Translations. English is the reference language; French is complete too.
- * To add a language: create locales/<code>.json with the same keys, add it below,
- * and add the code to the language choices in Settings.
- */
-export const SUPPORTED_LANGUAGES = ['en', 'fr'] as const;
-export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+export { type AppLanguage, SUPPORTED_LANGUAGES };
 
 export function deviceLanguage(): AppLanguage {
-  const code = getLocales()[0]?.languageCode ?? 'en';
-  return (SUPPORTED_LANGUAGES as readonly string[]).includes(code) ? (code as AppLanguage) : 'en';
+  // The first of the phone's languages that the app speaks (a Belgian phone set to
+  // "Nederlands, Français" gets Dutch), else English.
+  for (const locale of getLocales()) {
+    if (isAppLanguage(locale.languageCode)) return locale.languageCode;
+  }
+  return 'en';
 }
 
 export function resolveLanguage(preference: LanguagePreference): AppLanguage {
@@ -26,7 +30,15 @@ export function resolveLanguage(preference: LanguagePreference): AppLanguage {
 
 // eslint-disable-next-line import/no-named-as-default-member
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, fr: { translation: fr } },
+  resources: {
+    en: { translation: en },
+    fr: { translation: fr },
+    de: { translation: de },
+    es: { translation: es },
+    it: { translation: it },
+    nl: { translation: nl },
+    pt: { translation: pt },
+  },
   lng: deviceLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },

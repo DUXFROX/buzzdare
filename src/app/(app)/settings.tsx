@@ -13,6 +13,7 @@ import { Screen } from '@/components/ui/screen';
 import { TopBar } from '@/components/ui/top-bar';
 import { config } from '@/lib/config';
 import { errorKey } from '@/lib/errors';
+import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from '@/i18n/languages';
 import type { LanguagePreference } from '@/lib/local-flags';
 import { useAuth } from '@/providers/auth-provider';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -108,8 +109,7 @@ export default function Settings() {
             testIDPrefix="language"
             choices={[
               { value: 'system', label: t('settings.languageSystem') },
-              { value: 'en', label: t('language.en') },
-              { value: 'fr', label: t('language.fr') },
+              ...SUPPORTED_LANGUAGES.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] })),
             ]}
           />
         </View>

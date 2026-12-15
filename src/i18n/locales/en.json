@@ -307,10 +307,6 @@
       "Contact: {{email}}."
     ]
   },
-  "language": {
-    "en": "English",
-    "fr": "Français"
-  },
   "game": {
     "modes": {
       "chill": {
@@ -386,7 +382,7 @@
     "submit": "Create the game",
     "freePlan": "Free plan: Chill mode, intensity 1, 1 hour, up to 4 participants. Options with a lock come with the subscriptions.",
     "paidPlan": "Your plan: {{tier}}",
-    "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon.",
+    "locked": "\"{{option}}\" needs the {{tier}} plan.",
     "seePlans": "See plans",
     "soon": {
       "mode": {}
@@ -527,11 +523,7 @@
     "choose": "Choose {{tier}}",
     "included": "Included in your {{tier}} plan",
     "features": {
-      "free": [
-        "Chill mode, intensity 1",
-        "Up to 4 players",
-        "1-hour games"
-      ],
+      "free": ["Chill mode, intensity 1", "Up to 4 players", "1-hour games"],
       "standard": [
         "Party, Move, Sneaky and Duel modes",
         "Intensity 1 to 3",
