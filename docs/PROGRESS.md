@@ -6,7 +6,8 @@
 ## Où on en est
 
 **Étapes 1 à 5 : faites, validées par l'utilisateur (14-15/12/2026) et fusionnées sur `main`.**
-**Étape 6 — options Premium** (journée/week-end, pause, rôles de l'admin, Sneaky, Duel, Couple, Extreme) : faite sur la branche `step-6-premium` (partie de `main`), **en attente du test et du feu vert de l'utilisateur**. Migration installée en ligne par l'utilisateur (`buzzdare-etape-6.sql` collé le 15/12/2026 ; vérifié : historique `20261215020000`, contrôle des textes, déclencheur des duels, droits, horloge).
+**Étape 6 — options Premium** (journée/week-end, pause, rôles de l'admin, Sneaky, Duel, Couple, Extreme) : **feu vert de l'utilisateur le 15/12/2026 (« passe à l'étape 7 »), fusionnée sur `main`**.
+**Étape 7 — sécurité, finitions, préparation des stores** : en cours sur la branche `step-7-safety`. Migration installée en ligne par l'utilisateur (`buzzdare-etape-6.sql` collé le 15/12/2026 ; vérifié : historique `20261215020000`, contrôle des textes, déclencheur des duels, droits, horloge).
 
 Comment l'utilisateur lance l'app (Windows) : `docs/GUIDE-FR.md` section 6 — Invite de commandes, `cd /d %USERPROFILE%\buzzdare && npx expo start`,
 Expo Go connecté au compte `duxfrot` (le PC aussi : `npx expo login`, fait), 2ᵉ joueur dans le navigateur sur `localhost:8081`.
@@ -114,7 +115,7 @@ connecté à Claude par le connecteur Supabase.
 ### Étape 6 — reste à faire
 - [x] `buzzdare-etape-6.sql` collé par l'utilisateur (vérifié en ligne).
 - [ ] Migration `20261215130000_admin_cooldown_at_creation` à installer en ligne (fichier `buzzdare-etape-6-delai.sql`).
-- [ ] Test de l'utilisateur sur téléphone (checklist `docs/milestones/06-premium.md`) et feu vert → fusion sur `main`, puis étape 7.
+- [x] Feu vert de l'utilisateur (15/12/2026) → fusion sur `main`.
 
 ## Décisions prises (et pourquoi)
 
