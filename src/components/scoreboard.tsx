@@ -48,6 +48,7 @@ export function Scoreboard({ players, me, shared, final }: ScoreboardProps) {
             <AppText numberOfLines={1} style={styles.name}>
               {player.pseudo}
               {player.userId === me ? <AppText variant="muted">{` (${t('lobby.you')})`}</AppText> : null}
+              {player.paused ? <AppText variant="muted">{` · ${t('admin.paused')}`}</AppText> : null}
             </AppText>
             <AppText style={styles.score} testID={`score-${player.pseudo}`}>
               {t('play.points', {

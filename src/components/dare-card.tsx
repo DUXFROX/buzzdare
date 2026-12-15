@@ -7,9 +7,12 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { type MyChallenge, secondsLeft } from '@/lib/games';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import type { GameMode } from '@/types/database';
 
 type DareCardProps = {
   dare: MyChallenge | null;
+  /** The game's mode: secret missions (Sneaky) and duels read differently. */
+  mode: GameMode;
   clockOffsetMs: number;
   jokerAvailable: boolean;
   busy: boolean;
@@ -39,6 +42,7 @@ function formatSeconds(total: number): string {
 /** The player's dare: waiting, buzzed, revealed (60 s), accepted, waiting for a confirmation. */
 export function DareCard({
   dare,
+  mode,
   clockOffsetMs,
   jokerAvailable,
   busy,
@@ -73,6 +77,12 @@ export function DareCard({
         <AppText variant="title" center>
           {t('play.buzzed')}
         </AppText>
+        {dare.duel ? (
+          <AppText variant="heading" center style={styles.partner} testID="dare-duel-buzz">
+            {t('play.duelBuzz')}
+          </AppText>
+        ) : null}
+        {dare.fromAdmin ? <AppText variant="label">{t('play.fromAdmin')}</AppText> : null}
         <Button testID="dare-open" title={t('play.open')} icon="eye" loading={busy} onPress={onOpen} />
         <AppText variant="caption" center>
           {t('play.openWithin', { time: formatSeconds(left) })}
@@ -86,11 +96,26 @@ export function DareCard({
       {dare.text ?? ''}
     </AppText>
   );
+  const secret = mode === 'sneaky' && dare.target !== null && !dare.duel;
   const partner = dare.target ? (
-    <AppText variant="label" style={styles.partner}>
-      {t('play.withPlayer', { pseudo: dare.target.pseudo })}
+    <AppText variant="label" style={styles.partner} testID="dare-partner">
+      {dare.duel
+        ? t('play.duelAgainst', { pseudo: dare.target.pseudo })
+        : secret
+          ? t('play.secretTarget', { pseudo: dare.target.pseudo })
+          : t('play.withPlayer', { pseudo: dare.target.pseudo })}
+    </AppText>
+  ) : dare.written ? (
+    <AppText variant="label" style={styles.partner} testID="dare-written">
+      {t('play.written')}
     </AppText>
   ) : null;
+  const secretHint =
+    secret && dare.target ? (
+      <AppText variant="muted" center>
+        {t('play.secretHint', { pseudo: dare.target.pseudo })}
+      </AppText>
+    ) : null;
 
   if (dare.status === 'opened') {
     const left = secondsLeft(dare.answerDeadline, clockOffsetMs, now);
@@ -99,6 +124,7 @@ export function DareCard({
       <View style={[styles.card, styles.buzz]} testID="dare-opened">
         {partner}
         {text}
+        {secretHint}
         <AppText testID="dare-timer" style={[styles.timer, left <= 10 && styles.timerUrgent]}>
           {over ? t('play.timeUp') : t('play.timeLeft', { seconds: left })}
         </AppText>
@@ -132,6 +158,48 @@ export function DareCard({
     );
   }
 
+  if (dare.status === 'accepted' && dare.duel && dare.target) {
+    // Duel: both players say who won; the opponent must have accepted the duel first.
+    const ready = dare.duel.opponentStatus === 'accepted' || dare.duel.opponentStatus === 'awaiting_validation';
+    return (
+      <View style={styles.card} testID="dare-duel">
+        {partner}
+        {text}
+        <AppText variant="heading" center>
+          {t('play.duelWho')}
+        </AppText>
+        {dare.duel.opponentAnswered ? (
+          <AppText variant="muted" center>
+            {t('play.duelOpponentAnswered', { pseudo: dare.target.pseudo })}
+          </AppText>
+        ) : null}
+        {!ready ? (
+          <AppText variant="muted" center testID="dare-duel-wait">
+            {t('play.duelWaitOpponent', { pseudo: dare.target.pseudo })}
+          </AppText>
+        ) : null}
+        <Button
+          testID="dare-duel-won"
+          title={t('play.duelWon')}
+          icon="trophy"
+          disabled={!ready}
+          loading={busy}
+          onPress={() => onReport(true)}
+        />
+        <Button
+          testID="dare-duel-lost"
+          title={t('play.duelLost')}
+          variant="secondary"
+          disabled={!ready || busy}
+          onPress={() => onReport(false)}
+        />
+        <AppText variant="caption" center>
+          {t('play.duelRules')}
+        </AppText>
+      </View>
+    );
+  }
+
   if (dare.status === 'accepted') {
     return (
       <View style={styles.card} testID="dare-accepted">
@@ -157,9 +225,24 @@ export function DareCard({
     <View style={styles.card} testID="dare-awaiting">
       {partner}
       {text}
-      <AppText variant="muted" center>
-        {dare.target ? t('play.waitingConfirmation', { pseudo: dare.target.pseudo }) : t('play.waitingConfirmationAny')}
-      </AppText>
+      {dare.duel && dare.target ? (
+        <>
+          <AppText variant="heading" center>
+            {dare.duel.myClaim ? t('play.duelYouSaidWon') : t('play.duelYouSaidLost')}
+          </AppText>
+          <AppText variant="muted" center>
+            {t('play.duelWaitingAnswer', { pseudo: dare.target.pseudo })}
+          </AppText>
+        </>
+      ) : (
+        <AppText variant="muted" center>
+          {dare.target
+            ? t('play.waitingConfirmation', { pseudo: dare.target.pseudo })
+            : dare.written
+              ? t('play.waitingConfirmationAdmin')
+              : t('play.waitingConfirmationAny')}
+        </AppText>
+      )}
     </View>
   );
 }

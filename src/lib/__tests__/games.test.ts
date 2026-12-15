@@ -173,7 +173,12 @@ describe('games helpers', () => {
       { id: 'c9', performer: 'Alice', text: 'Compliment Bob', isTarget: true, written: false },
     ]);
     // Older servers (before milestone 6): safe defaults.
-    expect(state.game).toMatchObject({ canPause: false, adminCanSend: false, adminCanWrite: false, adminCooldownMinutes: 10 });
+    expect(state.game).toMatchObject({
+      canPause: false,
+      adminCanSend: false,
+      adminCanWrite: false,
+      adminCooldownMinutes: 10,
+    });
     expect(state.myChallenge).toMatchObject({ written: false, fromAdmin: false, duel: null });
     expect(state.players[0]).toMatchObject({ paused: false, busy: null, availableAt: null });
   });
@@ -241,7 +246,12 @@ describe('games helpers', () => {
       },
       to_validate: [{ id: 'c4', performer: 'Ann', text: 'Mime a movie', is_target: false, written: true }],
     });
-    expect(state.game).toMatchObject({ canPause: true, adminCanSend: true, adminCanWrite: false, adminCooldownMinutes: 15 });
+    expect(state.game).toMatchObject({
+      canPause: true,
+      adminCanSend: true,
+      adminCanWrite: false,
+      adminCooldownMinutes: 15,
+    });
     expect(state.players[0]).toMatchObject({ paused: true, busy: false, availableAt: '2026-12-14T15:35:00Z' });
     expect(state.myChallenge?.fromAdmin).toBe(true);
     expect(state.myChallenge?.duel).toEqual({ opponentStatus: 'accepted', myClaim: true, opponentAnswered: false });
@@ -262,7 +272,9 @@ describe('games helpers', () => {
 
   it('reads the plan (older servers send only the tier)', () => {
     expect(parseMyPlan({ tier: 'free', max_players: 4 })).toEqual({ tier: 'free', source: null, expiresAt: null });
-    expect(parseMyPlan({ tier: 'premium', max_players: 10, source: 'revenuecat', expires_at: '2027-01-14T10:00:00+00:00' })).toEqual({
+    expect(
+      parseMyPlan({ tier: 'premium', max_players: 10, source: 'revenuecat', expires_at: '2027-01-14T10:00:00+00:00' }),
+    ).toEqual({
       tier: 'premium',
       source: 'revenuecat',
       expiresAt: '2027-01-14T10:00:00+00:00',

@@ -34,13 +34,12 @@ export const DEFAULT_OPTIONS: GameOptions = {
  */
 export const COMING_SOON = {
   /**
-   * Every mode has dares (milestone 5). Duel still plays like a dare with another
-   * player: both players notified and the winner scoring arrive in milestone 6.
+   * Options that can be chosen but are not fully ready yet get a note under them
+   * (i18n keys under create.soon). Milestone 6 delivered the last ones: empty for now.
    */
-  modes: new Set<GameMode>(['duel']),
-  /** The admin sending dares themselves (milestone 6). */
-  frequencies: new Set<ChallengeFrequency>(['admin']),
-  roles: new Set<AdminRole>(['plays_and_sends', 'controls']),
+  modes: new Set<GameMode>(),
+  frequencies: new Set<ChallengeFrequency>(),
+  roles: new Set<AdminRole>(),
 };
 
 /** Notes for the chosen options that are not ready yet (i18n keys under create.soon). */

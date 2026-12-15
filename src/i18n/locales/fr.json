@@ -70,7 +70,21 @@
       "JOKER_ALREADY_USED": "Tu as déjà utilisé ton joker dans cette partie.",
       "NO_OTHER_CHALLENGE": "Pas d'autre défi disponible pour l'instant : ton joker est gardé.",
       "CANNOT_VALIDATE_OWN": "C'est quelqu'un d'autre qui doit confirmer ton défi.",
-      "INVALID_PUSH_TOKEN": "Les notifications n'ont pas pu être activées sur ce téléphone."
+      "INVALID_PUSH_TOKEN": "Les notifications n'ont pas pu être activées sur ce téléphone.",
+      "PLAYER_NOT_PLAYING": "Ce joueur ne joue pas dans cette partie.",
+      "NOT_PLAYING": "Tu ne joues pas dans cette partie.",
+      "PAUSE_NOT_AVAILABLE": "La pause existe seulement pour les parties « journée » et « week-end ».",
+      "ADMIN_CANNOT_SEND": "Avec ces options, c'est le jeu qui envoie les défis.",
+      "ADMIN_CANNOT_WRITE": "Écrire des défis demande la fréquence « C'est moi qui décide » ou le rôle « Je mène le jeu (sans jouer) ».",
+      "PLAYER_PAUSED": "Ce joueur est en pause.",
+      "PLAYER_BUSY": "Ce joueur a déjà un défi. Réessaie dans un moment.",
+      "PLAYER_COOLDOWN": "Tu as buzzé ce joueur il y a peu : attends un peu.",
+      "NO_DARE_AVAILABLE": "Aucun défi ne convient pour l'instant (pour un duel, il faut un adversaire libre).",
+      "CANNOT_WRITE_FOR_SELF": "Écris des défis pour les autres, pas pour toi.",
+      "DARE_TEXT_TOO_SHORT": "Ton défi est trop court (5 caractères minimum).",
+      "DARE_TEXT_TOO_LONG": "Ton défi est trop long (200 caractères maximum).",
+      "DARE_TEXT_NOT_ALLOWED": "Ce défi ne peut pas être envoyé : pas d'alcool, de nudité, de danger, de lieux publics, d'inconnus, de liens, de numéros ni d'insultes (bisous et câlins : mode Couple seulement).",
+      "DUEL_SETTLED_BY_PLAYERS": "Un duel se règle entre ses deux joueurs."
     }
   },
   "welcome": {
@@ -341,11 +355,7 @@
     "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt.",
     "seePlans": "Voir les offres",
     "soon": {
-      "mode": {
-        "duel": "Pour l'instant, seul le joueur qui reçoit le duel est buzzé : il défie l'autre en direct, qui confirme ensuite. Buzzer les deux joueurs et donner les points au gagnant arrive à l'étape 6."
-      },
-      "frequency": "Bientôt : envoyer les défis toi-même arrive à l'étape 6. Pour l'instant, aucun défi ne sera envoyé avec cette option.",
-      "role": "Bientôt : envoyer des défis toi-même arrive à l'étape 6. Pour l'instant, les autres joueurs reçoivent leurs défis normalement."
+      "mode": {}
     }
   },
   "join": {
@@ -435,7 +445,31 @@
     "pushDenied": "Les notifications sont coupées : tu ne seras pas prévenu quand tu reçois un défi. Active-les pour n'en rater aucun.",
     "pushUnavailable": "Les notifications ne sont pas disponibles sur ce téléphone pour l'instant : ouvre l'app de temps en temps pour voir tes défis.",
     "pushEnable": "Activer les notifications",
-    "pushSettings": "Ouvrir les réglages"
+    "pushSettings": "Ouvrir les réglages",
+    "pause": "Faire une pause",
+    "resume": "Reprendre le jeu",
+    "pausedTitle": "Tu es en pause",
+    "pausedBody": "Pas de défi pendant ta pause, les autres continuent de jouer. Un défi que tu n'avais pas encore ouvert a été annulé, sans pénalité.",
+    "pauseHint": "Partie longue : tu peux faire une pause quand tu veux.",
+    "fromAdmin": "Envoyé par l'admin",
+    "written": "Écrit par l'admin",
+    "duelBuzz": "Un duel t'attend ! ⚔️",
+    "duelAgainst": "Duel contre {{pseudo}}",
+    "secretTarget": "Mission secrète · cible : {{pseudo}}",
+    "secretHint": "Ne te fais pas griller : {{pseudo}} ne doit rien remarquer.",
+    "duelWho": "Qui a gagné ?",
+    "duelWon": "J'ai gagné",
+    "duelLost": "J'ai perdu",
+    "duelWaitOpponent": "Attends que {{pseudo}} accepte le duel…",
+    "duelOpponentAnswered": "{{pseudo}} a donné son résultat : à toi !",
+    "duelYouSaidWon": "Tu as dit : j'ai gagné.",
+    "duelYouSaidLost": "Tu as dit : j'ai perdu.",
+    "duelWaitingAnswer": "En attente de la réponse de {{pseudo}}…",
+    "duelRules": "Gagnant 1 pt · perdant 0,5 · si vous n'êtes pas d'accord, 0,5 chacun",
+    "waitingConfirmationAdmin": "En attente de la confirmation de l'admin (ou d'un autre joueur).",
+    "validateSecretTitle": "🕵️ Mission secrète de {{performer}}",
+    "validateSecretQuestion": "Tu étais la cible ! Mission réussie ?",
+    "validateWrittenTitle": "Défi de l'admin pour {{performer}}"
   },
   "plans": {
     "title": "Offres",
@@ -488,5 +522,29 @@
       "syncLater": "Achat validé ! Ton offre s'active dans un instant ; sinon, touche « Restaurer mes achats ».",
       "failed": "L'achat n'a pas abouti. Réessaie plus tard."
     }
+  },
+  "admin": {
+    "title": "Buzzer un joueur",
+    "bodyDecide": "C'est toi qui décides : personne ne reçoit de défi sans toi.",
+    "bodyExtra": "Envoie des défis en plus de ceux du jeu.",
+    "buzz": "Buzzer",
+    "you": "{{pseudo}} (toi)",
+    "ready": "Disponible",
+    "paused": "En pause",
+    "busy": "A un défi en cours",
+    "cooldown": "De nouveau dans {{time}}",
+    "chooseTitle": "Buzzer {{pseudo}}",
+    "surprise": "Défi surprise",
+    "surpriseHint": "Tiré dans le jeu (tu ne le verras pas)",
+    "write": "Écrire un défi",
+    "writeTitle": "Ton défi pour {{pseudo}}",
+    "writeLabel": "Défi",
+    "writePlaceholder": "Ex. : Imite un pingouin pendant 20 secondes.",
+    "writeHint": "Pas d'alcool, de nudité, de danger, de liens ni d'insultes. Vérifié avant l'envoi.",
+    "send": "Envoyer",
+    "sent": "Défi envoyé à {{pseudo}} !",
+    "cooldownLabel": "Délai avant de rebuzzer le même joueur",
+    "cooldownNone": "Aucun",
+    "cooldownMinutes": "{{count}} min"
   }
 }

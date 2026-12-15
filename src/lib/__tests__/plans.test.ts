@@ -47,14 +47,13 @@ describe('plans (mirror of private.required_tier / private.max_players)', () => 
     expect(isRoleAllowedForMode('controls', 'party')).toBe(true);
   });
 
-  it('flags the chosen options that are not ready yet', () => {
+  it('has no option left that is not ready (milestone 6)', () => {
     expect(comingSoonNotes(DEFAULT_OPTIONS)).toEqual([]);
-    // Every mode has dares now (milestone 5); Duel keeps a note until milestone 6.
-    for (const mode of ['party', 'move', 'sneaky', 'extreme', 'couple'] as const) {
+    for (const mode of ['party', 'move', 'sneaky', 'duel', 'extreme', 'couple'] as const) {
       expect(comingSoonNotes({ ...DEFAULT_OPTIONS, mode })).toEqual([]);
     }
-    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, mode: 'duel' })).toEqual(['mode']);
-    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, mode: 'couple', frequency: 'admin' })).toEqual(['frequency']);
-    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, adminRole: 'controls' })).toEqual(['role']);
+    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, mode: 'couple', frequency: 'admin' })).toEqual([]);
+    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, adminRole: 'controls' })).toEqual([]);
+    expect(comingSoonNotes({ ...DEFAULT_OPTIONS, adminRole: 'plays_and_sends' })).toEqual([]);
   });
 });

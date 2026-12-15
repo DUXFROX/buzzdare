@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, Linking, Platform, Share, StyleSheet, View } from 'react-native';
 
+import { AdminPanel } from '@/components/admin-panel';
 import { DareCard } from '@/components/dare-card';
 import { PlayerList } from '@/components/player-list';
 import { Scoreboard } from '@/components/scoreboard';
@@ -14,6 +15,7 @@ import { Screen } from '@/components/ui/screen';
 import { TopBar } from '@/components/ui/top-bar';
 import { errorKey } from '@/lib/errors';
 import {
+  adminSendChallenge,
   answerChallenge,
   cancelGame,
   isNotInGameError,
@@ -26,6 +28,8 @@ import {
   removePlayer,
   reportChallenge,
   secondsLeft,
+  setAdminCooldown,
+  setPaused,
   startGame,
   type ToValidate,
   toTime,
@@ -34,6 +38,7 @@ import {
 import { enablePushNotifications, type PushStatus } from '@/lib/push';
 import { useLobby } from '@/lib/use-lobby';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import type { GameMode } from '@/types/database';
 
 type Confirm = { kind: 'leave' | 'cancel' | 'end' } | { kind: 'remove'; player: LobbyPlayer };
 
@@ -111,6 +116,12 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
   const { busy, error: actionError, setError: setActionError, run } = useAction(refresh);
   const [push, setPush] = useState<PushStatus | null>(null);
   const pushBusy = useRef(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const { game, players, me, myChallenge, toValidate, clockOffsetMs } = lobby;
   const isAdmin = game.adminId === me;
@@ -254,9 +265,10 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
             <PushWarning status={push} onRetry={() => void setUpPush()} />
           ) : null}
 
-          {mePlayer?.isPlaying ? (
+          {mePlayer?.isPlaying && (!mePlayer.paused || myChallenge) ? (
             <DareCard
               dare={myChallenge}
+              mode={game.mode}
               clockOffsetMs={clockOffsetMs}
               jokerAvailable={!mePlayer.jokerUsed}
               busy={busy}
@@ -265,15 +277,65 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
               onJoker={() => myChallenge && void run(() => playJoker(myChallenge.id))}
               onReport={(done) => myChallenge && void run(() => reportChallenge(myChallenge.id, done))}
             />
-          ) : (
-            <Banner tone="info" message={t('play.gameMaster')} />
-          )}
+          ) : null}
+          {mePlayer && !mePlayer.isPlaying ? <Banner tone="info" message={t('play.gameMaster')} /> : null}
+
+          {/* Full-day and weekend games: each player can take a break. */}
+          {game.canPause && mePlayer?.isPlaying ? (
+            mePlayer.paused ? (
+              <View style={styles.paused} testID="paused-card">
+                <Ionicons name="pause-circle" size={40} color={colors.primary} />
+                <AppText variant="heading" center>
+                  {t('play.pausedTitle')}
+                </AppText>
+                <AppText variant="muted" center>
+                  {t('play.pausedBody')}
+                </AppText>
+                <Button
+                  testID="resume"
+                  title={t('play.resume')}
+                  icon="play"
+                  loading={busy}
+                  onPress={() => void run(() => setPaused(game.id, false))}
+                />
+              </View>
+            ) : (
+              <Button
+                testID="pause"
+                title={t('play.pause')}
+                icon="pause"
+                variant="ghost"
+                size="compact"
+                disabled={busy}
+                onPress={() => void run(() => setPaused(game.id, true))}
+              />
+            )
+          ) : null}
 
           <ValidationList
             items={toValidate}
+            mode={game.mode}
             busy={busy}
             onAnswer={(id, ok) => void run(() => validateChallenge(id, ok))}
           />
+
+          {game.adminCanSend ? (
+            <AdminPanel
+              game={game}
+              players={players}
+              me={me}
+              clockOffsetMs={clockOffsetMs}
+              busy={busy}
+              error={actionError}
+              onSend={async (player, text) => {
+                const done = await run(() => adminSendChallenge(game.id, player.userId, text));
+                if (done) setNotice(t('admin.sent', { pseudo: player.pseudo }));
+                return done;
+              }}
+              onCooldown={(minutes) => void run(() => setAdminCooldown(game.id, minutes))}
+            />
+          ) : null}
+          {notice ? <Banner tone="info" message={notice} testID="admin-sent" /> : null}
 
           <AppText variant="label">{t('play.scores')}</AppText>
           <Scoreboard players={players} me={me} shared={game.mode === 'couple'} />
@@ -423,6 +485,7 @@ function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void
           {pendingDare ? (
             <DareCard
               dare={pendingDare}
+              mode={lobby.game.mode}
               clockOffsetMs={clockOffsetMs}
               jokerAvailable={false}
               busy={busy}
@@ -434,6 +497,7 @@ function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void
           ) : null}
           <ValidationList
             items={toValidate}
+            mode={lobby.game.mode}
             busy={busy}
             onAnswer={(id, ok) => void run(() => validateChallenge(id, ok))}
           />
@@ -452,44 +516,60 @@ function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void
 /** Dares done with (or in front of) another player: someone else confirms them. */
 function ValidationList({
   items,
+  mode,
   busy,
   onAnswer,
 }: {
   items: ToValidate[];
+  mode: GameMode;
   busy: boolean;
   onAnswer: (id: string, success: boolean) => void;
 }) {
   const { t } = useTranslation();
   return (
     <>
-      {items.map((item) => (
-        <View key={item.id} style={styles.validation} testID="validation-card">
-          <AppText variant="label">{t('play.validateTitle', { performer: item.performer })}</AppText>
-          <AppText style={styles.validationText}>{item.text}</AppText>
-          <AppText variant="muted">
-            {item.isTarget ? t('play.validateQuestionTarget') : t('play.validateQuestion')}
-          </AppText>
-          <View style={styles.row}>
-            <Button
-              testID="validate-yes"
-              title={t('play.validateYes')}
-              size="compact"
-              disabled={busy}
-              style={styles.flex}
-              onPress={() => onAnswer(item.id, true)}
-            />
-            <Button
-              testID="validate-no"
-              title={t('play.validateNo')}
-              size="compact"
-              variant="secondary"
-              disabled={busy}
-              style={styles.flex}
-              onPress={() => onAnswer(item.id, false)}
-            />
+      {items.map((item) => {
+        // Sneaky: the target only learns about the mission now.
+        const secret = mode === 'sneaky' && item.isTarget;
+        return (
+          <View key={item.id} style={styles.validation} testID="validation-card">
+            <AppText variant="label">
+              {secret
+                ? t('play.validateSecretTitle', { performer: item.performer })
+                : item.written
+                  ? t('play.validateWrittenTitle', { performer: item.performer })
+                  : t('play.validateTitle', { performer: item.performer })}
+            </AppText>
+            <AppText style={styles.validationText}>{item.text}</AppText>
+            <AppText variant="muted">
+              {secret
+                ? t('play.validateSecretQuestion')
+                : item.isTarget
+                  ? t('play.validateQuestionTarget')
+                  : t('play.validateQuestion')}
+            </AppText>
+            <View style={styles.row}>
+              <Button
+                testID="validate-yes"
+                title={t('play.validateYes')}
+                size="compact"
+                disabled={busy}
+                style={styles.flex}
+                onPress={() => onAnswer(item.id, true)}
+              />
+              <Button
+                testID="validate-no"
+                title={t('play.validateNo')}
+                size="compact"
+                variant="secondary"
+                disabled={busy}
+                style={styles.flex}
+                onPress={() => onAnswer(item.id, false)}
+              />
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
     </>
   );
 }
@@ -557,5 +637,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   end: { alignItems: 'center', gap: spacing.lg },
   lastCall: { gap: spacing.md },
+  paused: {
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.xl,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   pushWarning: { gap: spacing.sm },
 });

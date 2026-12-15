@@ -53,20 +53,32 @@ def lobby_json(g):
     dare = g.get('dare')
     mine = None
     if dare:
-        mine = {'id': dare['id'], 'status': dare['status'], 'type': 'self', 'requires_validation': False,
+        mine = {'id': dare['id'], 'status': dare['status'], 'type': dare.get('type', 'self'),
+                'requires_validation': dare.get('requires_validation', False),
                 'sent_at': iso(-30), 'open_deadline': dare.get('open_deadline', iso(600)), 'opened_at': None,
-                'answer_deadline': dare.get('answer_deadline'), 'target': None,
-                'text': None if dare['status'] == 'sent' else dare['text']}
+                'answer_deadline': dare.get('answer_deadline'), 'target': dare.get('target'),
+                'text': None if dare['status'] == 'sent' else dare['text'],
+                'written': dare.get('written', False), 'from_admin': dare.get('from_admin', False),
+                'duel': dare.get('duel')}
     scores = g.setdefault('scores', {})
+    admin = g['me'] == g['admin_id']
+    frequency = g.get('frequency', '0_30'); role = g.get('admin_role', 'plays'); duration = g.get('duration', '1h')
     return {'me': g['me'], 'server_time': iso(),
             'game': {'id': g['id'], 'code': g['code'], 'admin_id': g['admin_id'], 'status': g['status'],
-            'mode': 'chill', 'intensity': 1, 'duration': '1h', 'frequency': '0_30', 'admin_role': 'plays',
+            'mode': g.get('mode', 'chill'), 'intensity': 1, 'duration': duration, 'frequency': frequency, 'admin_role': role,
             'max_players': 4, 'created_at': '2026-12-14T15:00:00Z', 'started_at': None,
             'ends_at': '2026-12-14T16:00:00Z' if g['status'] == 'running' else None,
-            'last_call_until': g.get('last_call_until')},
+            'last_call_until': g.get('last_call_until'),
+            # Milestone 6
+            'admin_cooldown_minutes': g.get('cooldown', 10), 'can_pause': duration in ('full_day', 'weekend'),
+            'admin_can_send': admin and (frequency == 'admin' or role in ('plays_and_sends', 'controls')),
+            'admin_can_write': admin and (frequency == 'admin' or role == 'controls')},
             'players': [{'user_id': uid, 'pseudo': name, 'avatar_path': None, 'is_admin': uid == g['admin_id'],
                          'is_playing': True, 'joined_at': '2026-12-14T15:00:00Z', 'score': scores.get(uid, 0),
-                         'joker_used': uid == g['me'] and g.get('joker_used', False)} for uid, name in g['players']],
+                         'joker_used': uid == g['me'] and g.get('joker_used', False),
+                         'paused': uid in g.get('paused', set()),
+                         'busy': (uid in g.get('busy', set())) if admin else None,
+                         'available_at': None} for uid, name in g['players']],
             'my_challenge': mine, 'to_validate': g.get('to_validate', [])}
 
 def game_rpc(route, url, state):
@@ -91,6 +103,18 @@ def game_rpc(route, url, state):
         if body.get('p_accept'): dare['status'] = 'accepted'
         else: g['dare'] = None
         ok(dare['status'] if body.get('p_accept') else 'declined')
+    elif name == 'report_challenge' and dare and dare.get('duel'):
+        # Duel: my answer waits for the opponent's.
+        dare['status'] = 'awaiting_validation'; dare['duel']['my_claim'] = bool(body.get('p_done'))
+        ok('awaiting_validation')
+    elif name == 'set_paused':
+        paused = g.setdefault('paused', set())
+        (paused.add if body.get('p_paused') else paused.discard)(g['me'])
+        ok('paused' if body.get('p_paused') else 'playing')
+    elif name == 'admin_send_challenge':
+        if 'bière' in (body.get('p_text') or ''): fail('DARE_TEXT_NOT_ALLOWED'); return
+        g.setdefault('busy', set()).add(body.get('p_player')); ok('c9')
+    elif name == 'set_admin_cooldown': g['cooldown'] = body.get('p_minutes'); ok(body.get('p_minutes'))
     elif name == 'report_challenge':
         scores[g['me']] = scores.get(g['me'], 0) + (1 if body.get('p_done') else 0.5)
         g['dare'] = None
@@ -303,15 +327,64 @@ with sync_playwright() as p:
     page.goto(BASE + '/create-game'); page.wait_for_timeout(2000)
     tid(page, 'mode-couple').click(); page.wait_for_timeout(300)
     tid(page, 'frequency-admin').click(); page.wait_for_timeout(300)
-    check('premium: Couple + "I decide" chosen, Couple has dares, only the "I decide" note',
-          tid(page, 'create-soon-mode').count() == 0 and tid(page, 'create-soon-frequency').count() == 1
-          and tid(page, 'create-see-plans').count() == 0)
     tid(page, 'mode-duel').click(); page.wait_for_timeout(300)
-    check('Duel: a note on how duels work until milestone 6',
-          tid(page, 'create-soon-mode').count() == 1 and any(w in tid(page, 'create-soon-mode').inner_text() for w in ('milestone 6', 'étape 6')),
-          tid(page, 'create-soon-mode').inner_text() if tid(page, 'create-soon-mode').count() else 'no note')
+    tid(page, 'role-controls').click(); page.wait_for_timeout(300)
+    check('premium: Couple, Duel, "I decide", "I run the game": every option is ready (no "coming soon" note)',
+          page.locator('[data-testid^="create-soon-"]').count() == 0 and tid(page, 'create-see-plans').count() == 0)
     page.screenshot(path='/tmp/e2e-soon.png')
     check('no page errors (H)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # I. Milestone 6: the admin decides (weekend game): buzz players, written dare checked, pause, duel
+    game = {'id': 'g5', 'code': '2222', 'admin_id': UID, 'me': UID, 'status': 'running', 'active': True, 'tier': 'premium',
+            'mode': 'party', 'duration': 'weekend', 'frequency': 'admin', 'admin_role': 'plays',
+            'players': [(UID, 'Max'), ('u2', 'Lea'), ('u3', 'Tom')]}
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+    ctx, page, errors = make(browser, state)
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/game/g5'); page.wait_for_timeout(2500)
+    check('admin who decides: the admin panel and the pause button',
+          tid(page, 'admin-panel').count() == 1 and tid(page, 'pause').count() == 1 and tid(page, 'admin-buzz-Lea').count() == 1)
+    tid(page, 'admin-buzz-Lea').click(); page.wait_for_timeout(600)
+    check('buzzing someone else: surprise or written dare', tid(page, 'sheet-surprise').count() == 1 and tid(page, 'sheet-write').count() == 1)
+    tid(page, 'sheet-write').click(); page.wait_for_timeout(800)
+    tid(page, 'admin-write-text').fill('Bois une bière cul sec'); tid(page, 'admin-write-send').click(); page.wait_for_timeout(1200)
+    check('a refused text: clear message, the box stays open with the text',
+          tid(page, 'admin-write-error').count() == 1 and tid(page, 'admin-write').count() == 1
+          and tid(page, 'admin-write-text').input_value() == 'Bois une bière cul sec',
+          tid(page, 'admin-write-error').inner_text() if tid(page, 'admin-write-error').count() else 'no error')
+    page.screenshot(path='/tmp/e2e-admin-write.png')
+    tid(page, 'admin-write-text').fill('Imite un pingouin pendant 20 secondes.'); tid(page, 'admin-write-send').click(); page.wait_for_timeout(1500)
+    sends = [b for n, b in state['calls'] if n == 'admin_send_challenge']
+    check('written dare sent to Lea, box closed, "sent" notice',
+          sends and sends[-1] == {'p_game_id': 'g5', 'p_player': 'u2', 'p_text': 'Imite un pingouin pendant 20 secondes.'}
+          and tid(page, 'admin-write').count() == 0 and tid(page, 'admin-sent').count() == 1, str(sends[-1:]))
+    check('Lea now has a dare: her buzz button is off', tid(page, 'admin-buzz-Lea').is_disabled())
+    tid(page, 'admin-buzz-Tom').click(); page.wait_for_timeout(600)
+    tid(page, 'sheet-surprise').click(); page.wait_for_timeout(1500)
+    sends = [b for n, b in state['calls'] if n == 'admin_send_challenge']
+    check('surprise dare: no text sent', sends[-1] == {'p_game_id': 'g5', 'p_player': 'u3'}, str(sends[-1:]))
+    tid(page, 'admin-cooldown-0').click(); page.wait_for_timeout(1200)
+    check('cooldown changed by the admin', ('set_admin_cooldown', {'p_game_id': 'g5', 'p_minutes': 0}) in state['calls'])
+    page.screenshot(path='/tmp/e2e-admin-panel.png', full_page=True)
+    tid(page, 'pause').click(); page.wait_for_timeout(1500)
+    check('pause: the break card and its resume button', tid(page, 'paused-card').count() == 1 and tid(page, 'resume').count() == 1)
+    page.screenshot(path='/tmp/e2e-paused.png')
+    tid(page, 'resume').click(); page.wait_for_timeout(1500)
+    check('back in the game', tid(page, 'paused-card').count() == 0 and tid(page, 'pause').count() == 1)
+    # A duel accepted by both: who won?
+    game['dare'] = {'id': 'd1', 'status': 'accepted', 'type': 'other_player', 'requires_validation': True,
+                    'text': 'Duel Lea at rock-paper-scissors, best of 3. Win it!', 'target': {'user_id': 'u2', 'pseudo': 'Lea'},
+                    'duel': {'opponent_status': 'accepted', 'my_claim': None, 'opponent_answered': False}}
+    page.reload(); page.wait_for_timeout(2500)
+    check('duel: "Duel against Lea" and the two answers',
+          tid(page, 'dare-duel').count() == 1 and 'Lea' in tid(page, 'dare-partner').inner_text()
+          and not tid(page, 'dare-duel-won').is_disabled())
+    page.screenshot(path='/tmp/e2e-duel.png')
+    tid(page, 'dare-duel-won').click(); page.wait_for_timeout(1500)
+    check('"I won": waits for Lea\'s answer', tid(page, 'dare-awaiting').count() == 1
+          and 'Lea' in tid(page, 'dare-awaiting').inner_text(), tid(page, 'dare-awaiting').inner_text() if tid(page, 'dare-awaiting').count() else '')
+    check('no page errors (I)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
     browser.close()

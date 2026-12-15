@@ -70,7 +70,21 @@
       "JOKER_ALREADY_USED": "You have already used your joker in this game.",
       "NO_OTHER_CHALLENGE": "No other dare available right now: your joker is kept.",
       "CANNOT_VALIDATE_OWN": "Someone else has to confirm your dare.",
-      "INVALID_PUSH_TOKEN": "Notifications could not be set up on this phone."
+      "INVALID_PUSH_TOKEN": "Notifications could not be set up on this phone.",
+      "PLAYER_NOT_PLAYING": "This player is not playing in this game.",
+      "NOT_PLAYING": "You're not playing in this game.",
+      "PAUSE_NOT_AVAILABLE": "Breaks are only for full-day and weekend games.",
+      "ADMIN_CANNOT_SEND": "With these options, the game sends the dares itself.",
+      "ADMIN_CANNOT_WRITE": "Writing dares needs the \"I decide\" frequency or the \"I run the game (I don't play)\" role.",
+      "PLAYER_PAUSED": "This player is on a break.",
+      "PLAYER_BUSY": "This player already has a dare. Try again in a moment.",
+      "PLAYER_COOLDOWN": "You buzzed this player a moment ago: wait a little.",
+      "NO_DARE_AVAILABLE": "No dare fits right now (for a duel, a free opponent is needed).",
+      "CANNOT_WRITE_FOR_SELF": "Write dares for the others, not for yourself.",
+      "DARE_TEXT_TOO_SHORT": "Your dare is too short (5 characters at least).",
+      "DARE_TEXT_TOO_LONG": "Your dare is too long (200 characters at most).",
+      "DARE_TEXT_NOT_ALLOWED": "This dare cannot be sent: no alcohol, nudity, danger, public places, strangers, links, phone numbers or insults (kisses and hugs: Couple mode only).",
+      "DUEL_SETTLED_BY_PLAYERS": "A duel is settled by its two players."
     }
   },
   "welcome": {
@@ -341,11 +355,7 @@
     "locked": "\"{{option}}\" needs the {{tier}} plan. Subscriptions are coming soon.",
     "seePlans": "See plans",
     "soon": {
-      "mode": {
-        "duel": "For now, only the player who gets the duel is buzzed: they challenge the other player face to face, who then confirms. Buzzing both players and points for the winner arrive in milestone 6."
-      },
-      "frequency": "Coming soon: sending dares yourself arrives in milestone 6. For now no dare will be sent with this option.",
-      "role": "Coming soon: sending dares yourself arrives in milestone 6. For now the other players get their dares as usual."
+      "mode": {}
     }
   },
   "join": {
@@ -435,7 +445,31 @@
     "pushDenied": "Notifications are off: you won't be warned when you get a dare. Turn them on so you don't miss any.",
     "pushUnavailable": "Notifications are not available on this phone for now: open the app now and then to see your dares.",
     "pushEnable": "Turn on notifications",
-    "pushSettings": "Open settings"
+    "pushSettings": "Open settings",
+    "pause": "Take a break",
+    "resume": "Back in the game",
+    "pausedTitle": "You're on a break",
+    "pausedBody": "No dares while you rest. The others keep playing. A dare you had not opened yet was cancelled, no penalty.",
+    "pauseHint": "Long game: you can take a break whenever you like.",
+    "fromAdmin": "Sent by the admin",
+    "written": "Written by the admin",
+    "duelBuzz": "A duel is waiting for you! ⚔️",
+    "duelAgainst": "Duel against {{pseudo}}",
+    "secretTarget": "Secret mission · target: {{pseudo}}",
+    "secretHint": "Don't get caught: {{pseudo}} must not notice anything.",
+    "duelWho": "Who won?",
+    "duelWon": "I won",
+    "duelLost": "I lost",
+    "duelWaitOpponent": "Wait for {{pseudo}} to accept the duel…",
+    "duelOpponentAnswered": "{{pseudo}} has given their result: your turn!",
+    "duelYouSaidWon": "You said: I won.",
+    "duelYouSaidLost": "You said: I lost.",
+    "duelWaitingAnswer": "Waiting for {{pseudo}}'s answer…",
+    "duelRules": "Winner 1 pt · loser 0.5 · if you disagree, 0.5 each",
+    "waitingConfirmationAdmin": "Waiting for the admin (or another player) to confirm.",
+    "validateSecretTitle": "🕵️ Secret mission by {{performer}}",
+    "validateSecretQuestion": "You were the target! Did they pull it off?",
+    "validateWrittenTitle": "{{performer}}'s dare from the admin"
   },
   "plans": {
     "title": "Plans",
@@ -488,5 +522,29 @@
       "syncLater": "Purchase done! Your plan will be active in a moment; if not, tap “Restore purchases”.",
       "failed": "The purchase did not go through. Try again later."
     }
+  },
+  "admin": {
+    "title": "Buzz a player",
+    "bodyDecide": "You decide: nobody gets a dare unless you send it.",
+    "bodyExtra": "Send dares on top of the ones the game sends.",
+    "buzz": "Buzz",
+    "you": "{{pseudo}} (you)",
+    "ready": "Ready",
+    "paused": "On a break",
+    "busy": "Has a dare",
+    "cooldown": "Again in {{time}}",
+    "chooseTitle": "Buzz {{pseudo}}",
+    "surprise": "Surprise dare",
+    "surpriseHint": "Picked from the game (you will not see it)",
+    "write": "Write a dare",
+    "writeTitle": "Your dare for {{pseudo}}",
+    "writeLabel": "Dare",
+    "writePlaceholder": "e.g. Imitate a penguin for 20 seconds.",
+    "writeHint": "No alcohol, nudity, danger, links or insults. Checked before it is sent.",
+    "send": "Send",
+    "sent": "Dare sent to {{pseudo}}!",
+    "cooldownLabel": "Wait before buzzing the same player again",
+    "cooldownNone": "None",
+    "cooldownMinutes": "{{count}} min"
   }
 }
