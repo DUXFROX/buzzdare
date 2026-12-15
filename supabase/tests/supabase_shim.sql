@@ -150,3 +150,6 @@ create function net.http_post(
 $$;
 grant usage on schema net to app_owner;
 grant execute on function net.http_post(text, jsonb, jsonb, jsonb, integer) to app_owner;
+-- Answers of the HTTP calls (filled by the tests to imitate Expo).
+create table net._http_response (id bigint, status_code integer, content text, created timestamptz default now());
+grant select on net._http_response to app_owner;
