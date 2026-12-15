@@ -7,7 +7,7 @@
 
 **Étapes 1 à 5 : faites, validées par l'utilisateur (14-15/12/2026) et fusionnées sur `main`.**
 **Étape 6 — options Premium** (journée/week-end, pause, rôles de l'admin, Sneaky, Duel, Couple, Extreme) : **feu vert de l'utilisateur le 15/12/2026 (« passe à l'étape 7 »), fusionnée sur `main`**.
-**Étape 7 — sécurité, finitions, préparation des stores** : en cours sur la branche `step-7-safety`. Migration installée en ligne par l'utilisateur (`buzzdare-etape-6.sql` collé le 15/12/2026 ; vérifié : historique `20261215020000`, contrôle des textes, déclencheur des duels, droits, horloge).
+**Étape 7 — sécurité, finitions, préparation des stores** : **feu vert de l'utilisateur le 15/12/2026, fusionnée sur `main`**. Les 7 étapes du plan sont terminées. Suite : la publication (voir « Étape 7 — reste à faire »). Migration installée en ligne par l'utilisateur (`buzzdare-etape-6.sql` collé le 15/12/2026 ; vérifié : historique `20261215020000`, contrôle des textes, déclencheur des duels, droits, horloge).
 
 Comment l'utilisateur lance l'app (Windows) : `docs/GUIDE-FR.md` section 6 — Invite de commandes, `cd /d %USERPROFILE%\buzzdare && npx expo start`,
 Expo Go connecté au compte `duxfrot` (le PC aussi : `npx expo login`, fait), 2ᵉ joueur dans le navigateur sur `localhost:8081`.
@@ -129,7 +129,7 @@ connecté à Claude par le connecteur Supabase.
 
 ### Étape 7 — reste à faire
 - [x] `buzzdare-etape-6-delai.sql` et `buzzdare-etape-7.sql` collés par l'utilisateur (15/12/2026 ; vérifié : versions 20261215130000/140000/150000, une seule `create_game`, 2 déclencheurs de garde, Cron `buzzdare-push-results`). Il a vu une erreur : sans doute un fichier relancé une 2ᵉ fois (refusé en bloc, sans effet).
-- [ ] Test de l'utilisateur et feu vert → fusion sur `main`.
+- [x] Test de l'utilisateur et feu vert (15/12/2026) → fusion sur `main`.
 - [ ] Publication (avec l'utilisateur, pas à pas) : projet Supabase de production, textes légaux définitifs en ligne, comptes Apple/Google, produits des stores, test fermé Google (12 testeurs, 14 jours), captures, compte de test pour les vérificateurs, `eas build` / `eas submit`. Révocation du jeton Apple seulement si la connexion Apple est activée.
 
 ## Décisions prises (et pourquoi)
