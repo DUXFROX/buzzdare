@@ -150,6 +150,9 @@ begin
     insert into tests.sent
     values (p_mode, i, p_player, d.challenge_id,
             (select c.intensity from public.challenges c where c.id = d.challenge_id), d.target_id);
+    -- A duel also goes to the opponent (milestone 6): free them for the next one.
+    update public.game_challenges set status = 'cancelled', resolved_at = now()
+    where game_id = gid and player_id <> p_player and status = 'sent';
   end loop;
 end $$;
 
