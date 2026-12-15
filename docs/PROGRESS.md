@@ -6,7 +6,7 @@
 ## Où on en est
 
 **Étapes 1 à 5 : faites, validées par l'utilisateur (14-15/12/2026) et fusionnées sur `main`.**
-**Étape 6 — options Premium** (journée/week-end, pause, rôles de l'admin, Sneaky, Duel, Couple, Extreme) : en cours sur la branche `step-6-premium` (partie de `main`).
+**Étape 6 — options Premium** (journée/week-end, pause, rôles de l'admin, Sneaky, Duel, Couple, Extreme) : faite sur la branche `step-6-premium` (partie de `main`), **en attente du test et du feu vert de l'utilisateur**. Le connecteur Supabase a demandé une confirmation restée sans réponse : migration NON appliquée en ligne ; l'utilisateur doit coller `buzzdare-etape-6.sql`.
 
 Comment l'utilisateur lance l'app (Windows) : `docs/GUIDE-FR.md` section 6 — Invite de commandes, `cd /d %USERPROFILE%\buzzdare && npx expo start`,
 Expo Go connecté au compte `duxfrot` (le PC aussi : `npx expo login`, fait), 2ᵉ joueur dans le navigateur sur `localhost:8081`.
@@ -104,6 +104,14 @@ connecté à Claude par le connecteur Supabase.
 ### Étape 5 — reste à faire
 - [ ] Plus tard (spec) : 200+ défis par mode, même fichiers et même import. Relecture humaine des défis avant publication (surtout Extreme).
 
+### Étape 6 — fait (branche `step-6-premium`)
+- [x] Base (`20261215020000_premium_options.sql`) : pause par joueur (journée et week-end), envoi de défis par l'admin (`admin_send_challenge` : défi surprise du catalogue, ou défi écrit avec « C'est moi qui décide » / « Je mène le jeu », vérifié par `private.dare_text_problem`), délai réglable avant de rebuzzer un joueur (`set_admin_cooldown`, 10 min par défaut), parties « l'admin décide » (rien d'automatique, rien de réattribué), duels à deux (2 défis liés, les deux buzzés, « j'ai gagné / j'ai perdu », gagnant 1, perdant 0,5, désaccord 0,5 chacun, refus/expiration/joker/pause = duel annulé pour les deux), push de confirmation (cible, ou l'admin pour un défi écrit ; Sneaky : « Tu étais la cible d'une mission secrète ! »).
+- [x] App : panneau de l'admin (`src/components/admin-panel.tsx`), pause/reprise, carte de duel, mission secrète (cible + indice, révélation), défis « écrits par l'admin », joueurs en pause dans les scores, notes « Bientôt » supprimées, notifications de confirmation qui ouvrent la partie, textes en/fr.
+- [x] Vérifications : base 425 tests OK (dont 86 nouveaux, et le fichier à coller testé tel quel), Jest 49, `tsc` + `expo lint`, parcours web 59/59 + captures regardées.
+
+### Étape 6 — reste à faire
+- [ ] L'utilisateur colle `buzzdare-etape-6.sql`, teste (checklist `docs/milestones/06-premium.md`) et donne son feu vert → fusion sur `main`.
+
 ## Décisions prises (et pourquoi)
 
 | Sujet | Choix | Raison |
@@ -137,6 +145,10 @@ connecté à Claude par le connecteur Supabase.
 | Contenu des défis | Fichiers JSON par mode + script de contrôle + import SQL idempotent (clé = mode + MD5 du texte anglais) | Spec : « JSON plus an import script » ; corriger le français garde le défi, retirer un défi le désactive sans casser les parties passées. |
 | Données vs migration | Les défis sont des **données** (`supabase/seed/`), pas une migration | On peut les mettre à jour souvent sans toucher au schéma. |
 | Tirage | Défis pas encore vus dans la partie, intensité de la partie d'abord, puis plus basse | L'intensité choisie se sent dès le début ; jamais au-dessus du choix de l'admin. |
+| Pause | Aussi en partie « journée » (la spec cite le week-end) ; un défi pas encore ouvert est annulé sans pénalité | Une journée de 12 h a aussi besoin de pauses ; pas de défi qui arrive pendant la pause. |
+| Défis écrits par l'admin | Seulement avec « C'est moi qui décide » ou « Je mène le jeu » (Premium) ; liste de mots refusés côté serveur ; toujours une confirmation | Spec : « (c) … send a challenge they wrote » + « moderation check » ; le signalement arrive à l'étape 7. |
+| Duel | Deux défis liés ; gagnant 1, perdant 0,5, désaccord 0,5 chacun ; pas de témoin | Spec : « Both confirm the winner » ; le perdant a participé (comme un défi raté). |
+| « L'admin décide » | Rien d'automatique, un défi non ouvert n'est pas réattribué | L'admin contrôle tout ; sinon le jeu enverrait des défis à sa place. |
 
 ## Notes techniques pour reprendre
 - Tests iPhone : `scripts/ios-sim/README.md`. Les « simulateurs cloud » Expo ne sont pas encore ouverts sur le compte

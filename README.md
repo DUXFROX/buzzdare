@@ -95,6 +95,10 @@ Dashboard → **Advisors → Security Advisor**: there must be no error. Warning
 - The dares themselves (630, English + French) are **data**, not a migration: run `supabase/seed/challenges.sql` once (SQL Editor → paste → Run, or `psql "$DATABASE_URL" -f supabase/seed/challenges.sql`). Running it again is safe.
 - They are written in `content/challenges/<mode>.json`; `npm run content:check` checks them, `npm run content:sql` regenerates the SQL. Details: [docs/milestones/05-content.md](docs/milestones/05-content.md).
 
+### 2h. Milestone 6: premium options
+- The migration `supabase/migrations/20261215020000_premium_options.sql` adds the pause (full-day and weekend games), the admin sending dares (surprise or written, checked by the server, with a cooldown), games where the admin decides, duels for two (both buzzed, both say who won) and confirmation pushes.
+- Details and test checklist: [docs/milestones/06-premium.md](docs/milestones/06-premium.md).
+
 ## 3. Connect the app
 
 Nothing to do for the development project: its two public values are in `.env.development` (committed on purpose). For **another** Supabase project:

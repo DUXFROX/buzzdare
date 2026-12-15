@@ -449,7 +449,7 @@
     "pause": "Take a break",
     "resume": "Back in the game",
     "pausedTitle": "You're on a break",
-    "pausedBody": "No dares while you rest. The others keep playing. A dare you had not opened yet was cancelled, no penalty.",
+    "pausedBody": "No dares while you rest; the others keep playing. A dare you had not opened yet is cancelled, with no penalty.",
     "pauseHint": "Long game: you can take a break whenever you like.",
     "fromAdmin": "Sent by the admin",
     "written": "Written by the admin",

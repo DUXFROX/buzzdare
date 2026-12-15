@@ -449,7 +449,7 @@
     "pause": "Faire une pause",
     "resume": "Reprendre le jeu",
     "pausedTitle": "Tu es en pause",
-    "pausedBody": "Pas de défi pendant ta pause, les autres continuent de jouer. Un défi que tu n'avais pas encore ouvert a été annulé, sans pénalité.",
+    "pausedBody": "Pas de défi pendant ta pause, les autres continuent de jouer. Un défi pas encore ouvert est annulé, sans pénalité.",
     "pauseHint": "Partie longue : tu peux faire une pause quand tu veux.",
     "fromAdmin": "Envoyé par l'admin",
     "written": "Écrit par l'admin",
