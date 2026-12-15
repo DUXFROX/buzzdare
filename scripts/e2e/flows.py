@@ -11,9 +11,10 @@ def check(name, ok, detail=''):
 
 def tid(page, t): return page.locator(f'[data-testid="{t}"]')
 
-def make(browser, state):
-    """state: dict with 'profile' ('missing'|'ready') and 'rpc' result; mutated by handlers."""
-    ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+def make(browser, state, locale='en-US'):
+    """state: dict with 'profile' ('missing'|'ready') and 'rpc' result; mutated by handlers.
+    locale: the phone's language (the browser's)."""
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, locale=locale)
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -34,8 +35,13 @@ def make(browser, state):
             body = [] if state['profile'] == 'missing' else [{'id': UID, 'pseudo': 'Max', 'avatar_path': None}]
             route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
         elif '/rest/v1/profile_private' in url:
-            body = [] if state['profile'] == 'missing' else [{'gender': 'male', 'locale': 'en'}]
+            body = [] if state['profile'] == 'missing' else [{'gender': 'male', 'locale': state.get('locale', 'en')}]
             route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
+        elif '/rest/v1/rpc/update_my_profile' in url:
+            body = json.loads(route.request.post_data or '{}')
+            state['calls'].append(('update_my_profile', body))
+            if body.get('p_locale'): state['locale'] = body['p_locale']
+            route.fulfill(status=200, content_type='application/json', body='null')
         elif '/rest/v1/rpc/' in url and 'game' in state:
             game_rpc(route, url, state)
         else:
@@ -461,6 +467,31 @@ with sync_playwright() as p:
             page.screenshot(path='/tmp/e2e-home-mode-locked.png')
         check(f'no page errors (K {tier})', not errors, '; '.join(errors[:3]))
         ctx.close()
+
+    # L. Languages: a Dutch phone gets the app (and, through the profile, its dares and notifications)
+    #    in Dutch; Settings list the 7 languages in their own words; picking Deutsch switches at once.
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'locale': 'en'}
+    ctx, page, errors = make(browser, state, locale='nl-BE')
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/home'); page.wait_for_timeout(2500)
+    body = page.inner_text('body')
+    check('a Dutch phone: the app speaks Dutch', 'Kies de vibe' in body and 'Spel maken' in body, body[:120])
+    check('the server learns the language (dares, notifications)',
+          ('update_my_profile', {'p_locale': 'nl'}) in state['calls'], str(state['calls']))
+    tid(page, 'home-settings').click(); page.wait_for_timeout(1200)
+    body = page.inner_text('body')
+    codes = ('system', 'en', 'fr', 'de', 'es', 'it', 'nl', 'pt')
+    names = ('English', 'Français', 'Deutsch', 'Español', 'Italiano', 'Nederlands', 'Português (Brasil)')
+    check('Settings: the phone language + 7 languages, each in its own words',
+          all(tid(page, f'language-{c}').count() == 1 for c in codes) and all(n in body for n in names))
+    tid(page, 'language-de').click(); page.wait_for_timeout(1500)
+    check('Deutsch: the screen switches to German at once', 'Einstellungen' in page.inner_text('body'))
+    check('…and the server follows', ('update_my_profile', {'p_locale': 'de'}) in state['calls'], str(state['calls']))
+    page.reload(); page.wait_for_timeout(2500)
+    check('the choice is kept on this phone', 'Einstellungen' in page.inner_text('body')
+          and tid(page, 'language-de').get_attribute('aria-checked') == 'true')
+    check('no page errors (L)', not errors, '; '.join(errors[:3]))
+    ctx.close()
 
     browser.close()
 
