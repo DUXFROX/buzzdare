@@ -22,7 +22,10 @@ export function Banner({ tone = 'error', message, testID }: BannerProps) {
       testID={testID}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      style={[styles.banner, { borderColor: color, backgroundColor: tone === 'error' ? colors.dangerSurface : colors.infoSurface }]}
+      style={[
+        styles.banner,
+        { borderLeftColor: color, backgroundColor: tone === 'error' ? colors.dangerSurface : colors.infoSurface },
+      ]}
     >
       <Ionicons name={icon} size={22} color={color} />
       <AppText variant="small" style={styles.bannerText}>
@@ -116,7 +119,11 @@ export function ActionSheet({ visible, title, actions, onClose }: ActionSheetPro
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={runPending}>
       <Pressable style={styles.sheetBackdrop} onPress={onClose} accessibilityLabel={t('common.close')}>
-        <Pressable style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onPress={() => undefined}>
+        <Pressable
+          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}
+          onPress={() => undefined}
+        >
+          <View style={styles.grabber} />
           {title ? (
             <AppText variant="heading" center style={styles.sheetTitle}>
               {title}
@@ -147,9 +154,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.sm,
+    borderLeftWidth: 4,
   },
   bannerText: { flex: 1, color: colors.text },
   loading: {
@@ -161,7 +169,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(14,6,33,0.82)',
     justifyContent: 'center',
     padding: spacing.xl,
   },
@@ -173,20 +181,27 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     alignSelf: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   dialogButtons: { gap: spacing.sm },
-  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  sheetBackdrop: { flex: 1, backgroundColor: 'rgba(14,6,33,0.7)', justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    padding: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
     gap: spacing.sm,
     width: '100%',
     maxWidth: 560,
     alignSelf: 'center',
+  },
+  grabber: {
+    alignSelf: 'center',
+    width: 40,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.borderStrong,
+    marginBottom: spacing.sm,
   },
   sheetTitle: { marginBottom: spacing.sm },
 });

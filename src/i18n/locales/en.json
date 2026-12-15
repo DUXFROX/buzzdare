@@ -105,7 +105,10 @@
   "start": {
     "createAccount": "Create an account",
     "haveAccount": "I already have an account",
-    "legal": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>."
+    "legal": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+    "sampleParty": "Text \"you up?\" to the 3rd person in your chats.",
+    "sampleSneaky": "Secret mission: get Léa to say \"grapefruit\".",
+    "sampleExtreme": "Bite into a raw onion like it's an apple."
   },
   "ageGate": {
     "title": "What's your date of birth?",
@@ -220,6 +223,7 @@
     "greeting": "Hey {{pseudo}}!",
     "readyTitle": "Ready to buzz?",
     "readyBody": "Start a game and invite your friends with a 4-digit code.",
+    "pickMode": "Pick a vibe",
     "createGame": "Create a game",
     "joinGame": "Join with a code",
     "comingSoon": "Coming in the next update",
@@ -335,7 +339,7 @@
       },
       "couple": {
         "name": "Couple",
-        "desc": "For two, wholesome. One shared score."
+        "desc": "For two, flirty. One shared score."
       }
     },
     "intensity": {
@@ -444,7 +448,7 @@
   "play": {
     "nextSoon": "Next buzz coming soon…",
     "keepPhone": "Keep your phone close: your dare is revealed in the app.",
-    "buzzed": "You've been Buzzed! ⚡",
+    "buzzed": "You've been Buzzed!",
     "open": "Reveal my dare",
     "openWithin": "Open it within {{time}}",
     "withPlayer": "With {{pseudo}}",

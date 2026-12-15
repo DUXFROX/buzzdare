@@ -107,8 +107,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlign: 'center',
     ...typography.heading,
-    fontFamily: undefined,
-    fontWeight: '700',
   },
   inputError: { borderColor: colors.danger },
 });

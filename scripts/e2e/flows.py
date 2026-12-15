@@ -224,7 +224,7 @@ with sync_playwright() as p:
     tid(page, 'create-submit').click(); page.wait_for_timeout(2000)
     create = next((b for n, b in state['calls'] if n == 'create_game'), {})
     check('create_game gets the free options', create == {'p_mode': 'chill', 'p_intensity': 1, 'p_duration': '1h', 'p_frequency': '0_30', 'p_admin_role': 'plays', 'p_admin_cooldown': 0}, json.dumps(create))
-    check('lobby shows the code', page.url.endswith('/game/g1') and '0420' in tid(page, 'lobby-code').inner_text(), page.url)
+    check('lobby shows the code', page.url.endswith('/game/g1') and '0420' in tid(page, 'lobby-code').inner_text().replace('\n', '').replace(' ', ''), page.url)
     check('start is disabled alone', tid(page, 'lobby-start').get_attribute('aria-disabled') == 'true')
     game['players'].append(('u-bob', 'Bob'))
     page.reload(); page.wait_for_timeout(2000)
@@ -437,6 +437,30 @@ with sync_playwright() as p:
     check('unblock', ('unblock_player', {'p_user': 'u3'}) in state['calls'] and tid(page, 'blocked-empty').count() == 1)
     check('no page errors (J)', not errors, '; '.join(errors[:3]))
     ctx.close()
+
+    # K. Home mode tiles open "Create a game" with that mode (locked ones explained)
+    for tier, tile, expect_selected in (('free', 'party', False), ('premium', 'extreme', True)):
+        game = {'id': 'g8', 'code': '8888', 'admin_id': UID, 'me': UID, 'status': 'lobby', 'active': False,
+                'players': [(UID, 'Max')], 'tier': tier}
+        state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+        ctx, page, errors = make(browser, state)
+        page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+        page.goto(BASE + '/home'); page.wait_for_timeout(2000)
+        check(f'home shows the 7 mode tiles ({tier})', all(tid(page, f'home-mode-{m}').count() == 1
+              for m in ('chill', 'party', 'move', 'sneaky', 'duel', 'extreme', 'couple')))
+        tid(page, f'home-mode-{tile}').click(); page.wait_for_timeout(1800)
+        selected = tid(page, f'mode-{tile}').get_attribute('aria-checked') == 'true'
+        if expect_selected:
+            check('premium: the tapped mode is picked', '/create-game' in page.url and selected
+                  and tid(page, 'create-info').count() == 0, page.url)
+        else:
+            check('free: a locked mode is explained, Chill stays picked', '/create-game' in page.url
+                  and not selected and tid(page, 'create-info').count() == 1
+                  and tid(page, 'mode-chill').get_attribute('aria-checked') == 'true', page.url)
+        if tier == 'free':
+            page.screenshot(path='/tmp/e2e-home-mode-locked.png')
+        check(f'no page errors (K {tier})', not errors, '; '.join(errors[:3]))
+        ctx.close()
 
     browser.close()
 

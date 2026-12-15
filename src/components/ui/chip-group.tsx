@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing, touch } from '@/theme/tokens';
+import { colors, fonts, radius, spacing, touch } from '@/theme/tokens';
 
 import { AppText } from './app-text';
 import type { Choice } from './choice-group';
@@ -37,6 +37,7 @@ export function ChipGroup<T extends string>({
               accessibilityRole="radio"
               accessibilityLabel={[choice.label, choice.badge].filter(Boolean).join(', ')}
               accessibilityState={{ selected, checked: selected, disabled: Boolean(choice.locked) }}
+              aria-checked={selected}
               onPress={() => (choice.locked ? onLockedPress?.(choice.value) : onChange(choice.value))}
               style={({ pressed }) => [
                 styles.chip,
@@ -65,13 +66,11 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipSelected: { borderColor: colors.primary, backgroundColor: colors.surfaceRaised },
-  chipLocked: { opacity: 0.6 },
-  chipText: { color: colors.textMuted },
-  chipTextSelected: { color: colors.text },
-  pressed: { opacity: 0.85 },
+  chipSelected: { backgroundColor: colors.primary },
+  chipLocked: { opacity: 0.55 },
+  chipText: { fontFamily: fonts.medium, color: colors.textMuted },
+  chipTextSelected: { fontFamily: fonts.bold, color: colors.onPrimary },
+  pressed: { opacity: 0.8 },
 });

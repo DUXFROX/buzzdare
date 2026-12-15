@@ -38,9 +38,9 @@ export function LegalDocument({ kind }: { kind: 'privacy' | 'terms' }) {
 const styles = StyleSheet.create({
   notice: {
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.primary,
+    borderRadius: radius.sm,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
     backgroundColor: colors.infoSurface,
   },
 });

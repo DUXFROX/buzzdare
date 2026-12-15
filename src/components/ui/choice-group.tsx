@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
 import { AppText } from './app-text';
 
@@ -55,6 +55,7 @@ export function ChoiceGroup<T extends string>({
               accessibilityRole="radio"
               accessibilityLabel={a11yLabel}
               accessibilityState={{ selected, checked: selected, disabled: Boolean(choice.disabled || choice.locked) }}
+              aria-checked={selected}
               disabled={choice.disabled}
               onPress={() => (choice.locked ? onLockedPress?.(choice.value) : onChange(choice.value))}
               style={({ pressed }) => [
@@ -68,11 +69,11 @@ export function ChoiceGroup<T extends string>({
                 {choice.locked ? (
                   <Ionicons name="lock-closed" size={12} color={colors.textSubtle} />
                 ) : selected ? (
-                  <View style={styles.radioDot} />
+                  <Ionicons name="checkmark" size={15} color={colors.onPrimary} />
                 ) : null}
               </View>
               <View style={styles.optionText}>
-                <AppText>{choice.label}</AppText>
+                <AppText style={selected ? styles.labelSelected : undefined}>{choice.label}</AppText>
                 {choice.description ? <AppText variant="small">{choice.description}</AppText> : null}
               </View>
               {choice.badge ? (
@@ -101,31 +102,30 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: 'transparent',
     backgroundColor: colors.surface,
   },
   optionSelected: { borderColor: colors.primary, backgroundColor: colors.surfaceRaised },
-  pressed: { opacity: 0.85 },
+  pressed: { backgroundColor: colors.surfaceRaised },
   radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     borderWidth: 2,
     borderColor: colors.borderStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioSelected: { borderColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
+  radioSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
   optionText: { flex: 1, paddingVertical: spacing.sm, gap: 2 },
+  labelSelected: { fontFamily: fonts.semi },
   optionMuted: { opacity: 0.6 },
   badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.accent,
+    backgroundColor: colors.accent,
   },
-  badgeText: { color: colors.accent },
+  badgeText: { color: colors.ink, fontFamily: fonts.bold },
 });

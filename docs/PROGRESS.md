@@ -127,6 +127,13 @@ connecté à Claude par le connecteur Supabase.
 
 - [x] **Défis v2 (15/12/2026, demande de l'utilisateur : « salement nuls, trop bisounours même en extrême, sois original »)** : les 630 défis réécrits (mêmes règles de contenu, mais téléphone/réseaux, confessions, roasts sans physique ni famille, drague verbale, bouffe dégueu sans danger, règles qui durent, duels avec enjeu, Couple plus charmeur). Photos du téléphone : toujours une porte de sortie si c'est trop perso ; personne d'autre ne fouille le téléphone. `npm run content:check` OK, base 470+ tests OK. Fichier `buzzdare-defis-v2.sql` collé par l'utilisateur le 15/12/2026, vérifié en ligne : 630 défis actifs (90 par mode), 625 anciens désactivés (5 textes identiques mis à jour en place).
 
+### Nouveau look (15/12/2026, demande de l'utilisateur : « améliore l'apparence globale de l'app ») — branche `design-refresh`
+- [x] Identité « soirée lumière noire » : fond violet nuit `#170B33`, jaune buzzer + bord rose (comme l'icône), une couleur fluo par mode ; police Bricolage Grotesque (remplace Fredoka) ; boutons « buzzer » qui s'enfoncent ; listes en un seul panneau ; plus de libellés en majuscules. Notes : `docs/DESIGN.md`.
+- [x] Moments forts : écran « You've been Buzzed! » dans la couleur du mode avec un gros buzzer qui vibre (Reanimated, respecte « réduire les animations », retour haptique) ; défi en carte papier inclinée avec barre des 60 s ; code du salon en 4 touches ; accueil avec les 7 modes en tuiles (un tap ouvre « Créer une partie » avec ce mode, ou explique le cadenas) ; écran de démarrage avec 3 vrais défis en éventail ; résultats avec trophée.
+- [x] Icône iOS, favicon, fond de l'écran de lancement et de l'icône Android passés au violet nuit.
+- [x] Vérifié : `tsc`, `expo lint`, Jest 52, parcours web 75/75 (4 nouveaux : tuiles de l'accueil), captures de tous les écrans regardées (en/fr).
+- [ ] Test de l'utilisateur sur iPhone et feu vert → fusion sur `main`.
+
 ### Étape 7 — reste à faire
 - [x] `buzzdare-etape-6-delai.sql` et `buzzdare-etape-7.sql` collés par l'utilisateur (15/12/2026 ; vérifié : versions 20261215130000/140000/150000, une seule `create_game`, 2 déclencheurs de garde, Cron `buzzdare-push-results`). Il a vu une erreur : sans doute un fichier relancé une 2ᵉ fois (refusé en bloc, sans effet).
 - [x] Test de l'utilisateur et feu vert (15/12/2026) → fusion sur `main`.

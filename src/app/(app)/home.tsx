@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
-import { Logo } from '@/components/logo';
+import { ModeGrid } from '@/components/mode-grid';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { IconButton } from '@/components/ui/top-bar';
 import { type ActiveGame, getMyActiveGame } from '@/lib/games';
+import { GAME_MODES } from '@/lib/plans';
 import { useAuth } from '@/providers/auth-provider';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 /** Signed-in home: create a game, join one with a code, or go back to your current game. */
 export default function Home() {
@@ -108,10 +109,27 @@ export default function Home() {
       </View>
 
       <View style={styles.hero}>
-        <Logo size="small" />
-        <AppText variant="title">{t('home.readyTitle')}</AppText>
+        <AppText variant="hero">{t('home.readyTitle')}</AppText>
         <AppText variant="muted">{t('home.readyBody')}</AppText>
       </View>
+
+      {/* Each mode is a way in: it opens "Create a game" with that mode picked. */}
+      {current ? null : (
+        <View style={styles.modes}>
+          <AppText variant="label">{t('home.pickMode')}</AppText>
+          <ModeGrid
+            variant="menu"
+            label={t('home.pickMode')}
+            choices={GAME_MODES.map((mode) => ({
+              value: mode,
+              label: t(`game.modes.${mode}.name`),
+              description: t(`game.modes.${mode}.desc`),
+            }))}
+            onChange={(mode) => router.push({ pathname: '/create-game', params: { mode } })}
+            testIDPrefix="home-mode"
+          />
+        </View>
+      )}
     </Screen>
   );
 }
@@ -120,13 +138,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 },
   greeting: { flex: 1 },
-  hero: {
-    marginTop: spacing.xl,
-    padding: spacing.xl,
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
+  hero: { marginTop: spacing.lg, gap: spacing.sm },
+  modes: { gap: spacing.sm, marginTop: spacing.sm },
 });

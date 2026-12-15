@@ -105,7 +105,10 @@
   "start": {
     "createAccount": "Créer un compte",
     "haveAccount": "J'ai déjà un compte",
-    "legal": "En continuant, tu acceptes nos <terms>Conditions</terms> et notre <privacy>Politique de confidentialité</privacy>."
+    "legal": "En continuant, tu acceptes nos <terms>Conditions</terms> et notre <privacy>Politique de confidentialité</privacy>.",
+    "sampleParty": "Envoie « tu dors ? » à la 3e personne de tes conversations.",
+    "sampleSneaky": "Mission secrète : fais dire « pamplemousse » à Léa.",
+    "sampleExtreme": "Croque dans un oignon cru comme dans une pomme."
   },
   "ageGate": {
     "title": "Quelle est ta date de naissance ?",
@@ -220,6 +223,7 @@
     "greeting": "Salut {{pseudo}} !",
     "readyTitle": "Prêt à buzzer ?",
     "readyBody": "Lance une partie et invite tes potes avec un code à 4 chiffres.",
+    "pickMode": "Choisis l'ambiance",
     "createGame": "Créer une partie",
     "joinGame": "Rejoindre avec un code",
     "comingSoon": "Arrive dans la prochaine mise à jour",
@@ -335,7 +339,7 @@
       },
       "couple": {
         "name": "Couple",
-        "desc": "À deux, tout doux. Un score commun."
+        "desc": "À deux, en mode séduction. Un score commun."
       }
     },
     "intensity": {
@@ -444,7 +448,7 @@
   "play": {
     "nextSoon": "Prochain buzz bientôt…",
     "keepPhone": "Garde ton téléphone à portée : ton défi se découvre dans l'app.",
-    "buzzed": "Tu as été buzzé ! ⚡",
+    "buzzed": "Ça buzze pour toi !",
     "open": "Découvrir mon défi",
     "openWithin": "À ouvrir dans les {{time}}",
     "withPlayer": "Avec {{pseudo}}",
