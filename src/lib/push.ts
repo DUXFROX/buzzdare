@@ -101,8 +101,9 @@ export async function disablePushNotifications(): Promise<void> {
   }
 }
 
-/** Game id carried by a notification ("dare" pushes only). */
+/** Game id carried by one of our notifications: a new dare, or a dare to confirm (milestone 6). */
 export function gameIdFromNotification(response: Notifications.NotificationResponse | null | undefined): string | null {
   const data = response?.notification.request.content.data as { type?: unknown; game_id?: unknown } | undefined;
-  return data?.type === 'dare' && typeof data.game_id === 'string' ? data.game_id : null;
+  const ours = data?.type === 'dare' || data?.type === 'confirm';
+  return ours && typeof data.game_id === 'string' ? data.game_id : null;
 }

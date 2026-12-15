@@ -40,6 +40,9 @@ function player(pseudo: string, score: number): LobbyPlayer {
     joinedAt: '2026-12-14T15:00:00Z',
     score,
     jokerUsed: false,
+    paused: false,
+    busy: null,
+    availableAt: null,
   };
 }
 
@@ -166,7 +169,13 @@ describe('games helpers', () => {
       [1.5, true],
       [2, false],
     ]);
-    expect(state.toValidate).toEqual([{ id: 'c9', performer: 'Alice', text: 'Compliment Bob', isTarget: true }]);
+    expect(state.toValidate).toEqual([
+      { id: 'c9', performer: 'Alice', text: 'Compliment Bob', isTarget: true, written: false },
+    ]);
+    // Older servers (before milestone 6): safe defaults.
+    expect(state.game).toMatchObject({ canPause: false, adminCanSend: false, adminCanWrite: false, adminCooldownMinutes: 10 });
+    expect(state.myChallenge).toMatchObject({ written: false, fromAdmin: false, duel: null });
+    expect(state.players[0]).toMatchObject({ paused: false, busy: null, availableAt: null });
   });
 
   it('reads a revealed dare with its partner', () => {
@@ -189,6 +198,54 @@ describe('games helpers', () => {
     });
     expect(state.myChallenge?.target).toEqual({ userId: 'u2', pseudo: 'Bob' });
     expect(state.myChallenge?.requiresValidation).toBe(true);
+  });
+
+  it('reads milestone 6: pause, admin tools, duel, written dare', () => {
+    const state = parseLobby({
+      me: 'u1',
+      game: {
+        ...GAME,
+        duration: 'weekend',
+        admin_cooldown_minutes: 15,
+        can_pause: true,
+        admin_can_send: true,
+        admin_can_write: false,
+      },
+      players: [
+        {
+          user_id: 'u2',
+          pseudo: 'Bob',
+          avatar_path: null,
+          is_admin: false,
+          is_playing: true,
+          joined_at: 'x',
+          paused: true,
+          busy: false,
+          available_at: '2026-12-14T15:35:00Z',
+        },
+      ],
+      my_challenge: {
+        id: 'c3',
+        status: 'awaiting_validation',
+        type: 'other_player',
+        requires_validation: true,
+        sent_at: 'a',
+        open_deadline: 'b',
+        opened_at: 'c',
+        answer_deadline: 'd',
+        text: 'Duel Bob at rock-paper-scissors',
+        target: { user_id: 'u2', pseudo: 'Bob' },
+        written: false,
+        from_admin: true,
+        duel: { opponent_status: 'accepted', my_claim: true, opponent_answered: false },
+      },
+      to_validate: [{ id: 'c4', performer: 'Ann', text: 'Mime a movie', is_target: false, written: true }],
+    });
+    expect(state.game).toMatchObject({ canPause: true, adminCanSend: true, adminCanWrite: false, adminCooldownMinutes: 15 });
+    expect(state.players[0]).toMatchObject({ paused: true, busy: false, availableAt: '2026-12-14T15:35:00Z' });
+    expect(state.myChallenge?.fromAdmin).toBe(true);
+    expect(state.myChallenge?.duel).toEqual({ opponentStatus: 'accepted', myClaim: true, opponentAnswered: false });
+    expect(state.toValidate[0].written).toBe(true);
   });
 
   it('counts down with the server clock and never below 0', () => {

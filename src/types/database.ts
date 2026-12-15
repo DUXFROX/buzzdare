@@ -152,6 +152,10 @@ export type Database = {
       validate_challenge: { Args: { p_challenge_id: string; p_success: boolean }; Returns: string };
       register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
       unregister_push_token: { Args: { p_token: string }; Returns: undefined };
+      // Milestone 6
+      set_paused: { Args: { p_game_id: string; p_paused: boolean }; Returns: string };
+      set_admin_cooldown: { Args: { p_game_id: string; p_minutes: number }; Returns: number };
+      admin_send_challenge: { Args: { p_game_id: string; p_player: string; p_text?: string }; Returns: string };
     };
     Enums: {
       gender: Gender;

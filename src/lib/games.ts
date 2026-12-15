@@ -28,6 +28,20 @@ export type LobbyPlayer = {
   /** Milestone 3 (0 in the lobby). */
   score: number;
   jokerUsed: boolean;
+  /** Milestone 6: paused (full-day and weekend games). */
+  paused: boolean;
+  /** Only for the admin who sends dares: has a dare waiting now. */
+  busy: boolean | null;
+  /** Only for the admin who sends dares: when this player can be chosen again (cooldown). */
+  availableAt: string | null;
+};
+
+/** A duel seen by one of its two players. */
+export type DuelInfo = {
+  opponentStatus: ChallengeStatus | null;
+  /** What I said: true = I won; null = not said yet. */
+  myClaim: boolean | null;
+  opponentAnswered: boolean;
 };
 
 /** The caller's current dare. The text is only there once it has been opened. */
@@ -42,10 +56,16 @@ export type MyChallenge = {
   answerDeadline: string | null;
   text: string | null;
   target: { userId: string; pseudo: string } | null;
+  /** Written by the admin (not from the catalog). */
+  written: boolean;
+  /** Chosen and sent by the admin. */
+  fromAdmin: boolean;
+  /** Set when the dare is a duel (both players got it). */
+  duel: DuelInfo | null;
 };
 
 /** A dare done with/near the caller, waiting for their confirmation. */
-export type ToValidate = { id: string; performer: string; text: string; isTarget: boolean };
+export type ToValidate = { id: string; performer: string; text: string; isTarget: boolean; written: boolean };
 
 export type LobbyGame = {
   id: string;
@@ -62,6 +82,12 @@ export type LobbyGame = {
   endsAt: string | null;
   /** Game over: until then, dares accepted before the end can still be reported and confirmed. */
   lastCallUntil: string | null;
+  /** Milestone 6. */
+  adminCooldownMinutes: number;
+  canPause: boolean;
+  /** The caller is the admin and may buzz players / write dares. */
+  adminCanSend: boolean;
+  adminCanWrite: boolean;
 };
 
 export type Lobby = {
@@ -118,6 +144,21 @@ export function sanitizeCode(text: string): string {
   return text.replace(/\D/g, '').slice(0, 4);
 }
 
+function boolOrNull(o: JsonObject, key: string): boolean | null {
+  const v = o[key];
+  return typeof v === 'boolean' ? v : null;
+}
+
+function parseDuel(value: Json | undefined): DuelInfo | null {
+  if (value === null || value === undefined) return null;
+  const d = asObject(value, 'duel');
+  return {
+    opponentStatus: strOrNull(d, 'opponent_status') as ChallengeStatus | null,
+    myClaim: boolOrNull(d, 'my_claim'),
+    opponentAnswered: bool(d, 'opponent_answered'),
+  };
+}
+
 function parseMyChallenge(value: Json | undefined): MyChallenge | null {
   if (value === null || value === undefined) return null;
   const c = asObject(value, 'my challenge');
@@ -133,6 +174,9 @@ function parseMyChallenge(value: Json | undefined): MyChallenge | null {
     answerDeadline: strOrNull(c, 'answer_deadline'),
     text: strOrNull(c, 'text'),
     target: target ? { userId: str(target, 'user_id'), pseudo: str(target, 'pseudo') } : null,
+    written: bool(c, 'written'),
+    fromAdmin: bool(c, 'from_admin'),
+    duel: parseDuel(c.duel),
   };
 }
 
@@ -150,7 +194,13 @@ export function parseLobby(value: Json, phoneNow: number = Date.now()): Lobby {
     myChallenge: parseMyChallenge(root.my_challenge),
     toValidate: validations.map((item) => {
       const v = asObject(item, 'validation');
-      return { id: str(v, 'id'), performer: str(v, 'performer'), text: str(v, 'text'), isTarget: bool(v, 'is_target') };
+      return {
+        id: str(v, 'id'),
+        performer: str(v, 'performer'),
+        text: str(v, 'text'),
+        isTarget: bool(v, 'is_target'),
+        written: bool(v, 'written'),
+      };
     }),
     game: {
       id: str(g, 'id'),
@@ -166,6 +216,10 @@ export function parseLobby(value: Json, phoneNow: number = Date.now()): Lobby {
       startedAt: strOrNull(g, 'started_at'),
       endsAt: strOrNull(g, 'ends_at'),
       lastCallUntil: strOrNull(g, 'last_call_until'),
+      adminCooldownMinutes: typeof g.admin_cooldown_minutes === 'number' ? g.admin_cooldown_minutes : 10,
+      canPause: bool(g, 'can_pause'),
+      adminCanSend: bool(g, 'admin_can_send'),
+      adminCanWrite: bool(g, 'admin_can_write'),
     },
     players: players.map((item) => {
       const p = asObject(item, 'player');
@@ -178,6 +232,9 @@ export function parseLobby(value: Json, phoneNow: number = Date.now()): Lobby {
         joinedAt: str(p, 'joined_at'),
         score: typeof p.score === 'number' ? p.score : Number(p.score ?? 0) || 0,
         jokerUsed: bool(p, 'joker_used'),
+        paused: bool(p, 'paused'),
+        busy: boolOrNull(p, 'busy'),
+        availableAt: strOrNull(p, 'available_at'),
       };
     }),
   };
@@ -289,6 +346,32 @@ export async function validateChallenge(challengeId: string, success: boolean): 
   const { error } = await supabase.rpc('validate_challenge', { p_challenge_id: challengeId, p_success: success });
   if (error) throw error;
 }
+
+/** Milestone 6: pause or resume one's own participation (full-day and weekend games). */
+export async function setPaused(gameId: string, paused: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_paused', { p_game_id: gameId, p_paused: paused });
+  if (error) throw error;
+}
+
+/** Admin: buzz a player now, with a surprise dare (no text) or a dare the admin wrote. */
+export async function adminSendChallenge(gameId: string, playerId: string, text?: string): Promise<void> {
+  const args: { p_game_id: string; p_player: string; p_text?: string } = { p_game_id: gameId, p_player: playerId };
+  if (text !== undefined) args.p_text = text;
+  const { error } = await supabase.rpc('admin_send_challenge', args);
+  if (error) throw error;
+}
+
+/** Admin: minutes before the same player can be chosen again. */
+export async function setAdminCooldown(gameId: string, minutes: number): Promise<void> {
+  const { error } = await supabase.rpc('set_admin_cooldown', { p_game_id: gameId, p_minutes: minutes });
+  if (error) throw error;
+}
+
+/** The choices offered for the cooldown, in minutes. */
+export const COOLDOWN_CHOICES = [0, 5, 10, 15, 30] as const;
+
+/** Longest text the admin can write (the server checks it too). */
+export const WRITTEN_DARE_MAX = 200;
 
 /**
  * Milliseconds of a server timestamp. Postgres sends microseconds

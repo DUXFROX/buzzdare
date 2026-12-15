@@ -41,6 +41,22 @@ const SERVER_CODES = [
   'NO_OTHER_CHALLENGE',
   'CANNOT_VALIDATE_OWN',
   'INVALID_PUSH_TOKEN',
+  // Milestone 6: pause, the admin sends dares, duels. Longer codes first: a code
+  // is found inside the message, and "NOT_PLAYING" is part of "PLAYER_NOT_PLAYING".
+  'PLAYER_NOT_PLAYING',
+  'NOT_PLAYING',
+  'PAUSE_NOT_AVAILABLE',
+  'ADMIN_CANNOT_SEND',
+  'ADMIN_CANNOT_WRITE',
+  'PLAYER_PAUSED',
+  'PLAYER_BUSY',
+  'PLAYER_COOLDOWN',
+  'NO_DARE_AVAILABLE',
+  'CANNOT_WRITE_FOR_SELF',
+  'DARE_TEXT_TOO_SHORT',
+  'DARE_TEXT_TOO_LONG',
+  'DARE_TEXT_NOT_ALLOWED',
+  'DUEL_SETTLED_BY_PLAYERS',
 ] as const;
 
 /** Supabase Auth error codes we explain to the user. */

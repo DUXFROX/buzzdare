@@ -4,6 +4,10 @@ describe('errorKey', () => {
   it('translates our database codes', () => {
     expect(errorKey({ message: 'INVALID_PSEUDO', code: '22023' })).toBe('errors.server.INVALID_PSEUDO');
     expect(errorKey({ message: 'TERMS_NOT_ACCEPTED' })).toBe('errors.server.TERMS_NOT_ACCEPTED');
+    // A code inside a longer one is not mistaken for it (milestone 6).
+    expect(errorKey({ message: 'PLAYER_NOT_PLAYING' })).toBe('errors.server.PLAYER_NOT_PLAYING');
+    expect(errorKey({ message: 'NOT_PLAYING' })).toBe('errors.server.NOT_PLAYING');
+    expect(errorKey({ message: 'DARE_TEXT_NOT_ALLOWED' })).toBe('errors.server.DARE_TEXT_NOT_ALLOWED');
   });
   it('translates Supabase Auth codes', () => {
     expect(errorKey({ code: 'invalid_credentials', message: 'Invalid login credentials' })).toBe('errors.invalidCredentials');
