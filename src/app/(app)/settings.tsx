@@ -107,6 +107,7 @@ export default function Settings() {
 
       <Section title={t('settings.safetyLegal')}>
         <Row icon="shield-checkmark-outline" label={t('settings.safetyRules')} onPress={() => router.push('/safety')} />
+        <Row testID="settings-blocked" icon="ban-outline" label={t('safety.blockedTitle')} onPress={() => router.push('/blocked-players')} />
         <Row icon="lock-closed-outline" label={t('settings.privacy')} onPress={() => router.push('/legal/privacy')} />
         <Row icon="document-text-outline" label={t('settings.terms')} onPress={() => router.push('/legal/terms')} />
         <AppText variant="caption" style={styles.cardText}>

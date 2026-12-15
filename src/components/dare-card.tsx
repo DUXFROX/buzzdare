@@ -20,6 +20,8 @@ type DareCardProps = {
   onAnswer: (accept: boolean) => void;
   onJoker: () => void;
   onReport: (done: boolean) => void;
+  /** Report a dare the admin wrote (the server cancels it if not finished). */
+  onReportWritten?: () => void;
 };
 
 /** Re-renders every second while a countdown is shown. */
@@ -50,6 +52,7 @@ export function DareCard({
   onAnswer,
   onJoker,
   onReport,
+  onReportWritten,
 }: DareCardProps) {
   const { t } = useTranslation();
   const ticking = dare?.status === 'sent' || dare?.status === 'opened';
@@ -106,9 +109,21 @@ export function DareCard({
           : t('play.withPlayer', { pseudo: dare.target.pseudo })}
     </AppText>
   ) : dare.written ? (
-    <AppText variant="label" style={styles.partner} testID="dare-written">
-      {t('play.written')}
-    </AppText>
+    <View style={styles.written}>
+      <AppText variant="label" style={styles.partner} testID="dare-written">
+        {t('play.written')}
+      </AppText>
+      {onReportWritten ? (
+        <Button
+          testID="dare-report-written"
+          title={t('safety.reportDare')}
+          icon="flag-outline"
+          variant="ghost"
+          size="compact"
+          onPress={onReportWritten}
+        />
+      ) : null}
+    </View>
   ) : null;
   const secretHint =
     secret && dare.target ? (
@@ -260,6 +275,7 @@ const styles = StyleSheet.create({
   buzz: { borderColor: colors.primary, borderWidth: 2 },
   dareText: { fontFamily: fonts.displaySemi, fontSize: 24, lineHeight: 31, textAlign: 'center', color: colors.text },
   partner: { color: colors.accent },
+  written: { alignItems: 'center', gap: spacing.xs },
   timer: { fontFamily: fonts.display, fontSize: 28, lineHeight: 36, color: colors.primary },
   timerUrgent: { color: colors.danger },
 });

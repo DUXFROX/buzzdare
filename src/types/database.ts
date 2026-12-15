@@ -11,6 +11,7 @@ export type ChallengeFrequency = '5_10' | '0_30' | '30_60' | 'admin';
 export type AdminRole = 'plays' | 'plays_and_sends' | 'controls';
 export type PlanTier = 'free' | 'standard' | 'premium';
 export type ChallengeType = 'self' | 'other_player';
+export type ReportReason = 'inappropriate' | 'harassment' | 'dangerous' | 'spam' | 'other';
 export type ChallengeStatus =
   | 'sent'
   | 'opened'
@@ -150,6 +151,18 @@ export type Database = {
       answer_challenge: { Args: { p_challenge_id: string; p_accept: boolean }; Returns: string };
       use_joker: { Args: { p_challenge_id: string }; Returns: string };
       report_challenge: { Args: { p_challenge_id: string; p_done: boolean }; Returns: string };
+      report_player: {
+        Args: { p_game_id: string; p_user: string; p_reason: ReportReason; p_note?: string };
+        Returns: undefined;
+      };
+      report_written_dare: {
+        Args: { p_challenge_id: string; p_reason: ReportReason; p_note?: string };
+        Returns: undefined;
+      };
+      block_player: { Args: { p_user: string }; Returns: undefined };
+      unblock_player: { Args: { p_user: string }; Returns: undefined };
+      get_my_blocks: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_my_writing_allowed: { Args: Record<PropertyKey, never>; Returns: boolean };
       validate_challenge: { Args: { p_challenge_id: string; p_success: boolean }; Returns: string };
       register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
       unregister_push_token: { Args: { p_token: string }; Returns: undefined };

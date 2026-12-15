@@ -7,6 +7,7 @@ import { AppState, Linking, Platform, Share, StyleSheet, View } from 'react-nati
 import { AdminPanel } from '@/components/admin-panel';
 import { DareCard } from '@/components/dare-card';
 import { PlayerList } from '@/components/player-list';
+import { useSafetySheets } from '@/components/safety-sheets';
 import { Scoreboard } from '@/components/scoreboard';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -121,6 +122,7 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
     const timer = setTimeout(() => setNotice(null), 4000);
     return () => clearTimeout(timer);
   }, [notice]);
+  const safety = useSafetySheets({ gameId: lobby.game.id, run, onNotice: setNotice, busy });
 
   const { game, players, me, myChallenge, toValidate, clockOffsetMs } = lobby;
   const isAdmin = game.adminId === me;
@@ -275,6 +277,7 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
               onAnswer={(accept) => myChallenge && void run(() => answerChallenge(myChallenge.id, accept))}
               onJoker={() => myChallenge && void run(() => playJoker(myChallenge.id))}
               onReport={(done) => myChallenge && void run(() => reportChallenge(myChallenge.id, done))}
+              onReportWritten={() => myChallenge && safety.openDare(myChallenge.id)}
             />
           ) : null}
           {mePlayer && !mePlayer.isPlaying ? <Banner tone="info" message={t('play.gameMaster')} /> : null}
@@ -336,7 +339,7 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
           {notice ? <Banner tone="info" message={notice} testID="admin-sent" /> : null}
 
           <AppText variant="label">{t('play.scores')}</AppText>
-          <Scoreboard players={players} me={me} shared={game.mode === 'couple'} />
+          <Scoreboard players={players} me={me} shared={game.mode === 'couple'} onMore={safety.openPlayer} />
           <AppText variant="caption" center>
             {t('play.rules')}
           </AppText>
@@ -385,12 +388,15 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
             players={players}
             me={me}
             onRemove={isAdmin ? (player) => setConfirm({ kind: 'remove', player }) : undefined}
+            onMore={safety.openPlayer}
           />
+          {notice ? <Banner tone="info" message={notice} testID="safety-notice" /> : null}
         </>
       )}
 
       {actionError && !confirm ? <Banner message={actionError} testID="lobby-action-error" /> : null}
       {liveError && !actionError ? <Banner tone="info" message={t(errorKey(liveError))} /> : null}
+      {safety.sheets}
 
       <ConfirmDialog
         visible={dialog !== null}
@@ -436,6 +442,8 @@ function PushWarning({ status, onRetry }: { status: PushStatus; onRetry: () => v
 function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void> }) {
   const { t } = useTranslation();
   const { busy, error, run } = useAction(refresh);
+  const [notice, setNotice] = useState<string | null>(null);
+  const safety = useSafetySheets({ gameId: lobby.game.id, run, onNotice: setNotice, busy });
   const { game, myChallenge, toValidate, clockOffsetMs } = lobby;
   const couple = game.mode === 'couple';
   const ranked = ranking(lobby.players.filter((p) => p.isPlaying));
@@ -491,6 +499,7 @@ function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void
               onAnswer={() => undefined}
               onJoker={() => undefined}
               onReport={(done) => void run(() => reportChallenge(pendingDare.id, done))}
+              onReportWritten={() => safety.openDare(pendingDare.id)}
             />
           ) : null}
           <ValidationList
@@ -503,10 +512,13 @@ function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void
         </View>
       ) : null}
 
-      <Scoreboard players={lobby.players} me={lobby.me} shared={couple} final />
+      <Scoreboard players={lobby.players} me={lobby.me} shared={couple} final onMore={safety.openPlayer} />
+      {notice ? <Banner tone="info" message={notice} testID="safety-notice" /> : null}
+      {error && !lastCall ? <Banner message={error} testID="results-error" /> : null}
       <AppText variant="caption" center>
         {t('play.rules')}
       </AppText>
+      {safety.sheets}
     </Screen>
   );
 }

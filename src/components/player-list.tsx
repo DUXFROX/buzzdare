@@ -12,10 +12,12 @@ type PlayerListProps = {
   me: string;
   /** Shown to the admin, for everyone but themselves. */
   onRemove?: (player: LobbyPlayer) => void;
+  /** "Report or block": for everyone but me. */
+  onMore?: (player: LobbyPlayer) => void;
 };
 
 /** Participants with their photo (or initial) and role. Never shows the gender. */
-export function PlayerList({ players, me, onRemove }: PlayerListProps) {
+export function PlayerList({ players, me, onRemove, onMore }: PlayerListProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.list} testID="player-list">
@@ -35,6 +37,14 @@ export function PlayerList({ players, me, onRemove }: PlayerListProps) {
                 </AppText>
               ) : null}
             </View>
+            {onMore && !isMe ? (
+              <IconButton
+                testID={`more-${player.pseudo}`}
+                icon="ellipsis-horizontal"
+                accessibilityLabel={t('safety.moreFor', { pseudo: player.pseudo })}
+                onPress={() => onMore(player)}
+              />
+            ) : null}
             {onRemove && !isMe && !player.isAdmin ? (
               <IconButton
                 testID={`remove-${player.pseudo}`}

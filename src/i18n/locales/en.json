@@ -84,7 +84,11 @@
       "DARE_TEXT_TOO_SHORT": "Your dare is too short (5 characters at least).",
       "DARE_TEXT_TOO_LONG": "Your dare is too long (200 characters at most).",
       "DARE_TEXT_NOT_ALLOWED": "This dare cannot be sent: no alcohol, nudity, danger, public places, strangers, links, phone numbers or insults (kisses and hugs: Couple mode only).",
-      "DUEL_SETTLED_BY_PLAYERS": "A duel is settled by its two players."
+      "DUEL_SETTLED_BY_PLAYERS": "A duel is settled by its two players.",
+      "PLAYER_NOT_AVAILABLE": "This player isn't available to you.",
+      "GAME_NOT_AVAILABLE": "You can't join this game.",
+      "INVALID_REPORT": "This report isn't valid.",
+      "WRITING_SUSPENDED": "Your written dares were reported several times: you can't write any for 30 days. Surprise dares still work."
     }
   },
   "welcome": {
@@ -254,7 +258,29 @@
     "plans": "Plans and subscription"
   },
   "safety": {
-    "title": "Safety rules"
+    "report": "Report",
+    "block": "Block",
+    "moreFor": "Report or block {{pseudo}}",
+    "whyPlayer": "Why report {{pseudo}}?",
+    "whyDare": "Why report this dare?",
+    "reasons": {
+      "inappropriate": "Inappropriate content",
+      "harassment": "Harassment or insults",
+      "dangerous": "Dangerous",
+      "spam": "Spam or fake profile",
+      "other": "Something else"
+    },
+    "playerReported": "Thanks, {{pseudo}} has been reported. We'll look at it quickly.",
+    "dareReported": "Thanks, dare reported. It's cancelled, with no effect on your score.",
+    "reportDare": "Report this dare",
+    "blockTitle": "Block {{pseudo}}?",
+    "blockBody": "You will never be in the same game again, and never paired in a dare. You can unblock them in Settings.",
+    "blockConfirm": "Block",
+    "blocked": "{{pseudo}} is blocked.",
+    "blockedTitle": "Blocked players",
+    "blockedIntro": "You will never play with these players again. They don't know you blocked them.",
+    "blockedEmpty": "You haven't blocked anyone.",
+    "unblock": "Unblock"
   },
   "legal": {
     "privacyTitle": "Privacy Policy",

@@ -57,6 +57,11 @@ const SERVER_CODES = [
   'DARE_TEXT_TOO_LONG',
   'DARE_TEXT_NOT_ALLOWED',
   'DUEL_SETTLED_BY_PLAYERS',
+  // Milestone 7: safety (report, block, moderation of written dares).
+  'PLAYER_NOT_AVAILABLE',
+  'GAME_NOT_AVAILABLE',
+  'INVALID_REPORT',
+  'WRITING_SUSPENDED',
 ] as const;
 
 /** Supabase Auth error codes we explain to the user. */

@@ -84,7 +84,11 @@
       "DARE_TEXT_TOO_SHORT": "Ton défi est trop court (5 caractères minimum).",
       "DARE_TEXT_TOO_LONG": "Ton défi est trop long (200 caractères maximum).",
       "DARE_TEXT_NOT_ALLOWED": "Ce défi ne peut pas être envoyé : pas d'alcool, de nudité, de danger, de lieux publics, d'inconnus, de liens, de numéros ni d'insultes (bisous et câlins : mode Couple seulement).",
-      "DUEL_SETTLED_BY_PLAYERS": "Un duel se règle entre ses deux joueurs."
+      "DUEL_SETTLED_BY_PLAYERS": "Un duel se règle entre ses deux joueurs.",
+      "PLAYER_NOT_AVAILABLE": "Ce joueur n'est pas disponible pour toi.",
+      "GAME_NOT_AVAILABLE": "Tu ne peux pas rejoindre cette partie.",
+      "INVALID_REPORT": "Ce signalement n'est pas valable.",
+      "WRITING_SUSPENDED": "Tes défis écrits ont été signalés plusieurs fois : tu ne peux plus en écrire pendant 30 jours. Les défis surprise restent possibles."
     }
   },
   "welcome": {
@@ -254,7 +258,29 @@
     "plans": "Offres et abonnement"
   },
   "safety": {
-    "title": "Règles de sécurité"
+    "report": "Signaler",
+    "block": "Bloquer",
+    "moreFor": "Signaler ou bloquer {{pseudo}}",
+    "whyPlayer": "Pourquoi signaler {{pseudo}} ?",
+    "whyDare": "Pourquoi signaler ce défi ?",
+    "reasons": {
+      "inappropriate": "Contenu inapproprié",
+      "harassment": "Harcèlement ou insultes",
+      "dangerous": "Dangereux",
+      "spam": "Spam ou faux profil",
+      "other": "Autre chose"
+    },
+    "playerReported": "Merci, {{pseudo}} a été signalé. On regarde ça rapidement.",
+    "dareReported": "Merci, défi signalé. Il est annulé, sans effet sur ton score.",
+    "reportDare": "Signaler ce défi",
+    "blockTitle": "Bloquer {{pseudo}} ?",
+    "blockBody": "Vous ne pourrez plus jamais être dans la même partie, et vous ne serez jamais associés dans un défi. Tu pourras le débloquer dans Réglages.",
+    "blockConfirm": "Bloquer",
+    "blocked": "{{pseudo}} est bloqué.",
+    "blockedTitle": "Joueurs bloqués",
+    "blockedIntro": "Tu ne joueras plus jamais avec ces joueurs. Ils ne savent pas que tu les as bloqués.",
+    "blockedEmpty": "Tu n'as bloqué personne.",
+    "unblock": "Débloquer"
   },
   "legal": {
     "privacyTitle": "Politique de confidentialité",

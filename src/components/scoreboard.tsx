@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { AppText } from '@/components/ui/app-text';
+import { IconButton } from '@/components/ui/top-bar';
 import { type LobbyPlayer, ranking } from '@/lib/games';
 import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
@@ -19,10 +20,12 @@ type ScoreboardProps = {
   shared?: boolean;
   /** End of the game: medals for the top 3. */
   final?: boolean;
+  /** "Report or block": for everyone but me. */
+  onMore?: (player: LobbyPlayer) => void;
 };
 
 /** Scores: success 1, failed 0.5, passed or missed 0. Only players who play are ranked. */
-export function Scoreboard({ players, me, shared, final }: ScoreboardProps) {
+export function Scoreboard({ players, me, shared, final, onMore }: ScoreboardProps) {
   const { t, i18n } = useTranslation();
   const playing = players.filter((p) => p.isPlaying);
 
@@ -55,6 +58,14 @@ export function Scoreboard({ players, me, shared, final }: ScoreboardProps) {
                 score: formatScore(player.score, i18n.language),
               })}
             </AppText>
+            {onMore && player.userId !== me ? (
+              <IconButton
+                testID={`score-more-${player.pseudo}`}
+                icon="ellipsis-horizontal"
+                accessibilityLabel={t('safety.moreFor', { pseudo: player.pseudo })}
+                onPress={() => onMore(player)}
+              />
+            ) : null}
           </View>
         );
       })}

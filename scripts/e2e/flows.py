@@ -92,6 +92,15 @@ def game_rpc(route, url, state):
     elif name == 'get_my_active_game': ok({'game_id': g['id'], 'status': g['status'], 'is_admin': g['admin_id'] == g['me']} if g['active'] else None)
     elif name == 'create_game': g['active'] = True; ok(g['id'])
     elif name == 'get_game_state': ok(lobby_json(g))
+    # Milestone 7: safety
+    elif name in ('report_player', 'report_written_dare', 'block_player'):
+        if name == 'report_written_dare': g['dare'] = None
+        if name == 'block_player': g.setdefault('blocks', []).append(body.get('p_user'))
+        ok(None)
+    elif name == 'unblock_player': g['blocks'] = [u for u in g.get('blocks', []) if u != body.get('p_user')]; ok(None)
+    elif name == 'get_my_blocks':
+        names = dict(g['players'])
+        ok([{'user_id': u, 'pseudo': names.get(u, '?'), 'avatar_path': None} for u in g.get('blocks', [])])
     elif name == 'start_game': g['status'] = 'running'; ok('2026-12-14T16:00:00Z')
     elif name == 'open_challenge':
         dare['status'] = 'opened'; dare['answer_deadline'] = iso(60); ok('opened')
@@ -390,6 +399,43 @@ with sync_playwright() as p:
     check('"I won": waits for Lea\'s answer', tid(page, 'dare-awaiting').count() == 1
           and 'Lea' in tid(page, 'dare-awaiting').inner_text(), tid(page, 'dare-awaiting').inner_text() if tid(page, 'dare-awaiting').count() else '')
     check('no page errors (I)', not errors, '; '.join(errors[:3]))
+    ctx.close()
+
+    # J. Milestone 7: report and block a player, report a written dare, unblock in Settings
+    game = {'id': 'g7', 'code': '7777', 'admin_id': 'u2', 'me': UID, 'status': 'running', 'active': True,
+            'mode': 'party', 'players': [('u2', 'Lea'), (UID, 'Max'), ('u3', 'Tom')],
+            'dare': {'id': 'w1', 'status': 'opened', 'written': True, 'from_admin': True,
+                     'text': 'Raconte ta pire blague.', 'answer_deadline': iso(60)}}
+    state = {'profile': 'ready', 'rpc': 'ok', 'calls': [], 'deleted': False, 'game': game}
+    ctx, page, errors = make(browser, state)
+    page.evaluate(f"(v) => localStorage.setItem('sb-{REF}-auth-token', v)", json.dumps(fake_session()))
+    page.goto(BASE + '/game/g7'); page.wait_for_timeout(2500)
+    check('a written dare can be reported', tid(page, 'dare-report-written').count() == 1)
+    check('report or block: on every other player, not on me',
+          tid(page, 'score-more-Lea').count() == 1 and tid(page, 'score-more-Tom').count() == 1 and tid(page, 'score-more-Max').count() == 0)
+    tid(page, 'dare-report-written').click(); page.wait_for_timeout(700)
+    page.screenshot(path='/tmp/e2e-report-reasons.png')
+    tid(page, 'sheet-reason-inappropriate').click(); page.wait_for_timeout(1500)
+    check('written dare reported with its reason', ('report_written_dare', {'p_challenge_id': 'w1', 'p_reason': 'inappropriate'}) in state['calls']
+          and tid(page, 'dare-report-written').count() == 0 and tid(page, 'admin-sent').count() == 1)
+    tid(page, 'score-more-Lea').click(); page.wait_for_timeout(700)
+    page.screenshot(path='/tmp/e2e-report-menu.png')
+    tid(page, 'sheet-report').click(); page.wait_for_timeout(900)
+    tid(page, 'sheet-reason-harassment').click(); page.wait_for_timeout(1500)
+    check('player reported with the game and the reason',
+          ('report_player', {'p_game_id': 'g7', 'p_user': 'u2', 'p_reason': 'harassment'}) in state['calls'])
+    tid(page, 'score-more-Tom').click(); page.wait_for_timeout(700)
+    tid(page, 'sheet-block').click(); page.wait_for_timeout(900)
+    page.screenshot(path='/tmp/e2e-block-confirm.png')
+    tid(page, 'confirm-dialog-confirm').click(); page.wait_for_timeout(1500)
+    check('block asks first, then blocks', ('block_player', {'p_user': 'u3'}) in state['calls'])
+    page.goto(BASE + '/settings'); page.wait_for_timeout(1500)
+    tid(page, 'settings-blocked').click(); page.wait_for_timeout(1500)
+    check('Settings → Blocked players lists Tom', tid(page, 'blocked-Tom').count() == 1)
+    page.screenshot(path='/tmp/e2e-blocked.png')
+    tid(page, 'unblock-Tom').click(); page.wait_for_timeout(1500)
+    check('unblock', ('unblock_player', {'p_user': 'u3'}) in state['calls'] and tid(page, 'blocked-empty').count() == 1)
+    check('no page errors (J)', not errors, '; '.join(errors[:3]))
     ctx.close()
 
     browser.close()
