@@ -287,19 +287,19 @@
     "termsTitle": "Conditions d'utilisation",
     "placeholder": "Brouillon — à compléter et à faire vérifier avant la publication de l'app.",
     "privacy": [
-      "Qui sommes-nous : Buzzdare (coordonnées de l'éditeur à compléter). Contact : {{email}}.",
-      "Ce que nous collectons : ton adresse email, ton pseudo, ton genre (servant uniquement à choisir des défis adaptés, jamais montré aux autres joueurs), ta photo de profil facultative, ta langue, ainsi que la date et la version des conditions acceptées. Ta date de naissance est vérifiée une fois et n'est pas conservée.",
-      "Pourquoi : faire fonctionner ton compte et le jeu. Nous ne vendons jamais tes données et n'affichons pas de publicité basée sur elles.",
-      "Où : les données sont hébergées par Supabase dans l'Union européenne (région à confirmer). Les autres prestataires seront listés ici au fil des fonctionnalités (notifications, abonnements).",
-      "Combien de temps : tant que ton compte existe. Quand tu supprimes ton compte dans les Réglages, tes données sont effacées.",
-      "Tes droits (RGPD) : accès, rectification, effacement, portabilité et opposition. Écris à {{email}}. Tu peux aussi saisir l'autorité de protection des données de ton pays."
+      "Qui sommes-nous : Buzzdare (nom et adresse de l'éditeur à compléter). Contact : {{email}}.",
+      "Ce que nous collectons : ton adresse email, ton pseudo, ton genre (servant uniquement à choisir des défis adaptés, jamais montré aux autres joueurs), ta photo de profil facultative, ta langue, la date et la version des conditions acceptées, tes parties et tes scores, les défis écrits par un admin, ton jeton de notifications, et les signalements et blocages que tu fais. Ta date de naissance est vérifiée une fois et n'est pas conservée.",
+      "Pourquoi : faire fonctionner ton compte et le jeu, t'envoyer les notifications des défis, gérer ton abonnement et protéger les joueurs (signalements et blocages). Nous ne vendons jamais tes données et n'affichons aucune publicité.",
+      "Qui nous aide : Supabase (hébergement, Union européenne, Irlande), Expo (notifications), Apple et Google (notifications, paiements), RevenueCat (abonnements). Chacun ne reçoit que ce dont il a besoin.",
+      "Combien de temps : tant que ton compte existe. Les parties terminées sont effacées après 30 jours. Les signalements sont gardés le temps nécessaire à la sécurité des joueurs. Quand tu supprimes ton compte dans les Réglages, tes données sont effacées.",
+      "Tes droits (RGPD) : accès, rectification, effacement, portabilité et opposition. Écris à {{email}}. Tu peux aussi saisir l'autorité de protection des données (en Belgique : l'APD)."
     ],
     "terms": [
       "Buzzdare est réservé aux adultes (18 ans et plus). En l'utilisant, tu confirmes avoir 18 ans ou plus.",
       "Joue de façon responsable. Ne fais jamais rien de dangereux, d'illégal, ou qui pourrait te blesser ou blesser quelqu'un. Respecte les limites et le consentement de chacun.",
       "Les défis sont des suggestions. Tu es toujours libre d'en passer un, et tu restes responsable de ce que tu choisis de faire.",
-      "Le contenu que tu écris (par exemple des défis personnalisés) ne doit pas être sexuel, haineux, violent ou illégal. Nous pouvons retirer un contenu et fermer un compte qui ne respecte pas ces règles.",
-      "Les abonnements, prix et remboursements seront décrits ici avant le lancement des fonctions payantes.",
+      "Tolérance zéro : le contenu que tu écris (par exemple des défis personnalisés) et ton comportement ne doivent pas être sexuels, haineux, harcelants, violents, dangereux ou illégaux. Chaque joueur peut signaler un joueur ou un défi et bloquer un joueur. Nous traitons les signalements sous 24 heures, retirons le contenu et pouvons fermer les comptes qui ne respectent pas ces règles.",
+      "Abonnements : Standard et Premium sont des abonnements mensuels renouvelés automatiquement jusqu'à ce que tu les résilies dans ton compte App Store ou Google Play, au moins 24 heures avant la fin de la période. Standard commence par 3 jours d'essai gratuit. Les prix sont affichés dans l'app avant l'achat. Seul l'admin d'une partie a besoin d'un abonnement.",
       "Contact : {{email}}."
     ]
   },

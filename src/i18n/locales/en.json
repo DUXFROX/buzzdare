@@ -287,19 +287,19 @@
     "termsTitle": "Terms of Use",
     "placeholder": "Draft — to be completed and checked before publishing the app.",
     "privacy": [
-      "Who we are: Buzzdare (publisher details to be added). Contact: {{email}}.",
-      "What we collect: your email address, your pseudo, your gender (used only to choose fitting dares, never shown to other players), your optional profile photo, your language, and the date and version of the terms you accepted. Your date of birth is checked once and is not stored.",
-      "Why: to run your account and the game. We never sell your data and never show ads based on it.",
-      "Where: data is hosted by Supabase in the European Union (region to be confirmed). Other providers will be listed here as features arrive (notifications, subscriptions).",
-      "How long: as long as your account exists. When you delete your account in Settings, your data is erased.",
-      "Your rights (GDPR): access, correction, deletion, portability and objection. Write to {{email}}. You can also complain to your data protection authority."
+      "Who we are: Buzzdare (publisher name and address to be added). Contact: {{email}}.",
+      "What we collect: your email address, your pseudo, your gender (used only to choose fitting dares, never shown to other players), your optional profile photo, your language, the date and version of the terms you accepted, your games and scores, the dares an admin writes, your notification token, and the reports and blocks you make. Your date of birth is checked once and is not stored.",
+      "Why: to run your account and the game, send you dare notifications, handle your subscription and keep players safe (reports and blocks). We never sell your data and show no ads.",
+      "Who helps us: Supabase (hosting, European Union, Ireland), Expo (notifications), Apple and Google (notifications, payments), RevenueCat (subscriptions). Each only receives what it needs.",
+      "How long: as long as your account exists. Finished games are deleted after 30 days. Reports are kept as long as needed to keep players safe. When you delete your account in Settings, your data is erased.",
+      "Your rights (GDPR): access, correction, deletion, portability and objection. Write to {{email}}. You can also complain to your data protection authority (in Belgium: the APD/GBA)."
     ],
     "terms": [
       "Buzzdare is reserved for adults (18+). By using it, you confirm you are 18 or older.",
       "Play responsibly. Never do anything dangerous, illegal, or that could hurt you or someone else. Respect everyone's limits and consent.",
       "Dares are suggestions. You are always free to skip one, and you remain responsible for what you choose to do.",
-      "Content you write (for example custom dares) must not be sexual, hateful, violent or illegal. We can remove content and close accounts that break these rules.",
-      "Subscriptions, prices and refunds will be described here before paid features launch.",
+      "Zero tolerance: content you write (for example custom dares) and your behaviour must not be sexual, hateful, harassing, violent, dangerous or illegal. Every player can report a player or a dare and block a player. We review reports within 24 hours, remove the content and can close the accounts that break these rules.",
+      "Subscriptions: Standard and Premium are monthly subscriptions that renew automatically until you cancel them in your App Store or Google Play account, at least 24 hours before the end of the period. Standard starts with a 3-day free trial. Prices are shown in the app before you buy. Only the admin of a game needs a subscription.",
       "Contact: {{email}}."
     ]
   },
