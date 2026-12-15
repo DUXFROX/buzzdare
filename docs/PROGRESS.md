@@ -117,6 +117,19 @@ connecté à Claude par le connecteur Supabase.
 - [ ] Migration `20261215130000_admin_cooldown_at_creation` à installer en ligne (fichier `buzzdare-etape-6-delai.sql`).
 - [x] Feu vert de l'utilisateur (15/12/2026) → fusion sur `main`.
 
+### Étape 7 — fait (branche `step-7-safety`, partie de `main` après l'étape 6)
+- [x] Base (`20261215140000_safety.sql`) : `private.reports` (joueur ou défi écrit, raison, note ≤ 300, un signalement par joueur et partie / par défi), `private.blocks` ; RPC `report_player`, `report_written_dare` (annule le défi s'il n'est pas fini), `block_player`, `unblock_player`, `get_my_blocks`, `get_my_writing_allowed` ; déclencheurs : pas de partie commune entre joueurs bloqués (`GAME_NOT_AVAILABLE`), l'admin ne buzze pas un joueur bloqué (`PLAYER_NOT_AVAILABLE`), 3 signalements de défis écrits par 3 joueurs en 30 jours = plus d'écriture (`WRITING_SUSPENDED`) ; tirage des défis sans paire bloquée.
+- [x] Base (`20261215150000_push_receipts.sql`) : chaque envoi de push garde ses jetons (`private.push_batches`), Cron `buzzdare-push-results` toutes les 5 min : tickets puis reçus Expo (après 15 min), jetons `DeviceNotRegistered` supprimés.
+- [x] App : « ⋯ » sur les joueurs (salon, scores, résultats) → Signaler (raison) / Bloquer (confirmation) ; « Signaler ce défi » sur un défi écrit ; Réglages → Joueurs bloqués (`/blocked-players`, car `/blocked` est l'écran des moins de 18 ans) ; textes en/fr.
+- [x] Android : R8 + réduction des ressources (`expo-build-properties` 58.0.12), vérifié par `expo prebuild`. Textes légaux mis à jour (toujours des brouillons).
+- [x] Docs : `docs/milestones/07-safety-and-stores.md` (checklist des stores, requête pour lire les signalements), `docs/GUIDE-FR.md` sections 6 quinquies et 8 bis.
+- [x] Vérifications : base 470 tests OK, Jest 52, `tsc` + `expo lint`, parcours web 69/69, Mobile Release Check 0 problème.
+
+### Étape 7 — reste à faire
+- [ ] Coller `buzzdare-etape-6-delai.sql` puis `buzzdare-etape-7.sql` (non installés en ligne au 15/12/2026 13:40).
+- [ ] Test de l'utilisateur et feu vert → fusion sur `main`.
+- [ ] Publication (avec l'utilisateur, pas à pas) : projet Supabase de production, textes légaux définitifs en ligne, comptes Apple/Google, produits des stores, test fermé Google (12 testeurs, 14 jours), captures, compte de test pour les vérificateurs, `eas build` / `eas submit`. Révocation du jeton Apple seulement si la connexion Apple est activée.
+
 ## Décisions prises (et pourquoi)
 
 | Sujet | Choix | Raison |

@@ -112,9 +112,19 @@ Le recoller plus tard ne crée pas de doublons. Quand Claude ajoute ou corrige d
    - **Duel** : les deux joueurs reçoivent le duel, puis chacun touche « J'ai gagné » ou « J'ai perdu » ;
    - **Sneaky** : la cible est prévenue quand la mission est révélée.
 
+## 6 quinquies. Sécurité (étape 7)
+
+1. **Base de données :** colle `buzzdare-etape-7.sql` dans Supabase → **SQL Editor** → **New query** → **Run** (une seule fois). Colle d'abord `buzzdare-etape-6-delai.sql` s'il n'est pas encore installé.
+2. **Ce qui change dans l'app :**
+   - « ⋯ » à côté de chaque autre joueur (salon, scores, résultats) → **Signaler** (avec une raison) ou **Bloquer** ;
+   - **Signaler ce défi** sous un défi écrit par l'admin (le défi est annulé, sans effet sur le score) ;
+   - **Réglages → Joueurs bloqués** pour débloquer ;
+   - un admin dont les défis écrits sont signalés par 3 joueurs différents en 30 jours ne peut plus en écrire.
+3. **Lire les signalements :** voir la requête dans [étape 7](milestones/07-safety-and-stores.md) (section « Review the reports »). Une fois l'app publiée, Apple attend une réaction sous 24 h.
+
 ## 7. Tester
 
-Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats), [étape 4](milestones/04-subscriptions.md) (abonnements), [étape 5](milestones/05-content.md) (défis de tous les modes), [étape 6](milestones/06-premium.md) (options Premium).
+Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats), [étape 4](milestones/04-subscriptions.md) (abonnements), [étape 5](milestones/05-content.md) (défis de tous les modes), [étape 6](milestones/06-premium.md) (options Premium), [étape 7](milestones/07-safety-and-stores.md) (signaler, bloquer, et la liste pour les stores).
 
 Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « Terminer la partie » pour voir les résultats.
 
@@ -129,16 +139,27 @@ Pour une partie de test rapide : choisis « Toutes les 5 à 10 min », puis « T
 | Faire un « development build » (une vraie version de test de l'app, installée sur ton téléphone) | **Indispensable pour les notifications** (Expo Go n'en a plus) et pour les abonnements (étape 4). Sur iPhone, il faut le compte **Apple Developer** (99 $/an, obligatoire aussi pour publier sur l'App Store). Voir [étape 3](milestones/03-core-loop.md). |
 | Activer Apple et Google (README, section 5) | Connexion en un geste. Apple est obligatoire sur iPhone dès que Google est proposé. Pour Apple dans Expo Go, ajoute `host.exp.Exponent` aux Client IDs seulement le temps de tes tests en solo. |
 
+## 8 bis. Publier sur les stores
+
+La liste complète (en anglais) est dans [étape 7](milestones/07-safety-and-stores.md), section « Store readiness checklist ». Les grandes étapes, dans l'ordre :
+
+1. **Créer un projet Supabase « production »** séparé de celui de test (je te guiderai clic par clic le moment venu).
+2. **Compléter les textes légaux** (ton nom ou celui de ta société, ton adresse, l'email de contact), les faire relire, et les mettre en ligne sur une page web : les stores demandent l'adresse de la politique de confidentialité et une adresse de support.
+3. **Google Play** (25 $ une seule fois) : avec un compte personnel récent, Google exige un **test fermé avec au moins 12 testeurs pendant 14 jours d'affilée** avant de pouvoir publier. Commence-le tôt (tes potes peuvent être les testeurs).
+4. **Apple** (99 $/an) : créer l'app dans App Store Connect, les deux abonnements, l'âge **18+**, les étiquettes de confidentialité, les captures d'écran (iPhone 6,9 pouces : 1320 × 2868 pixels), puis TestFlight.
+5. **Un compte de test pour les vérificateurs** d'Apple et de Google (avec Premium), et un second compte pour rejoindre ses parties.
+6. **Construire et envoyer** : `eas build` puis `eas submit` (je te donnerai les commandes exactes).
+
 ## 9. Ce qu'il faut savoir (risques et limites, en toute honnêteté)
 
 - **Âge** : c'est une déclaration (comme toutes les apps 18+). Le serveur re-vérifie la date et supprime aussitôt le compte d'un mineur, mais quelqu'un qui ment sur sa date peut passer. Le blocage du téléphone saute si on réinstalle l'app ; le serveur, lui, refuse toujours les moins de 18 ans.
 - **Emails** : sans service d'email à toi, seule ton adresse reçoit les emails Supabase (voir section 8).
-- **Apple** : avant la publication (étape 7), il faudra aussi révoquer le jeton Apple quand un compte créé avec Apple est supprimé (règle Apple). C'est noté dans le code.
+- **Apple** : la connexion avec Apple est désactivée. Si tu l'actives un jour (obligatoire dès que Google est proposé), il faudra aussi révoquer le jeton Apple quand un compte créé avec Apple est supprimé (règle Apple) : ce n'est pas encore construit.
 - **Textes légaux** : ce sont des brouillons. Il faudra les compléter (coordonnées de l'éditeur…), les faire relire, et les mettre en ligne sur une page web (les stores demandent une URL).
 - **Supabase gratuit** : un projet inactif pendant une semaine est mis en pause (un clic pour le relancer).
 - **Comptes inachevés** : un compte qui n'a jamais créé son profil est supprimé automatiquement après 48 h (nettoyage de nuit). Normal si tu abandonnes une inscription en test.
 - **Notifications** : Expo Go ne reçoit plus de notifications (depuis Expo SDK 53). Pendant tes tests dans Expo Go, le défi s'affiche dès que tu ouvres l'app, et un bandeau te le rappelle. Les vraies notifications se testent avec un « development build » (section 8).
 - **Abonnements** : le Test Store ne débite jamais d'argent.
-- **Défis** : un correcteur automatique refuse les mots interdits (alcool, nudité, danger, lieux publics, inconnus…), mais il ne remplace pas une relecture humaine : relis-les, surtout Extreme, avant la publication. Les défis écrits par l'admin passent par le même genre de contrôle automatique, qui ne remplace pas non plus une vraie modération : les boutons « signaler » et « bloquer » arrivent à l'étape 7.
+- **Défis** : un correcteur automatique refuse les mots interdits (alcool, nudité, danger, lieux publics, inconnus…), mais il ne remplace pas une relecture humaine : relis-les, surtout Extreme, avant la publication. Les défis écrits par l'admin passent par le même genre de contrôle automatique. Les joueurs peuvent signaler et bloquer (étape 7), mais quelqu'un doit lire les signalements : c'est toi.
 - **Fin de partie** : après la fin, il reste 10 minutes pour dire si on a réussi un défi accepté juste avant, et pour confirmer ceux des autres. Un défi avec un autre joueur que personne ne confirme ne rapporte rien (c'est la règle de la spec).
 - **Tests** : la base a été testée sur un PostgreSQL local qui imite Supabase, et les écrans dans un navigateur avec un faux serveur. Ton test du 14 décembre 2026 (iPhone + navigateur) a confirmé le salon, un défi avec confirmation et les scores. Rien ne remplace d'autres tests sur de vrais téléphones (iPhone et Android).
