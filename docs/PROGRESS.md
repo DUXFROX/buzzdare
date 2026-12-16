@@ -132,7 +132,7 @@ connecté à Claude par le connecteur Supabase.
 - [x] Moments forts : écran « You've been Buzzed! » dans la couleur du mode avec un gros buzzer qui vibre (Reanimated, respecte « réduire les animations », retour haptique) ; défi en carte papier inclinée avec barre des 60 s ; code du salon en 4 touches ; accueil avec les 7 modes en tuiles (un tap ouvre « Créer une partie » avec ce mode, ou explique le cadenas) ; écran de démarrage avec 3 vrais défis en éventail ; résultats avec trophée.
 - [x] Icône iOS, favicon, fond de l'écran de lancement et de l'icône Android passés au violet nuit.
 - [x] Vérifié : `tsc`, `expo lint`, Jest 52, parcours web 75/75 (4 nouveaux : tuiles de l'accueil), captures de tous les écrans regardées (en/fr).
-- [ ] Test de l'utilisateur sur iPhone et feu vert → fusion sur `main`.
+- [x] Feu vert de l'utilisateur (16/12/2026) → fusionné sur `main` (via `languages`).
 
 ### 7 langues (15/12/2026, demande de l'utilisateur : « rajoute l'italien, l'espagnol, le portugais, le néerlandais et l'allemand ») — branche `languages` (partie de `design-refresh`)
 - [x] Base (`20261215170000_languages.sql`) : colonnes `text_de`, `text_es`, `text_it`, `text_nl`, `text_pt` sur `challenges` (5 à 200 caractères) ; `private.challenge_text` choisit la langue du joueur (anglais si pas traduit) ; `private.push_text` (titres et textes des notifications dans les 7 langues) utilisé par `send_pushes` ; filtre des défis écrits complété (mots interdits en allemand, espagnol, italien, néerlandais, portugais ; « ß » = « ss » ; bisous et câlins réservés au mode Couple dans chaque langue).
@@ -140,7 +140,7 @@ connecté à Claude par le connecteur Supabase.
 - [x] App : `src/i18n/languages.ts` (liste des langues et leur nom dans leur langue), fichiers `locales/de|es|it|nl|pt.json` (452 textes chacun, mentions légales comprises) et `native/*.json` (nom de l'app, autorisations iOS) ; `app.json` : `locales` et `supportedLocales` (choix de la langue par app dans les réglages du téléphone) ; langue du téléphone = la première de sa liste que l'app connaît ; Réglages → Langue avec les 7 langues ; la langue du profil (serveur) suit celle de l'app à chaque ouverture (avant, seulement au changement dans les Réglages).
 - [x] Tests : base 545 OK (nouveau `languages.test.sql`, contrôles du catalogue dans les 7 langues), Jest 78 (clés, `{{variables}}` et balises identiques dans chaque langue), parcours web 82/82 (nouveau parcours L : téléphone néerlandais, serveur prévenu, passage à Deutsch, choix gardé), captures dans les 5 nouvelles langues regardées (rien de coupé). Mise à jour simulée sur une copie de la base de production : 630 défis traduits, tous les tests passent ensuite.
 - [x] `buzzdare-langues.sql` collé par l'utilisateur (15/12/2026) ; vérifié en ligne : migration `20261215170000 languages` enregistrée, 630 défis actifs traduits dans les 5 langues (90 par mode), `push_text` en place et utilisé par `send_pushes`, repli sur l'anglais pour une langue inconnue.
-- [ ] Test de l'utilisateur sur iPhone et feu vert → fusion sur `main` (avec `design-refresh`).
+- [x] Test de l'utilisateur sur iPhone (notifications reçues) et feu vert (16/12/2026) → fusionné sur `main` avec `design-refresh`.
 
 ### Étape 7 — reste à faire
 - [x] `buzzdare-etape-6-delai.sql` et `buzzdare-etape-7.sql` collés par l'utilisateur (15/12/2026 ; vérifié : versions 20261215130000/140000/150000, une seule `create_game`, 2 déclencheurs de garde, Cron `buzzdare-push-results`). Il a vu une erreur : sans doute un fichier relancé une 2ᵉ fois (refusé en bloc, sans effet).
