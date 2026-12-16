@@ -1,8 +1,9 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { ModeGrid } from '@/components/mode-grid';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { ChipGroup } from '@/components/ui/chip-group';
@@ -42,11 +43,36 @@ type Cooldown = `${(typeof COOLDOWN_CHOICES)[number]}`;
 /** The admin picks the options, then gets the 4-digit code in the lobby. */
 export default function CreateGame() {
   const { t } = useTranslation();
+  // A mode tapped on the home screen.
+  const { mode: modeParam } = useLocalSearchParams<{ mode?: string }>();
   const [tier, setTier] = useState<PlanTier>('free');
+  // The mode tapped on the home screen is applied once, when the plan is known.
+  const modeParamApplied = useRef(false);
   const [options, setOptions] = useState<GameOptions>(DEFAULT_OPTIONS);
   const [info, setInfo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  /** A mode tapped on the home screen: picked if the plan allows it, else explained. */
+  const applyModeParam = useCallback(
+    (plan: PlanTier) => {
+      if (modeParamApplied.current) return;
+      modeParamApplied.current = true;
+      const mode = GAME_MODES.find((candidate) => candidate === modeParam);
+      if (!mode) return;
+      if (isTierEnough(tierForMode(mode), plan)) {
+        setOptions((current) => ({ ...current, mode }));
+      } else {
+        setInfo(
+          t('create.locked', {
+            option: t(`game.modes.${mode}.name`),
+            tier: t(`game.tiers.${tierForMode(mode)}`),
+          }),
+        );
+      }
+    },
+    [modeParam, t],
+  );
 
   // Each time the screen shows (also when coming back from the plans screen).
   useFocusEffect(
@@ -55,7 +81,10 @@ export default function CreateGame() {
       void (async () => {
         try {
           let value = await getMyPlan();
-          if (active) setTier(value);
+          if (active) {
+            setTier(value);
+            applyModeParam(value);
+          }
           // The store may know about a purchase or renewal the server has not seen yet.
           if (await catchUpServerPlan(value)) {
             value = await getMyPlan();
@@ -63,12 +92,13 @@ export default function CreateGame() {
           }
         } catch {
           // Stay on the last known plan for the display: the server checks it anyway.
+          if (active) applyModeParam('free');
         }
       })();
       return () => {
         active = false;
       };
-    }, []),
+    }, [applyModeParam]),
   );
 
   const isLocked = (required: PlanTier) => !isTierEnough(required, tier);
@@ -181,14 +211,17 @@ export default function CreateGame() {
         </>
       ) : null}
 
-      <ChoiceGroup<GameMode>
-        label={t('game.modeLabel')}
-        choices={modeChoices}
-        value={options.mode}
-        onChange={(mode) => update({ mode })}
-        onLockedPress={(mode) => explainLock(t(`game.modes.${mode}.name`), tierForMode(mode))}
-        testIDPrefix="mode"
-      />
+      <View style={styles.section}>
+        <AppText variant="label">{t('game.modeLabel')}</AppText>
+        <ModeGrid
+          label={t('game.modeLabel')}
+          choices={modeChoices}
+          value={options.mode}
+          onChange={(mode) => update({ mode })}
+          onLockedPress={(mode) => explainLock(t(`game.modes.${mode}.name`), tierForMode(mode))}
+          testIDPrefix="mode"
+        />
+      </View>
       {soon('mode')}
 
       <ChipGroup<Intensity>
@@ -248,6 +281,7 @@ export default function CreateGame() {
 }
 
 const styles = StyleSheet.create({
+  section: { gap: spacing.sm },
   last: { marginBottom: spacing.lg },
   cooldown: { marginTop: spacing.lg, gap: spacing.xs },
 });

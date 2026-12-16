@@ -5,7 +5,7 @@ import { Avatar } from '@/components/avatar';
 import { AppText } from '@/components/ui/app-text';
 import { IconButton } from '@/components/ui/top-bar';
 import type { LobbyPlayer } from '@/lib/games';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
 type PlayerListProps = {
   players: LobbyPlayer[];
@@ -21,13 +21,17 @@ export function PlayerList({ players, me, onRemove, onMore }: PlayerListProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.list} testID="player-list">
-      {players.map((player) => {
+      {players.map((player, index) => {
         const isMe = player.userId === me;
         return (
-          <View key={player.userId} style={styles.row} testID={`player-${player.pseudo}`}>
+          <View
+            key={player.userId}
+            style={[styles.row, index > 0 && styles.divider]}
+            testID={`player-${player.pseudo}`}
+          >
             <Avatar pseudo={player.pseudo} path={player.avatarPath} size={44} />
             <View style={styles.text}>
-              <AppText numberOfLines={1}>
+              <AppText numberOfLines={1} style={styles.name}>
                 {player.pseudo}
                 {isMe ? <AppText variant="muted">{` (${t('lobby.you')})`}</AppText> : null}
               </AppText>
@@ -61,17 +65,16 @@ export function PlayerList({ players, me, onRemove, onMore }: PlayerListProps) {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.sm },
+  list: { borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   text: { flex: 1, gap: 2 },
+  name: { fontFamily: fonts.semi },
   role: { color: colors.primary },
 });

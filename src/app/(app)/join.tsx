@@ -119,15 +119,15 @@ export default function Join() {
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
   code: {
-    height: 88,
+    height: 92,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
-    color: colors.text,
-    fontFamily: fonts.display,
-    fontSize: 44,
-    letterSpacing: 16,
+    color: colors.primary,
+    fontFamily: fonts.black,
+    fontSize: 48,
+    letterSpacing: 18,
     textAlign: 'center',
   },
 });

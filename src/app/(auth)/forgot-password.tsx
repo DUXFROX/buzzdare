@@ -12,6 +12,7 @@ import { TextField } from '@/components/ui/text-field';
 import { TopBar } from '@/components/ui/top-bar';
 import { sendPasswordResetEmail, verifyPasswordResetCode } from '@/lib/auth-actions';
 import { errorKey } from '@/lib/errors';
+import { fonts } from '@/theme/tokens';
 
 /** Step 1: send the reset email. Step 2: type the code (or tap the link) → choose a new password. */
 export default function ForgotPassword() {
@@ -94,7 +95,7 @@ export default function ForgotPassword() {
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
           maxLength={10}
-          style={{ letterSpacing: 6, fontSize: 24, fontWeight: '700' }}
+          style={{ letterSpacing: 6, fontSize: 24, fontFamily: fonts.bold }}
         />
       ) : (
         <TextField

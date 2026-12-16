@@ -64,6 +64,26 @@ begin
   perform tests.check(not exists (select 1 from public.challenges
                                   where type = 'self' and (text_en like '%{target}%' or text_fr like '%{target}%')),
     '{target} only in dares with another player');
+  -- 7 languages (15/12/2026): every active dare is translated, {target} kept in each text.
+  perform tests.check(not exists (select 1 from public.challenges
+                                  where active and (text_de is null or text_es is null or text_it is null
+                                                    or text_nl is null or text_pt is null)),
+    'every active dare exists in German, Spanish, Italian, Dutch and Portuguese');
+  perform tests.check(not exists (select 1 from public.challenges
+                                  where active and type = 'other_player'
+                                    and not (text_de like '%{target}%' and text_es like '%{target}%'
+                                             and text_it like '%{target}%' and text_nl like '%{target}%'
+                                             and text_pt like '%{target}%')),
+    'dares with another player name {target} in every language');
+  perform tests.check(not exists (select 1 from public.challenges
+                                  where type = 'self'
+                                    and concat(text_de, text_es, text_it, text_nl, text_pt) like '%{target}%'),
+    'no {target} in the translations of solo dares');
+  perform tests.check((select count(*) = count(distinct (mode, lower(text_de))) and count(*) = count(distinct (mode, lower(text_es)))
+                              and count(*) = count(distinct (mode, lower(text_it))) and count(*) = count(distinct (mode, lower(text_nl)))
+                              and count(*) = count(distinct (mode, lower(text_pt)))
+                       from public.challenges where active),
+    'no translated text twice in a mode');
   perform tests.check(not exists (select 1 from public.challenges where mode in ('sneaky', 'duel') and type = 'self'),
     'Sneaky and Duel dares always involve another player');
   perform tests.check(not exists (select 1 from public.challenges

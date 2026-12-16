@@ -122,6 +122,15 @@ Le recoller plus tard ne crée pas de doublons. Quand Claude ajoute ou corrige d
    - un admin dont les défis écrits sont signalés par 3 joueurs différents en 30 jours ne peut plus en écrire.
 3. **Lire les signalements :** voir la requête dans [étape 7](milestones/07-safety-and-stores.md) (section « Review the reports »). Une fois l'app publiée, Apple attend une réaction sous 24 h.
 
+## 6 sexies. Les langues (7 langues)
+
+L'app parle anglais, français, allemand, espagnol, italien, néerlandais et portugais (du Brésil). Les 630 défis et les notifications existent dans les 7 langues.
+
+1. **Base de données :** colle `buzzdare-langues.sql` dans Supabase → **SQL Editor** → **New query** → **Run** (une seule fois : Bloc-notes, Ctrl+A, Ctrl+C, puis Ctrl+V dans Supabase). Le fichier est gros (300 Ko) : attends quelques secondes après le collage. Résultat attendu : « Success. No rows returned ».
+2. **Dans l'app :** par défaut, l'app prend la langue du téléphone (la première langue de la liste du téléphone que l'app connaît, sinon l'anglais). Pour forcer une langue : **Réglages → Langue**. Chaque langue est écrite dans sa propre langue (Deutsch, Español…), pour qu'on la retrouve même sans comprendre l'écran.
+3. **Ce qui suit la langue :** les textes de l'app, les défis reçus et les notifications. Le serveur apprend ta langue tout seul à l'ouverture de l'app.
+4. **Une traduction à corriger ?** Dis-le à Claude (le mode et la phrase) : il corrige le fichier du mode et te renvoie un fichier à coller. Un défi pas encore traduit s'affiche en anglais.
+
 ## 7. Tester
 
 Listes à cocher (en anglais) : [étape 1](milestones/01-foundation.md) (comptes, âge, profil), [étape 2](milestones/02-lobby.md) (parties, code, salon), [étape 3](milestones/03-core-loop.md) (défis, minuteur, joker, scores, résultats), [étape 4](milestones/04-subscriptions.md) (abonnements), [étape 5](milestones/05-content.md) (défis de tous les modes), [étape 6](milestones/06-premium.md) (options Premium), [étape 7](milestones/07-safety-and-stores.md) (signaler, bloquer, et la liste pour les stores).

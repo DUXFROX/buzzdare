@@ -9,12 +9,15 @@
  *   {
  *     "mode": "party",
  *     "dares": [
- *       { "i": 1, "en": "Dance like a robot for 10 seconds.", "fr": "Danse comme un robot pendant 10 secondes." },
+ *       { "i": 1, "en": "Dance like a robot for 10 seconds.", "fr": "Danse comme un robot pendant 10 secondes.",
+ *         "de": "…", "es": "…", "it": "…", "nl": "…", "pt": "…" },
  *       { "i": 2, "t": "o", "en": "Give {target} a compliment.", "fr": "Fais un compliment à {target}.", "p": ["mm", "ff"] }
  *     ]
  *   }
  *   i    intensity 1 to 3
- *   t    "s" = the player alone (default), "o" = with another player, named {target} in both texts
+ *   t    "s" = the player alone (default), "o" = with another player, named {target} in every text
+ *   en, fr, de, es, it, nl, pt   the texts (en and fr required; a language that no dare has yet is
+ *        only a warning, the app then shows English; a language some dares have must be in all)
  *   p    gender pairs allowed for "o" dares: any (default), mm, ff, mf. Extreme ignores them.
  *        Players who prefer not to say their gender only get "any" dares.
  *   v    another player must confirm it was done (default: yes for "o", no for "s")
@@ -36,6 +39,8 @@ const MODES = ['chill', 'party', 'move', 'sneaky', 'duel', 'extreme', 'couple'];
 const PAIRS = new Set(['any', 'mm', 'ff', 'mf']);
 const TARGET_PER_INTENSITY = 30;
 const MAX_LENGTH = 200; // the database accepts 300; longer dares are hard to read at a party
+const LANGS = ['en', 'fr', 'de', 'es', 'it', 'nl', 'pt'];
+const REQUIRED_LANGS = ['en', 'fr'];
 
 // Content rules (spec §9): no sexual content or nudity, no alcohol, no real danger,
 // no illegal acts, nothing in risky public places. A word list cannot judge a dare,
@@ -58,9 +63,42 @@ const BANNED = {
   words(['nue?s?', 'nudité', `déshabill${MORE}`, 'sous-vêtements?', 'culottes?', 'caleçons?', 'soutien-gorge', `sex${MORE}`, 'seins?', 'fesses?', 'strip-tease']),
   words(['couteaux?', 'feu', 'briquets?', 'bougies?', 'conduire', 'voiture', 'routes?', 'rues?', 'circulation', 'toit', 'balcon', `escalad${MORE}`, `grimp${MORE}`, 'drogues?', 'voler', 'inconnu(?:e|s|es)?', 'respiration', 'tourne sur toi', 'vertige', 'dehors', 'voisin(?:e|s|es)?']),
   ],
+  de: [
+  words([`alkohol${MORE}`, `bier${MORE}`, 'wein', 'weine', 'schnaps', 'wodka', 'whisky', 'rum', 'tequila', 'cocktails?', `betrunken${MORE}`, 'besoffen', 'saufen', 'shots?', 'bar']),
+  words([`nackt${MORE}`, 'ausziehen', 'unterwäsche', `sex${MORE}`, 'bh', 'brüste', 'titten', 'hintern', 'po', 'striptease']),
+  words(['messer', `feuer${MORE}`, 'kerzen?', `autofahr${MORE}`, 'autos?', `straße${MORE}`, 'dach', `kletter${MORE}`, 'drogen', 'klauen', 'stehlen', 'polizei', `fremde${MORE}`, `atem${MORE}`, 'schwindel', 'draußen', `nachbar${MORE}`]),
+  ],
+  es: [
+  words([`alcohol${MORE}`, 'cervezas?', 'vinos?', 'vodka', 'whisky', 'ron', 'tequila', 'cócteles?', 'chupitos?', `borrach${MORE}`, 'shots?', 'bares?']),
+  words([`desnud${MORE}`, 'ropa interior', 'sujetador', 'sexo', `sexual${MORE}`, 'tetas?', 'pechos?', 'culos?', 'striptease']),
+  words(['cuchillos?', 'fuego', 'mechero', 'velas?', 'conducir', 'coches?', 'carreteras?', 'calles?', 'tráfico', 'tejados?', 'balcón', 'escalar', 'trepar', 'drogas?', 'robar', 'policía', `desconocid${MORE}`, 'respiración', 'mareo', 'afuera', `vecin${MORE}`]),
+  ],
+  it: [
+  words([`alcol${MORE}`, 'birra', 'birre', 'vino', 'vini', 'vodka', 'whisky', 'rum', 'tequila', 'cocktail', 'shot', `ubriac${MORE}`, 'bar']),
+  words(['nud[oaie]', `spogli${MORE}`, 'mutande', 'reggiseno', 'sesso', `sessual${MORE}`, 'tette', 'seno', 'culo', 'striptease']),
+  words(['coltell[oi]', 'fuoco', 'accendino', 'candel[ae]', 'guidare', 'auto', 'strad[ae]', 'traffico', 'tett[oi]', 'balcone', `arrampic${MORE}`, 'droga', 'droghe', 'rubare', 'polizia', `sconosciut${MORE}`, 'respiro', 'vertigini', 'vicini di casa']),
+  ],
+  nl: [
+  words(['alcohol', `bier${MORE}`, `wijn${MORE}`, 'wodka', 'whisky', 'rum', 'tequila', 'cocktails?', 'shotjes?', 'shots?', 'dronken', 'zuipen', 'bar']),
+  words([`naakt${MORE}`, 'uitkleden', 'ondergoed', 'seks', `seksu${MORE}`, 'bh', 'borsten', 'tieten', 'kont', 'striptease']),
+  words(['mes', 'messen', `vuur${MORE}`, 'aansteker', 'kaarsen?', 'autorijden', 'auto', "auto's", 'straat', 'straten', 'verkeer', 'dak', 'balkon', 'klimmen', 'drugs', 'wiet', 'stelen', 'politie', `vreemde${MORE}`, `adem${MORE}`, 'duizelig', 'buiten', 'buren']),
+  ],
+  pt: [
+  words(['álcool', 'cervejas?', 'vinhos?', 'vodka', 'uísque', 'rum', 'tequila', 'drinks?', 'shots?', `bêbad${MORE}`, 'porre', 'bar']),
+  words(['nua?s?', `pelad${MORE}`, 'cueca', 'calcinha', 'sutiã', 'sexo', `sexua${MORE}`, 'peitos?', 'seios?', 'bunda', 'striptease']),
+  words(['facas?', 'fogo', 'isqueiro', 'velas?', 'dirigir', 'carros?', 'estradas?', 'ruas?', 'trânsito', 'telhados?', 'sacada', 'varanda', 'escalar', 'drogas?', 'roubar', 'polícia', `desconhecid${MORE}`, 'respiração', 'tontura', 'lá fora', `vizinh${MORE}`]),
+  ],
 };
 // Affection between partners: only in Couple mode.
-const COUPLE_ONLY = { en: words([`kiss${MORE}`, `cuddl${MORE}`, `hug${MORE}`]), fr: words(['bisous?', `embrass${MORE}`, 'câlins?']) };
+const COUPLE_ONLY = {
+  en: words([`kiss${MORE}`, `cuddl${MORE}`, `hug${MORE}`]),
+  fr: words(['bisous?', `embrass${MORE}`, 'câlins?']),
+  de: words([`küss${MORE}`, 'kuss', `umarm${MORE}`, `kuschel${MORE}`]),
+  es: words(['besos?', `besa${MORE}`, `abraz${MORE}`]),
+  it: words(['baci', 'bacio', `bacia${MORE}`, `abbracc${MORE}`, `coccol${MORE}`]),
+  nl: words(['kus', 'kussen', `zoen${MORE}`, `knuffel${MORE}`]),
+  pt: words([`beij${MORE}`, `abraç${MORE}`]),
+};
 
 const problems = [];
 const warnings = [];
@@ -90,6 +128,19 @@ function checkText(file, index, lang, text, mode) {
 }
 
 const files = readdirSync(CONTENT_DIR).filter((name) => name.endsWith('.json')).sort();
+// Languages that at least one dare has: those must be complete.
+const started = new Set(REQUIRED_LANGS);
+for (const file of files) {
+  try {
+    for (const d of JSON.parse(readFileSync(join(CONTENT_DIR, file), 'utf8')).dares ?? []) {
+      for (const lang of LANGS) if (typeof d[lang] === 'string') started.add(lang);
+    }
+  } catch {
+    // reported below
+  }
+}
+const ACTIVE_LANGS = LANGS.filter((lang) => started.has(lang));
+for (const lang of LANGS) if (!started.has(lang)) warnings.push(`${lang}: not translated yet (the app shows English)`);
 for (const file of files) {
   let data;
   try {
@@ -111,9 +162,8 @@ for (const file of files) {
     const type = d.t === 'o' ? 'other_player' : d.t === undefined || d.t === 's' ? 'self' : null;
     if (!type) problem(file, index, 't must be "s" or "o"');
     if (![1, 2, 3].includes(d.i)) problem(file, index, 'i (intensity) must be 1, 2 or 3');
-    checkText(file, index, 'en', d.en, mode);
-    checkText(file, index, 'fr', d.fr, mode);
-    for (const lang of ['en', 'fr']) {
+    for (const lang of ACTIVE_LANGS) checkText(file, index, lang, d[lang], mode);
+    for (const lang of ACTIVE_LANGS) {
       const named = typeof d[lang] === 'string' && d[lang].includes('{target}');
       if (type === 'other_player' && !named) problem(file, index, `${lang}: a dare with another player must name {target}`);
       if (type === 'self' && named) problem(file, index, `${lang}: {target} only in dares with another player (t: "o")`);
@@ -136,8 +186,7 @@ for (const file of files) {
         mode,
         intensity: d.i,
         type,
-        en: d.en,
-        fr: d.fr,
+        ...Object.fromEntries(LANGS.map((lang) => [lang, typeof d[lang] === 'string' ? d[lang] : null])),
         pairs,
         validation: d.v ?? type === 'other_player',
         tags,
@@ -149,9 +198,10 @@ for (const file of files) {
 
 // Duplicates (same text anywhere, case and punctuation ignored).
 const norm = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-for (const lang of ['en', 'fr']) {
+for (const lang of ACTIVE_LANGS) {
   const seen = new Map();
   for (const dare of all) {
+    if (dare[lang] === null) continue;
     const k = norm(dare[lang]);
     if (seen.has(k)) problems.push(`${dare.where}: same ${lang} text as ${seen.get(k)}`);
     else seen.set(k, dare.where);
@@ -181,12 +231,12 @@ if (problems.length > 0) {
 }
 
 if (process.argv.includes('--sql')) {
-  const q = (text) => `'${text.replace(/'/g, "''")}'`;
+  const q = (text) => (text === null ? 'null' : `'${text.replace(/'/g, "''")}'`);
   const arr = (list) => (list.length ? `array[${list.map(q).join(', ')}]::text[]` : `'{}'::text[]`);
   const modes = [...new Set(all.map((d) => d.mode))];
   const lines = all.map(
     (d) =>
-      `  (${q(d.key)}, ${q(d.mode)}, ${d.intensity}, ${q(d.type)}, ${q(d.en)}, ${q(d.fr)}, ${arr(d.pairs)}, ${d.validation}, ${arr(d.tags)}, true)`,
+      `  (${q(d.key)}, ${q(d.mode)}, ${d.intensity}, ${q(d.type)}, ${LANGS.map((lang) => q(d[lang])).join(', ')}, ${arr(d.pairs)}, ${d.validation}, ${arr(d.tags)}, true)`,
   );
   const sql = `-- =============================================================================
 -- Buzzdare dare catalog (${all.length} dares). GENERATED by scripts/content/build-challenges.mjs
@@ -197,15 +247,14 @@ if (process.argv.includes('--sql')) {
 begin;
 
 insert into public.challenges
-  (key, mode, intensity, type, text_en, text_fr, allowed_gender_pairs, requires_validation, tags, active)
+  (key, mode, intensity, type, ${LANGS.map((lang) => `text_${lang}`).join(', ')}, allowed_gender_pairs, requires_validation, tags, active)
 values
 ${lines.join(',\n')}
 on conflict (key) do update set
   mode = excluded.mode,
   intensity = excluded.intensity,
   type = excluded.type,
-  text_en = excluded.text_en,
-  text_fr = excluded.text_fr,
+${LANGS.map((lang) => `  text_${lang} = excluded.text_${lang},`).join('\n')}
   allowed_gender_pairs = excluded.allowed_gender_pairs,
   requires_validation = excluded.requires_validation,
   tags = excluded.tags,

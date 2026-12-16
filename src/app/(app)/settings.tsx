@@ -13,6 +13,7 @@ import { Screen } from '@/components/ui/screen';
 import { TopBar } from '@/components/ui/top-bar';
 import { config } from '@/lib/config';
 import { errorKey } from '@/lib/errors';
+import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from '@/i18n/languages';
 import type { LanguagePreference } from '@/lib/local-flags';
 import { useAuth } from '@/providers/auth-provider';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -20,8 +21,8 @@ import { colors, radius, spacing } from '@/theme/tokens';
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
-      <AppText variant="caption" style={styles.sectionTitle}>
-        {title.toUpperCase()}
+      <AppText variant="label" style={styles.sectionTitle} accessibilityRole="header">
+        {title}
       </AppText>
       <View style={styles.card}>{children}</View>
     </View>
@@ -81,11 +82,21 @@ export default function Settings() {
             {t('settings.signedInAs', { email: session.user.email })}
           </AppText>
         ) : null}
-        <Row testID="settings-edit-profile" icon="person-outline" label={t('settings.editProfile')} onPress={() => router.push('/profile')} />
+        <Row
+          testID="settings-edit-profile"
+          icon="person-outline"
+          label={t('settings.editProfile')}
+          onPress={() => router.push('/profile')}
+        />
       </Section>
 
       <Section title={t('settings.subscription')}>
-        <Row testID="settings-plans" icon="sparkles-outline" label={t('settings.plans')} onPress={() => router.push('/plans')} />
+        <Row
+          testID="settings-plans"
+          icon="sparkles-outline"
+          label={t('settings.plans')}
+          onPress={() => router.push('/plans')}
+        />
       </Section>
 
       <Section title={t('settings.language')}>
@@ -98,8 +109,7 @@ export default function Settings() {
             testIDPrefix="language"
             choices={[
               { value: 'system', label: t('settings.languageSystem') },
-              { value: 'en', label: t('language.en') },
-              { value: 'fr', label: t('language.fr') },
+              ...SUPPORTED_LANGUAGES.map((code) => ({ value: code, label: LANGUAGE_NAMES[code] })),
             ]}
           />
         </View>
@@ -107,7 +117,12 @@ export default function Settings() {
 
       <Section title={t('settings.safetyLegal')}>
         <Row icon="shield-checkmark-outline" label={t('settings.safetyRules')} onPress={() => router.push('/safety')} />
-        <Row testID="settings-blocked" icon="ban-outline" label={t('safety.blockedTitle')} onPress={() => router.push('/blocked-players')} />
+        <Row
+          testID="settings-blocked"
+          icon="ban-outline"
+          label={t('safety.blockedTitle')}
+          onPress={() => router.push('/blocked-players')}
+        />
         <Row icon="lock-closed-outline" label={t('settings.privacy')} onPress={() => router.push('/legal/privacy')} />
         <Row icon="document-text-outline" label={t('settings.terms')} onPress={() => router.push('/legal/terms')} />
         <AppText variant="caption" style={styles.cardText}>
@@ -163,12 +178,10 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  sectionTitle: { letterSpacing: 1, marginLeft: spacing.xs },
+  sectionTitle: { color: colors.textMuted, marginLeft: spacing.xs },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.lg,
     overflow: 'hidden',
   },
   cardText: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },

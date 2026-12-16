@@ -5,7 +5,7 @@ import { Avatar } from '@/components/avatar';
 import { AppText } from '@/components/ui/app-text';
 import { IconButton } from '@/components/ui/top-bar';
 import { type LobbyPlayer, ranking } from '@/lib/games';
-import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, modeColors, radius, spacing } from '@/theme/tokens';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -41,12 +41,17 @@ export function Scoreboard({ players, me, shared, final, onMore }: ScoreboardPro
 
   return (
     <View style={styles.list} testID="scoreboard">
-      {ranking(playing).map((player) => {
+      {ranking(playing).map((player, index) => {
         // Equal scores share the same rank (and medal).
         const rank = 1 + playing.filter((other) => other.score > player.score).length;
         return (
-          <View key={player.userId} style={[styles.row, player.userId === me && styles.me]}>
-            <AppText style={styles.rank}>{final && rank <= 3 ? MEDALS[rank - 1] : String(rank)}</AppText>
+          <View
+            key={player.userId}
+            style={[styles.row, index > 0 && styles.divider, player.userId === me && styles.me]}
+          >
+            <AppText style={[styles.rank, rank === 1 && styles.rankFirst]}>
+              {final && rank <= 3 ? MEDALS[rank - 1] : String(rank)}
+            </AppText>
             <Avatar pseudo={player.pseudo} path={player.avatarPath} size={36} />
             <AppText numberOfLines={1} style={styles.name}>
               {player.pseudo}
@@ -74,25 +79,35 @@ export function Scoreboard({ players, me, shared, final, onMore }: ScoreboardPro
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.sm },
+  // One panel, rows split by hairlines: a leaderboard, not a pile of cards.
+  list: { borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.md,
+    minHeight: 60,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
   },
-  me: { borderWidth: 1, borderColor: colors.primary },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  // Me: a yellow mark on the left edge.
+  me: {
+    backgroundColor: colors.surfaceRaised,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
+    paddingLeft: spacing.lg - 4,
+  },
   rank: {
-    width: 28,
+    width: 26,
     textAlign: 'center',
-    fontFamily: fonts.display,
+    fontFamily: fonts.black,
     fontSize: 18,
+    lineHeight: 22,
+    color: colors.textSubtle,
   },
-  name: { flex: 1 },
-  score: { fontFamily: fonts.displaySemi, fontSize: 18, color: colors.primary },
+  rankFirst: { color: colors.primary },
+  name: { flex: 1, fontFamily: fonts.semi },
+  score: { fontFamily: fonts.black, fontSize: 19, lineHeight: 24, color: colors.primary },
   shared: {
     alignItems: 'center',
     gap: spacing.xs,
@@ -103,9 +118,9 @@ const styles = StyleSheet.create({
   // Big numbers need their own line height (the default one is for body text,
   // otherwise the number overlaps the label above it).
   sharedScore: {
-    fontFamily: fonts.display,
-    fontSize: 48,
-    lineHeight: 58,
-    color: colors.accent,
+    fontFamily: fonts.black,
+    fontSize: 56,
+    lineHeight: 64,
+    color: modeColors.couple,
   },
 });

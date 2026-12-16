@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { type AppLanguage, isAppLanguage } from '@/i18n/languages';
+
 /**
  * Small settings kept on this phone only (not in the database).
  */
@@ -9,7 +11,7 @@ const KEYS = {
   language: 'buzzdare.language',
 } as const;
 
-export type LanguagePreference = 'system' | 'en' | 'fr';
+export type LanguagePreference = 'system' | AppLanguage;
 
 export type LocalFlags = {
   disclaimerAccepted: boolean;
@@ -25,7 +27,7 @@ export async function readLocalFlags(): Promise<LocalFlags> {
     return {
       disclaimerAccepted: map[KEYS.disclaimerAccepted] === '1',
       ageBlocked: map[KEYS.ageBlocked] === '1',
-      language: language === 'en' || language === 'fr' ? language : 'system',
+      language: isAppLanguage(language) ? language : 'system',
     };
   } catch {
     return { disclaimerAccepted: false, ageBlocked: false, language: 'system' };

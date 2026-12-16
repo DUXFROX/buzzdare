@@ -6,6 +6,8 @@ import { AppState, Linking, Platform, Share, StyleSheet, View } from 'react-nati
 
 import { AdminPanel } from '@/components/admin-panel';
 import { DareCard } from '@/components/dare-card';
+import { IconBadge } from '@/components/icon-badge';
+import { ModeTag } from '@/components/mode-tag';
 import { PlayerList } from '@/components/player-list';
 import { useSafetySheets } from '@/components/safety-sheets';
 import { Scoreboard } from '@/components/scoreboard';
@@ -37,7 +39,7 @@ import {
 } from '@/lib/games';
 import { enablePushNotifications, type PushStatus } from '@/lib/push';
 import { useLobby } from '@/lib/use-lobby';
-import { colors, fonts, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, radius, spacing, touch } from '@/theme/tokens';
 import type { GameMode } from '@/types/database';
 
 type Confirm = { kind: 'leave' | 'cancel' | 'end' } | { kind: 'remove'; player: LobbyPlayer };
@@ -259,7 +261,10 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
         <>
           <View style={styles.header} testID="game-running">
             <AppText variant="title">{t('lobby.runningTitle')}</AppText>
-            {endsAt ? <AppText variant="label">{t('lobby.endsAt', { time: endsAt })}</AppText> : null}
+            <View style={styles.headerMeta}>
+              <ModeTag mode={game.mode} />
+              {endsAt ? <AppText variant="small">{t('lobby.endsAt', { time: endsAt })}</AppText> : null}
+            </View>
           </View>
 
           {push && push.state !== 'enabled' && Platform.OS !== 'web' && mePlayer?.isPlaying ? (
@@ -286,7 +291,7 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
           {game.canPause && mePlayer?.isPlaying ? (
             mePlayer.paused ? (
               <View style={styles.paused} testID="paused-card">
-                <Ionicons name="pause-circle" size={40} color={colors.primary} />
+                <Ionicons name="pause-circle" size={44} color={colors.primary} />
                 <AppText variant="heading" center>
                   {t('play.pausedTitle')}
                 </AppText>
@@ -348,9 +353,25 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
         <>
           <View style={styles.card}>
             <AppText variant="label">{t('lobby.codeLabel')}</AppText>
-            <AppText testID="lobby-code" style={styles.code} accessibilityLabel={game.code.split('').join(' ')}>
-              {game.code}
-            </AppText>
+            {/* One key per digit: easy to read out loud across the room. */}
+            <View
+              testID="lobby-code"
+              style={styles.codeRow}
+              accessible
+              accessibilityRole="text"
+              accessibilityLabel={game.code.split('').join(' ')}
+            >
+              {game.code.split('').map((digit, index) => (
+                <View key={`${index}-${digit}`} style={styles.key}>
+                  <View style={styles.keyEdge} />
+                  <View style={styles.keyFace}>
+                    <AppText style={styles.keyDigit} maxFontSizeMultiplier={1}>
+                      {digit}
+                    </AppText>
+                  </View>
+                </View>
+              ))}
+            </View>
             <Button
               testID="lobby-share"
               title={t('lobby.share')}
@@ -366,8 +387,8 @@ function GameView({ lobby, refresh, liveError }: { lobby: Lobby; refresh: () => 
           </View>
 
           <View style={styles.tags}>
+            <ModeTag mode={game.mode} />
             {[
-              t(`game.modes.${game.mode}.name`),
               t('game.intensityShort', { value: game.intensity }),
               t(`game.durations.${game.duration}`),
               t(`game.frequencies.${game.frequency}`),
@@ -469,12 +490,12 @@ function Results({ lobby, refresh }: { lobby: Lobby; refresh: () => Promise<void
   return (
     <Screen footer={<Button testID="game-home" title={t('lobby.home')} onPress={goHome} />}>
       <View style={styles.end} testID="game-results">
-        <Ionicons name="trophy" size={56} color={colors.primary} />
-        <AppText variant="title" center>
+        <IconBadge icon="trophy" />
+        <AppText variant="heading" center style={styles.endKicker}>
           {t('play.resultsTitle')}
         </AppText>
         {!couple && top && !lastCall ? (
-          <AppText variant="heading" center>
+          <AppText variant="hero" center style={styles.winner}>
             {tie ? t('play.tie') : t('play.winner', { pseudo: top.pseudo })}
           </AppText>
         ) : null}
@@ -597,7 +618,7 @@ function EndState({
   return (
     <Screen centered footer={<Button testID="game-home" title={t('lobby.home')} onPress={goHome} />}>
       <View style={styles.end} testID="game-end-state">
-        <Ionicons name={icon} size={56} color={colors.primary} />
+        <IconBadge icon={icon} size={84} />
         <AppText variant="title" center>
           {title}
         </AppText>
@@ -609,43 +630,61 @@ function EndState({
   );
 }
 
+const KEY = 64;
+
 const styles = StyleSheet.create({
-  header: { gap: spacing.xs },
+  header: { gap: spacing.sm },
+  headerMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
   card: {
     alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.xl,
+    gap: spacing.lg,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
-  code: {
-    fontFamily: fonts.display,
-    fontSize: 56,
-    lineHeight: 64,
-    letterSpacing: 12,
-    color: colors.primary,
+  // The join code: four buzzer keys.
+  codeRow: { flexDirection: 'row', gap: spacing.sm },
+  key: { width: KEY, height: KEY + touch.buttonDepth + 2 },
+  keyEdge: {
+    position: 'absolute',
+    top: touch.buttonDepth + 2,
+    width: KEY,
+    height: KEY + 6,
+    borderRadius: radius.md,
+    backgroundColor: colors.accent,
   },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  keyFace: {
+    width: KEY,
+    height: KEY + 6,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  keyDigit: { fontFamily: fonts.black, fontSize: 40, lineHeight: 46, color: colors.onPrimary },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   tag: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingVertical: 4,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceRaised,
   },
+  // Someone's dare to confirm: a pink mark, it needs an answer.
   validation: {
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.accent,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.accent,
   },
-  validationText: { fontFamily: fonts.displayMedium, fontSize: 18 },
+  validationText: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 25 },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
-  end: { alignItems: 'center', gap: spacing.lg },
+  end: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xxl },
+  endKicker: { color: colors.textMuted },
+  winner: { color: colors.primary },
   lastCall: { gap: spacing.md },
   paused: {
     alignItems: 'center',
@@ -653,8 +692,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   pushWarning: { gap: spacing.sm },
 });

@@ -105,7 +105,10 @@
   "start": {
     "createAccount": "Créer un compte",
     "haveAccount": "J'ai déjà un compte",
-    "legal": "En continuant, tu acceptes nos <terms>Conditions</terms> et notre <privacy>Politique de confidentialité</privacy>."
+    "legal": "En continuant, tu acceptes nos <terms>Conditions</terms> et notre <privacy>Politique de confidentialité</privacy>.",
+    "sampleParty": "Envoie « tu dors ? » à la 3e personne de tes conversations.",
+    "sampleSneaky": "Mission secrète : fais dire « pamplemousse » à Léa.",
+    "sampleExtreme": "Croque dans un oignon cru comme dans une pomme."
   },
   "ageGate": {
     "title": "Quelle est ta date de naissance ?",
@@ -220,6 +223,7 @@
     "greeting": "Salut {{pseudo}} !",
     "readyTitle": "Prêt à buzzer ?",
     "readyBody": "Lance une partie et invite tes potes avec un code à 4 chiffres.",
+    "pickMode": "Choisis l'ambiance",
     "createGame": "Créer une partie",
     "joinGame": "Rejoindre avec un code",
     "comingSoon": "Arrive dans la prochaine mise à jour",
@@ -303,10 +307,6 @@
       "Contact : {{email}}."
     ]
   },
-  "language": {
-    "en": "English",
-    "fr": "Français"
-  },
   "game": {
     "modes": {
       "chill": {
@@ -335,7 +335,7 @@
       },
       "couple": {
         "name": "Couple",
-        "desc": "À deux, tout doux. Un score commun."
+        "desc": "À deux, en mode séduction. Un score commun."
       }
     },
     "intensity": {
@@ -382,7 +382,7 @@
     "submit": "Créer la partie",
     "freePlan": "Offre gratuite : mode Chill, intensité 1, 1 h, jusqu'à 4 participants. Les options avec un cadenas arrivent avec les abonnements.",
     "paidPlan": "Ton abonnement : {{tier}}",
-    "locked": "« {{option}} » demande l'abonnement {{tier}}. Les abonnements arrivent bientôt.",
+    "locked": "« {{option}} » demande l'abonnement {{tier}}.",
     "seePlans": "Voir les offres",
     "soon": {
       "mode": {}
@@ -444,7 +444,7 @@
   "play": {
     "nextSoon": "Prochain buzz bientôt…",
     "keepPhone": "Garde ton téléphone à portée : ton défi se découvre dans l'app.",
-    "buzzed": "Tu as été buzzé ! ⚡",
+    "buzzed": "Ça buzze pour toi !",
     "open": "Découvrir mon défi",
     "openWithin": "À ouvrir dans les {{time}}",
     "withPlayer": "Avec {{pseudo}}",
@@ -523,11 +523,7 @@
     "choose": "Choisir {{tier}}",
     "included": "Inclus dans ton offre {{tier}}",
     "features": {
-      "free": [
-        "Mode Chill, intensité 1",
-        "Jusqu'à 4 joueurs",
-        "Parties d'1 heure"
-      ],
+      "free": ["Mode Chill, intensité 1", "Jusqu'à 4 joueurs", "Parties d'1 heure"],
       "standard": [
         "Modes Party, Move, Sneaky et Duel",
         "Intensité 1 à 3",

@@ -19,10 +19,10 @@ export function SafetyRules() {
   const { t } = useTranslation();
   return (
     <View style={styles.list}>
-      {RULES.map((rule) => (
-        <View key={rule.key} style={styles.item}>
-          <View style={[styles.icon, { borderColor: rule.color }]}>
-            <Ionicons name={rule.icon} size={24} color={rule.color} />
+      {RULES.map((rule, index) => (
+        <View key={rule.key} style={[styles.item, index > 0 && styles.divider]}>
+          <View style={[styles.icon, { backgroundColor: rule.color }]}>
+            <Ionicons name={rule.icon} size={22} color={colors.ink} />
           </View>
           <AppText style={styles.text}>{t(rule.key)}</AppText>
         </View>
@@ -32,22 +32,19 @@ export function SafetyRules() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.md },
+  list: { borderRadius: radius.lg, backgroundColor: colors.surface, overflow: 'hidden' },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
-    padding: spacing.lg,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md + 2,
   },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   icon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1.5,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },

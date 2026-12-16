@@ -1,36 +1,63 @@
 /**
  * Design tokens — the single source of truth for colors, spacing and type.
- * Buzzdare is dark-first: it is played at parties, often at night.
+ *
+ * Buzzdare is played at parties, at night: a deep ultraviolet "blacklight" background
+ * with fluorescent inks. Yellow is the buzzer (every main action), pink its edge, like
+ * the app icon. Each game mode has its own fluorescent color, used wherever the mode shows.
  */
+import type { GameMode } from '@/types/database';
 
 export const colors = {
-  background: '#0B0B12',
-  surface: '#16161F',
-  surfaceRaised: '#20202C',
-  border: '#2C2C3B',
-  borderStrong: '#45455A',
+  /** UV night: the page. */
+  background: '#170B33',
+  /** Plum: panels, list rows. */
+  surface: '#22124A',
+  /** Grape: raised controls (secondary buttons, inputs). */
+  surfaceRaised: '#2E1A60',
+  border: '#3B2670',
+  borderStrong: '#5A43A0',
 
-  text: '#F5F5F7',
-  textMuted: '#A9A9BC',
-  textSubtle: '#6F6F85',
+  /** Paper white, a touch warm. */
+  text: '#FFF6E6',
+  textMuted: '#C9BEEA',
+  textSubtle: '#9387C2',
 
-  /** "Buzz" yellow: primary actions, highlights. */
-  primary: '#FFD60A',
-  primaryPressed: '#E6C000',
-  onPrimary: '#121212',
+  /** Buzzer yellow: primary actions, highlights. */
+  primary: '#FFD21E',
+  primaryPressed: '#F2C200',
+  onPrimary: '#170B33',
 
-  /** "Dare" pink: accents, playful details. */
-  accent: '#FF2E93',
+  /** Dare pink: the buzzer's edge, accents. */
+  accent: '#FF3D9A',
 
-  success: '#2ED47A',
-  danger: '#FF5A5F',
-  dangerSurface: '#3A1518',
-  infoSurface: '#14243A',
+  success: '#3EE6A8',
+  danger: '#FF5470',
+  dangerSurface: '#3D1236',
+  infoSurface: '#2A1A63',
+
+  /** Deep ink: hard edges under buttons and cards, text on light fills. */
+  ink: '#0E0621',
+  /** The dare card: printed paper. */
+  paper: '#FFF6E6',
+  onPaper: '#170B33',
+  /** Red that stays readable on paper (the last 10 seconds). */
+  dangerOnPaper: '#C8102E',
 
   /** Fallback avatar: black circle with the first letter (spec 3). */
   avatarFallback: '#000000',
-  avatarRing: '#3A3A4C',
+  avatarRing: '#4A3587',
 } as const;
+
+/** One fluorescent color per mode (cards, chips, the buzz screen). Dark ink text sits on all of them. */
+export const modeColors: Record<GameMode, string> = {
+  chill: '#6EF0C2',
+  party: '#FFD21E',
+  move: '#FF8A3D',
+  sneaky: '#5CC8FF',
+  duel: '#FF6A5C',
+  extreme: '#FF3D9A',
+  couple: '#C4A1FF',
+};
 
 export const spacing = {
   xs: 4,
@@ -42,33 +69,43 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
+/** Radii follow the hierarchy: chips are pills, controls 16-18, big panels and cards 28. */
 export const radius = {
-  sm: 10,
-  md: 16,
-  lg: 24,
+  sm: 12,
+  md: 18,
+  lg: 28,
   pill: 999,
 } as const;
 
-/** Fredoka (rounded, playful) for display text and buttons; system font for body text. */
+/** Bricolage Grotesque for everything: ExtraBold for display, Bold for headings and buttons. */
 export const fonts = {
-  display: 'Fredoka_700Bold',
-  displaySemi: 'Fredoka_600SemiBold',
-  displayMedium: 'Fredoka_500Medium',
+  regular: 'BricolageGrotesque_400Regular',
+  medium: 'BricolageGrotesque_500Medium',
+  semi: 'BricolageGrotesque_600SemiBold',
+  bold: 'BricolageGrotesque_700Bold',
+  black: 'BricolageGrotesque_800ExtraBold',
+  /** Older names, kept for the screens that use them. */
+  display: 'BricolageGrotesque_800ExtraBold',
+  displaySemi: 'BricolageGrotesque_700Bold',
+  displayMedium: 'BricolageGrotesque_600SemiBold',
 } as const;
 
 export const typography = {
-  hero: { fontFamily: fonts.display, fontSize: 46, lineHeight: 52 },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38 },
-  heading: { fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28 },
-  button: { fontFamily: fonts.displaySemi, fontSize: 19, lineHeight: 24 },
-  body: { fontSize: 17, lineHeight: 24 },
-  small: { fontSize: 15, lineHeight: 21 },
-  caption: { fontSize: 13, lineHeight: 18 },
+  hero: { fontFamily: fonts.black, fontSize: 46, lineHeight: 48, letterSpacing: -1 },
+  title: { fontFamily: fonts.black, fontSize: 32, lineHeight: 36, letterSpacing: -0.6 },
+  heading: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 27, letterSpacing: -0.2 },
+  button: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 22 },
+  body: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24 },
+  small: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
+  caption: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
+  label: { fontFamily: fonts.semi, fontSize: 15, lineHeight: 20 },
 } as const;
 
 /** Minimum touch target: big buttons for one-hand use at a party. */
 export const touch = {
-  buttonHeight: 60,
-  buttonHeightCompact: 48,
+  buttonHeight: 58,
+  buttonHeightCompact: 46,
+  /** The hard edge under buttons (the "buzzer" depth); pressing sinks the face into it. */
+  buttonDepth: 5,
   inputHeight: 56,
 } as const;

@@ -184,6 +184,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }, [initialized, userId]);
 
+  // 4. The server writes dares and notifications in the profile's language: keep it in step
+  //    with the app (language changed in Settings, phone set to another language, or a
+  //    language the app only speaks since an update).
+  const profileId = profileResult?.profile?.id ?? null;
+  const profileLocale = profileResult?.profile?.locale ?? null;
+  useEffect(() => {
+    if (!initialized || !profileId || profileId !== userId || !profileLocale) return;
+    const resolved = resolveLanguage(language);
+    if (profileLocale === resolved) return;
+    let cancelled = false;
+    supabase.rpc('update_my_profile', { p_locale: resolved }).then(({ error }) => {
+      if (cancelled || error) return;
+      setProfileResult((previous) =>
+        previous?.profile && previous.profile.id === profileId
+          ? { ...previous, profile: { ...previous.profile, locale: resolved } }
+          : previous,
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialized, profileId, profileLocale, userId, language]);
+
   const refreshProfile = useCallback(async (): Promise<boolean> => {
     if (!userId) return false;
     const requestId = ++loadId.current;
@@ -196,7 +219,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Keep what we already know about this user rather than leaving the app.
       if (requestId === loadId.current) {
         setProfileResult((previous) =>
-          previous && previous.userId === userId && !previous.failed ? previous : { userId, profile: null, failed: true },
+          previous && previous.userId === userId && !previous.failed
+            ? previous
+            : { userId, profile: null, failed: true },
         );
       }
       return false;
@@ -258,23 +283,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAgeBlocked(false);
   }, []);
 
-  const setLanguage = useCallback(
-    async (next: LanguagePreference) => {
-      await saveLanguagePreference(next);
-      setLanguageState(next);
-      const resolved = resolveLanguage(next);
-      await i18n.changeLanguage(resolved);
-      // The server needs the language for notifications (milestone 3).
-      const current = profileResult?.profile;
-      if (current && current.id === userId && current.locale !== resolved) {
-        const { error } = await supabase.rpc('update_my_profile', { p_locale: resolved });
-        if (!error) {
-          setProfileResult({ userId: current.id, profile: { ...current, locale: resolved }, failed: false });
-        }
-      }
-    },
-    [profileResult, userId],
-  );
+  const setLanguage = useCallback(async (next: LanguagePreference) => {
+    await saveLanguagePreference(next);
+    setLanguageState(next);
+    await i18n.changeLanguage(resolveLanguage(next));
+    // The profile's language follows (effect 4): the server needs it for notifications.
+  }, []);
 
   const deleteAccount = useCallback(async () => {
     await deleteMyAccountOnServer();

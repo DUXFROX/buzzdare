@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { DareDeck } from '@/components/dare-deck';
 import { LegalLinksText } from '@/components/legal-links-text';
 import { Logo } from '@/components/logo';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
 import { useAuth } from '@/providers/auth-provider';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, fonts, radius, spacing } from '@/theme/tokens';
 
 /** Signed-out home: create an account (goes through the age gate) or sign in. */
 export default function Start() {
@@ -36,13 +37,12 @@ export default function Start() {
     >
       <View style={styles.hero}>
         <Logo />
-        <AppText variant="heading" center style={styles.tagline}>
+        <DareDeck />
+        <AppText variant="title" center style={styles.tagline}>
           {t('app.tagline')}
         </AppText>
         <View style={styles.pill}>
-          <AppText variant="caption" style={styles.pillText}>
-            {t('app.adultsOnly')}
-          </AppText>
+          <AppText style={styles.pillText}>{t('app.adultsOnly')}</AppText>
         </View>
       </View>
     </Screen>
@@ -50,14 +50,13 @@ export default function Start() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: spacing.xl },
-  tagline: { color: colors.textMuted, maxWidth: 300 },
+  hero: { alignItems: 'center', gap: spacing.lg },
+  tagline: { maxWidth: 320 },
   pill: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingVertical: 3,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.accent,
+    backgroundColor: colors.accent,
   },
-  pillText: { color: colors.accent, fontWeight: '700', letterSpacing: 0.5 },
+  pillText: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, color: colors.ink },
 });

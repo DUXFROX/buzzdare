@@ -1,0 +1,5 @@
+{
+  "CFBundleDisplayName": "Buzzdare",
+  "NSCameraUsageDescription": "Buzzdare usa la fotocamera per farti scattare una foto profilo.",
+  "NSPhotoLibraryUsageDescription": "Buzzdare usa le tue foto per farti scegliere una foto profilo."
+}

@@ -11,6 +11,7 @@ import { TextField } from '@/components/ui/text-field';
 import { TopBar } from '@/components/ui/top-bar';
 import { confirmEmailWithCode, resendConfirmationEmail } from '@/lib/auth-actions';
 import { errorKey } from '@/lib/errors';
+import { fonts } from '@/theme/tokens';
 
 const RESEND_SECONDS = 60;
 
@@ -94,7 +95,7 @@ export default function VerifyEmail() {
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
         maxLength={10}
-        style={{ letterSpacing: 6, fontSize: 24, fontWeight: '700' }}
+        style={{ letterSpacing: 6, fontSize: 24, fontFamily: fonts.bold }}
         onSubmitEditing={() => void confirm()}
       />
       <AppText

@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme/tokens';
+import { colors, fonts, spacing } from '@/theme/tokens';
 
 import { AppText } from './app-text';
 
@@ -75,15 +75,15 @@ const styles = StyleSheet.create({
   },
   side: { width: 56, alignItems: 'flex-start' },
   sideRight: { alignItems: 'flex-end' },
-  title: { flex: 1, textAlign: 'center', fontSize: 19 },
+  title: { flex: 1, textAlign: 'center', fontFamily: fonts.bold, fontSize: 18, lineHeight: 24 },
   titleSpacer: { flex: 1 },
   iconButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.7 },
+  pressed: { backgroundColor: colors.borderStrong },
 });
